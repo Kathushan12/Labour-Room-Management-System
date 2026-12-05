@@ -49,6 +49,7 @@ import {
 import { toAlertReceiptState, toEscalationDto } from './clinical-care.dto.js';
 import { applyAdmissionVisibilityScope } from '../admissions/patient-authorization.service.js';
 import { changeCarePlanState } from '../admissions/care-plan-state.service.js';
+import { getColomboParts } from '../analytics/analytics.date-range.js';
 
 const REASON_CATEGORY: Record<EscalationReason, EscalationCategory> = {
   [EscalationReason.FETAL_DISTRESS]: EscalationCategory.FETAL,
@@ -97,11 +98,18 @@ const ALLOWED_ESCALATION_TRANSITIONS: Record<EscalationStatus, EscalationStatus[
 export class ClinicalEscalationService {
   constructor(private dataSource: DataSource = AppDataSource) {}
 
-  private async generateEscalationReferenceId(): Promise<string> {
-    const yearMonth = new Date().toISOString().slice(0, 7).replace('-', '');
-    const count = await this.dataSource.getRepository(ClinicalEscalation).count();
-    const seq = String(count + 1).padStart(4, '0');
-    return `ESC-${yearMonth}-${seq}`;
+  private async generateEscalationReferenceId(manager: EntityManager): Promise<string> {
+    const rows = (await manager.query(
+      `SELECT nextval('seq_escalation_reference_number') AS seq_val`,
+    )) as Array<{ seq_val: string | number }>;
+    const seqNum = Number(rows[0]?.seq_val ?? 0);
+    if (!Number.isFinite(seqNum) || seqNum <= 0) {
+      throw new Error('Failed to obtain sequential escalation reference number');
+    }
+
+    const { year, month } = getColomboParts(new Date());
+    const yearMonth = `${year}${String(month).padStart(2, '0')}`;
+    return `ESC-${yearMonth}-${String(seqNum).padStart(4, '0')}`;
   }
 
   async createEscalation(
@@ -191,7 +199,7 @@ export class ClinicalEscalationService {
         }
       }
 
-      const referenceId = await this.generateEscalationReferenceId();
+      const referenceId = await this.generateEscalationReferenceId(manager);
 
       const transition = await changeCarePlanState(
         manager,

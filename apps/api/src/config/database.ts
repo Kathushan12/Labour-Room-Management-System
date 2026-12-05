@@ -68,6 +68,7 @@ import { Phase14EscalationAlertReceipt1732600000000 } from '../database/migratio
 import { Phase15SessionLifetimeAndLockout1732700000000 } from '../database/migrations/1732700000000-Phase15SessionLifetimeAndLockout.js';
 import { Phase16SrsConformance1732800000000 } from '../database/migrations/1732800000000-Phase16SrsConformance.js';
 import { Phase17OptionalFetalHeartRate1732900000000 } from '../database/migrations/1732900000000-Phase17OptionalFetalHeartRate.js';
+import { Phase18EscalationReferenceSequence1796457631362 } from '../database/migrations/1796457631362-Phase18EscalationReferenceSequence.js';
 
 export const entities = [
   Role,
@@ -137,6 +138,7 @@ export const migrations = [
   Phase15SessionLifetimeAndLockout1732700000000,
   Phase16SrsConformance1732800000000,
   Phase17OptionalFetalHeartRate1732900000000,
+  Phase18EscalationReferenceSequence1796457631362,
 ];
 
 export const AppDataSource = new DataSource({
