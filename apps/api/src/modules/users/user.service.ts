@@ -38,6 +38,7 @@ import {
   toUserDetailDto,
 } from './user.dto.js';
 import { disconnectUserSessions } from '../realtime/realtime.server.js';
+import { pushSubscriptionService } from '../push/push-subscription.service.js';
 
 export async function listUsers(filter: FindUsersFilter): Promise<PaginatedUsersResponse> {
   const { items, total } = await findPaginatedUsers(filter);
@@ -326,6 +327,7 @@ export async function updateUserStatus(
         })
         .where('user_id = :userId AND is_revoked = false', { userId: user.id })
         .execute();
+      await pushSubscriptionService.removeAllForUser(user.id, tm);
       sessionsRevoked = true;
     }
 
@@ -433,6 +435,7 @@ export async function updateUserRole(
       })
       .where('user_id = :userId AND is_revoked = false', { userId: user.id })
       .execute();
+    await pushSubscriptionService.removeAllForUser(user.id, tm);
 
     await tm.save(
       tm.create(AuditLog, {
@@ -516,6 +519,7 @@ export async function reissueTemporaryPassword(
       })
       .where('user_id = :userId AND is_revoked = false', { userId: user.id })
       .execute();
+    await pushSubscriptionService.removeAllForUser(user.id, tm);
 
     await tm.save(
       tm.create(AuditLog, {

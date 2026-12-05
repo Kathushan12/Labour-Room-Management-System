@@ -4,6 +4,7 @@ import { RefreshSession, AuditLog } from '../database/entities/index.js';
 import { env } from '../config/env.js';
 import { UnauthorizedError } from '../common/errors/auth.errors.js';
 import { logger } from '../common/logging/logger.js';
+import { pushSubscriptionService } from '../modules/push/push-subscription.service.js';
 
 export interface SessionResult {
   session: RefreshSession;
@@ -143,6 +144,7 @@ export async function rotateSession(
         .set({ isRevoked: true, revokedAt: now })
         .where('family_id = :familyId AND is_revoked = false', { familyId: session.familyId })
         .execute();
+      await pushSubscriptionService.removeForSessionFamily(session.familyId, transactionManager);
 
       const auditLog = transactionManager.create(AuditLog, {
         userId: session.userId,

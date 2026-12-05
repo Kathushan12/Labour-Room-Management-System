@@ -237,12 +237,13 @@ All variables are listed with development values in [`.env.example`](.env.exampl
 | Server               | `NODE_ENV`, `PORT`, `WEB_ORIGIN`, `LOG_LEVEL`                                                                                                                                                                                                                          |
 | Data encryption      | `LRMS_ENCRYPTION_KEY` (64 hex characters), `LRMS_HMAC_KEY` (at least 32 characters)                                                                                                                                                                                    |
 | Sign-in and sessions | `JWT_ACCESS_EXPIRATION_SECONDS`, `SESSION_IDLE_TIMEOUT_MINUTES`, `SESSION_ABSOLUTE_TIMEOUT_HOURS`, `LOGIN_IP_MAX_FAILED_ATTEMPTS`, `TEMP_PASSWORD_EXPIRATION_HOURS`, `JWT_ISSUER`, `JWT_AUDIENCE`, `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`, `CSRF_SECRET`, `COOKIE_SECURE` |
+| Web Push             | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:` address). Generate with `pnpm --filter @lrms/api push:vapid`                                                                                                                                       |
 | Web app              | `VITE_API_BASE_URL` (leave empty to use the built-in proxy), `WEB_HTTPS_CERT`, `WEB_HTTPS_KEY` (optional local HTTPS)                                                                                                                                                  |
 | Browser checks       | `E2E_ADMIN_USER`, `E2E_ADMIN_PASSWORD`, `E2E_NURSE_USER`, `E2E_NURSE_PASSWORD`, `E2E_DOCTOR_USER`, `E2E_DOCTOR_PASSWORD` (set in the shell)                                                                                                                            |
 
 In production the API refuses to start with the development encryption, HMAC or CSRF secrets,
-with `COOKIE_SECURE=false`, or without JWT keys. In development and test, JWT keys are created in
-`.keys/` if they are not set.
+with `COOKIE_SECURE=false`, or without JWT or VAPID keys. In development and test, JWT keys are
+created in `.keys/` if they are not set, and Web Push is turned off when the VAPID keys are empty.
 
 ## Scripts
 
@@ -263,6 +264,7 @@ Run from the repository root.
 | `pnpm --filter @lrms/api db:seed`              | Load reference data (roles, risk flags, ward) |
 | `pnpm --filter @lrms/api db:seed:demo`         | Load made-up demo data (development only)     |
 | `pnpm --filter @lrms/api auth:bootstrap-admin` | Create the first administrator                |
+| `pnpm --filter @lrms/api push:vapid`           | Print a new VAPID key pair for `.env` (dev)   |
 
 ## Testing and quality checks
 

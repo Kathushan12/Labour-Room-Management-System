@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { env } from '../../config/env.js';
 
-export type BlindIndexFieldType = 'nic' | 'phone';
+export type BlindIndexFieldType = 'nic' | 'phone' | 'push_endpoint';
 
 export class BlindIndexService {
   private readonly hmacKey: Buffer;

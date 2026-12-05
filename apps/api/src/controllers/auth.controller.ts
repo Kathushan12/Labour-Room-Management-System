@@ -29,6 +29,7 @@ import {
   LOCKOUT_MINUTES,
 } from '../services/account-lockout.service.js';
 import { disconnectUserSessions } from '../modules/realtime/realtime.server.js';
+import { pushSubscriptionService } from '../modules/push/push-subscription.service.js';
 import { authRateLimiter } from '../common/middleware/rate-limiter.js';
 import {
   UnauthorizedError,
@@ -353,6 +354,7 @@ export async function logout(req: Request, res: Response, next: NextFunction): P
       const session = await sessionRepo.findOne({ where: { tokenHash } });
       if (session) {
         await revokeFamily(session.familyId);
+        await pushSubscriptionService.removeForSessionFamily(session.familyId);
         disconnectUserSessions(session.userId).catch(() => {});
         await auditRepo.save(
           auditRepo.create({
@@ -493,6 +495,7 @@ export async function changePassword(
         })
         .where('user_id = :userId AND is_revoked = false', { userId: lockedUser.id })
         .execute();
+      await pushSubscriptionService.removeAllForUser(lockedUser.id, transactionManager);
 
       // Create brand-new refresh session for this rotated credential state
       const newRawRefreshToken = generateRawRefreshToken();

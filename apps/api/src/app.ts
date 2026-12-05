@@ -22,6 +22,7 @@ import { notificationRoutes } from './modules/realtime/notification.routes.js';
 import postpartumDeliveryRoutes from './modules/postpartum-delivery/delivery.routes.js';
 import { analyticsRouter } from './modules/analytics/analytics.routes.js';
 import { auditRouter } from './modules/audit/audit.routes.js';
+import { pushRoutes } from './modules/push/push.routes.js';
 
 export function createApp(): Express {
   const app = express();
@@ -69,6 +70,7 @@ export function createApp(): Express {
   apiV1Router.use('/analytics', analyticsRouter);
   apiV1Router.use('/audit-logs', auditRouter);
   apiV1Router.use('/notifications', notificationRoutes);
+  apiV1Router.use('/push', pushRoutes);
   apiV1Router.use('/admissions', admissionRouter);
   apiV1Router.use('/wards', wardRouter);
   apiV1Router.use('/beds', bedRouter);
