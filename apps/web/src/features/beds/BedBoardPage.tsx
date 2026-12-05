@@ -10,6 +10,7 @@ import {
   BedFunctioningStatus,
   BedOccupancyStatus,
   Permission,
+  UserRole,
   WardDto,
 } from '@lrms/shared';
 import { BedStatusBadge, AdmissionCategoryBadge } from '../../components/status/Badges.js';
@@ -58,11 +59,14 @@ import { Link } from 'react-router-dom';
 import { formatColomboDate, formatColomboDateTime, formatColomboTime } from '../../lib/datetime.js';
 import { humanizeEnum } from '../../lib/labels.js';
 import { useToast } from '../../components/ui/toast.js';
+import { useAuth } from '../../hooks/useAuth.js';
 
 export const BedBoardPage: React.FC = () => {
   const [wards, setWards] = useState<WardDto[]>([]);
   const [activeWardId, setActiveWardId] = useState<string>('');
   const [beds, setBeds] = useState<BedDto[]>([]);
+  const { user } = useAuth();
+  const [openableAdmissionIds, setOpenableAdmissionIds] = useState<Set<string> | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [filter, setFilter] = useState<string>('ALL');
   const [search, setSearch] = useState<string>('');
@@ -146,6 +150,27 @@ export const BedBoardPage: React.FC = () => {
       loadBedBoard(activeWardId);
     }
   }, [activeWardId, loadBedBoard]);
+
+  // Link only the admissions this user can open; the admissions list is already scoped to them.
+  useEffect(() => {
+    if (user?.role === UserRole.ADMIN) {
+      setOpenableAdmissionIds(new Set());
+      return;
+    }
+    let cancelled = false;
+    fetchAdmissions({ status: AdmissionStatus.ADMITTED, limit: 50 })
+      .then((res) => {
+        if (cancelled || !res.success || !res.data) return;
+        const { items, pagination } = res.data;
+        setOpenableAdmissionIds(
+          pagination.total > items.length ? null : new Set(items.map((a) => a.id)),
+        );
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [beds, user?.role]);
 
   const refreshBedBoard = useCallback(() => {
     if (activeWardId) void loadBedBoard(activeWardId, true);
@@ -652,7 +677,9 @@ export const BedBoardPage: React.FC = () => {
                           </div>
                           {admissionRef && (
                             <div className="font-mono text-[11px] text-teal-700">
-                              {bed.currentAllocation?.admissionId ? (
+                              {bed.currentAllocation?.admissionId &&
+                              (openableAdmissionIds?.has(bed.currentAllocation.admissionId) ??
+                                true) ? (
                                 <Link
                                   to={`/admissions/${bed.currentAllocation.admissionId}`}
                                   className="underline hover:text-teal-900 flex min-h-[44px] items-center space-x-1 md:min-h-0"
