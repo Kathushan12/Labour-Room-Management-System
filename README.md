@@ -267,8 +267,8 @@ service layer.
 ## Security and privacy
 
 LRMS handles health data, which is a special category of personal data under Sri Lanka's
-[Personal Data Protection Act, No. 9 of 2022](https://documents.gov.lk/view/acts/2022/3/09-2022_E.pdf)
-and its [Amendment Act, No. 22 of 2025](https://dpa.gov.lk/acts/22-2025_E_251104_201549.pdf).
+[Personal Data Protection Act, No. 9 of 2022](https://dpa.gov.lk/acts/Data%20Protection%20Act%20SL%20-%20English%20%282%29.pdf)
+and its [Amendment Act, No. 22 of 2025](https://dpa.gov.lk/acts/22-2025_E_251104_201549%20%281%29.pdf).
 
 - **No real patient data** in this repository, in issues, in screenshots or in test databases.
   Real data may be used only after the hospital approves the system and where it is hosted.
@@ -322,11 +322,11 @@ set out in the group's SRS (submitted 12 November 2026), which follows the IEEE 
 ## References
 
 - Personal Data Protection Act, No. 9 of 2022, Sri Lanka.
-  [PDF](https://documents.gov.lk/view/acts/2022/3/09-2022_E.pdf)
+  [PDF](https://dpa.gov.lk/acts/Data%20Protection%20Act%20SL%20-%20English%20%282%29.pdf)
 - Personal Data Protection (Amendment) Act, No. 22 of 2025, Sri Lanka.
-  [PDF](https://dpa.gov.lk/acts/22-2025_E_251104_201549.pdf)
+  [PDF](https://dpa.gov.lk/acts/22-2025_E_251104_201549%20%281%29.pdf)
 - Gazette Extraordinary No. 2498/16 (22 July 2026): key parts of the Act take effect on
-  1 January 2027. [PDF](https://documents.gov.lk/view/egz/2026/7/2498-16_E.pdf)
+  1 January 2027. Published on [documents.gov.lk](https://documents.gov.lk/).
 - World Health Organization (2021). _WHO labour care guide: user's manual._
   [Link](https://www.who.int/publications/i/item/9789240017566)
 - World Health Organization (2016). _Standards for improving quality of maternal and newborn care
