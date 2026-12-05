@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Link, type LinkProps } from 'react-router-dom';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../lib/utils.js';
 
@@ -44,3 +45,17 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   },
 );
 Button.displayName = 'Button';
+
+export interface LinkButtonProps extends LinkProps, VariantProps<typeof buttonVariants> {}
+
+/** A link styled as a button, so navigation is not a button nested inside a link. */
+export const LinkButton = React.forwardRef<HTMLAnchorElement, LinkButtonProps>(
+  ({ className, variant, size, ...props }, ref) => (
+    <Link
+      ref={ref}
+      className={cn('link-button', buttonVariants({ variant, size, className }))}
+      {...props}
+    />
+  ),
+);
+LinkButton.displayName = 'LinkButton';

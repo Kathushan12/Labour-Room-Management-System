@@ -5,8 +5,8 @@ import { PageHeader } from '../../components/shared/HeadersAndCards.js';
 import { EmptyState } from '../../components/shared/FeedbackStates.js';
 import { ClinicalObservationPanel } from './components/ClinicalObservationPanel.js';
 import { Activity, Loader2, UserCheck } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Button } from '../../components/ui/button.js';
+import { useNavigate } from 'react-router-dom';
+import { LinkButton } from '../../components/ui/button.js';
 import { humanizeEnum } from '../../lib/labels.js';
 
 export const FetalObservationsPage: React.FC = () => {
@@ -87,16 +87,15 @@ export const FetalObservationsPage: React.FC = () => {
 
             {selectedAdm && (
               <div className="flex items-center space-x-2">
-                <Link to={`/admissions/${selectedAdm.id}`}>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="text-xs h-7 px-2.5 border-slate-300"
-                  >
-                    <UserCheck className="w-3.5 h-3.5 mr-1 text-indigo-700" />
-                    View Admission File
-                  </Button>
-                </Link>
+                <LinkButton
+                  to={`/admissions/${selectedAdm.id}`}
+                  variant="outline"
+                  size="sm"
+                  className="text-xs h-7 px-2.5 border-slate-300"
+                >
+                  <UserCheck className="w-3.5 h-3.5 mr-1 text-indigo-700" />
+                  View Admission File
+                </LinkButton>
               </div>
             )}
           </div>

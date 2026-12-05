@@ -16,7 +16,7 @@ import {
   RiskFlagChip,
 } from '../../components/status/Badges.js';
 import { WardDutyStatusBanner } from './components/WardDutyStatusBanner.js';
-import { Button } from '../../components/ui/button.js';
+import { Button, LinkButton } from '../../components/ui/button.js';
 import { Link } from 'react-router-dom';
 import { useClinicalDashboardData } from './useClinicalDashboardData.js';
 import {
@@ -99,11 +99,14 @@ export const NurseDashboard: React.FC = () => {
                 </div>
               ))}
             </div>
-            <Link to="/alerts">
-              <Button size="sm" variant="destructive" className="text-xs shrink-0 font-semibold">
-                View Proof-of-Receipt
-              </Button>
-            </Link>
+            <LinkButton
+              to="/alerts"
+              size="sm"
+              variant="destructive"
+              className="text-xs shrink-0 font-semibold"
+            >
+              View Proof-of-Receipt
+            </LinkButton>
           </div>
         </div>
       )}
@@ -200,11 +203,14 @@ export const NurseDashboard: React.FC = () => {
             title="Assigned Inpatient Monitoring"
             description="Active labour room admissions requiring routine nurse monitoring"
             action={
-              <Link to="/admissions">
-                <Button variant="ghost" size="sm" className="text-xs text-teal-700">
-                  All Admissions →
-                </Button>
-              </Link>
+              <LinkButton
+                to="/admissions"
+                variant="ghost"
+                size="sm"
+                className="text-xs text-teal-700"
+              >
+                All Admissions →
+              </LinkButton>
             }
           >
             <div className="overflow-x-auto">
@@ -257,25 +263,30 @@ export const NurseDashboard: React.FC = () => {
                       </td>
                       <td data-label="Actions" className="py-3 text-right">
                         <div className="flex flex-wrap justify-end gap-1.5">
-                          <Link to={`/admissions/${adm.id}?tab=observations`}>
-                            <Button size="sm" variant="outline" className="text-xs px-3">
-                              Vitals
-                            </Button>
-                          </Link>
-                          <Link to={`/admissions/${adm.id}?tab=care-plan`}>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="text-xs px-3 border-red-200 text-red-800 hover:bg-red-50"
-                            >
-                              Escalate
-                            </Button>
-                          </Link>
-                          <Link to={`/admissions/${adm.id}`}>
-                            <Button size="sm" variant="outline" className="text-xs px-3">
-                              Open
-                            </Button>
-                          </Link>
+                          <LinkButton
+                            to={`/admissions/${adm.id}?tab=observations`}
+                            size="sm"
+                            variant="outline"
+                            className="text-xs px-3"
+                          >
+                            Vitals
+                          </LinkButton>
+                          <LinkButton
+                            to={`/admissions/${adm.id}?tab=care-plan`}
+                            size="sm"
+                            variant="outline"
+                            className="text-xs px-3 border-red-200 text-red-800 hover:bg-red-50"
+                          >
+                            Escalate
+                          </LinkButton>
+                          <LinkButton
+                            to={`/admissions/${adm.id}`}
+                            size="sm"
+                            variant="outline"
+                            className="text-xs px-3"
+                          >
+                            Open
+                          </LinkButton>
                         </div>
                       </td>
                     </tr>
@@ -292,11 +303,9 @@ export const NurseDashboard: React.FC = () => {
             title="Bed Turnover & Cleaning Status"
             description="Sanitization progress between discharges"
             action={
-              <Link to="/beds">
-                <Button variant="ghost" size="sm" className="text-xs text-teal-700">
-                  Bed Board →
-                </Button>
-              </Link>
+              <LinkButton to="/beds" variant="ghost" size="sm" className="text-xs text-teal-700">
+                Bed Board →
+              </LinkButton>
             }
           >
             <div className="space-y-3">

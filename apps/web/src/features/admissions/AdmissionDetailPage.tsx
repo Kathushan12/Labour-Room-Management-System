@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useParams, Link, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import {
   AdmissionDto,
   AdmissionStatus,
@@ -35,7 +35,7 @@ import { PageHeader, SectionCard, StatCard } from '../../components/shared/Heade
 import { PatientHeader } from '../../components/shared/PatientHeader.js';
 import { EmptyState } from '../../components/shared/FeedbackStates.js';
 import { AdmissionCategoryBadge, BedStatusBadge } from '../../components/status/Badges.js';
-import { Button } from '../../components/ui/button.js';
+import { Button, LinkButton } from '../../components/ui/button.js';
 import { Badge } from '../../components/ui/badge.js';
 import { Input } from '../../components/ui/input.js';
 import { Label } from '../../components/ui/label.js';
@@ -340,12 +340,10 @@ export const AdmissionDetailPage: React.FC = () => {
   if (errorMsg || !admission) {
     return (
       <div className="p-4 sm:p-6 lg:p-8 space-y-4">
-        <Link to="/admissions">
-          <Button variant="outline" size="sm" className="text-xs">
-            <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
-            Back to Admissions
-          </Button>
-        </Link>
+        <LinkButton to="/admissions" variant="outline" size="sm" className="text-xs">
+          <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
+          Back to Admissions
+        </LinkButton>
         <EmptyState
           title="Admission Record Unavailable"
           description={errorMsg || 'Admission record could not be retrieved.'}
@@ -396,22 +394,19 @@ export const AdmissionDetailPage: React.FC = () => {
         badge={<AdmissionCategoryBadge category={admission.admissionCategory} />}
         action={
           <div className="flex flex-wrap items-center gap-2">
-            <Link to="/admissions">
-              <Button size="sm" variant="outline" className="text-xs">
-                <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
-                Register
-              </Button>
-            </Link>
+            <LinkButton to="/admissions" size="sm" variant="outline" className="text-xs">
+              <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
+              Register
+            </LinkButton>
             <PermissionGuard permission={Permission.PATIENTS_VIEW}>
               {admission.patientId && (
-                <Link to={`/patients/${admission.patientId}`}>
-                  <Button
-                    size="sm"
-                    className="bg-teal-700 hover:bg-teal-800 text-white text-xs font-medium"
-                  >
-                    Open Patient Master Record
-                  </Button>
-                </Link>
+                <LinkButton
+                  to={`/patients/${admission.patientId}`}
+                  size="sm"
+                  className="bg-teal-700 hover:bg-teal-800 text-white text-xs font-medium"
+                >
+                  Open Patient Master Record
+                </LinkButton>
               )}
             </PermissionGuard>
           </div>

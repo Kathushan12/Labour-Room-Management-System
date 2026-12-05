@@ -10,7 +10,7 @@ import {
 import { BedStatusBadge, RoleBadge } from '../../components/status/Badges.js';
 import { WardDutyStatusBanner } from './components/WardDutyStatusBanner.js';
 import { AlertTimeoutCard } from './components/AlertTimeoutCard.js';
-import { Button } from '../../components/ui/button.js';
+import { Button, LinkButton } from '../../components/ui/button.js';
 import { Link } from 'react-router-dom';
 import { useActiveWard } from '../../hooks/useActiveWard.js';
 import { fetchWardBedBoard } from '../../services/wards.api.js';
@@ -121,11 +121,9 @@ export const AdminDashboard: React.FC = () => {
             title="Ward Physical Beds & Operational Status"
             description="Dynamic bed functioning and occupancy states (configurable capacity)"
             action={
-              <Link to="/beds">
-                <Button variant="outline" size="sm" className="text-xs">
-                  Manage Bed Board
-                </Button>
-              </Link>
+              <LinkButton to="/beds" variant="outline" size="sm" className="text-xs">
+                Manage Bed Board
+              </LinkButton>
             }
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -189,11 +187,9 @@ export const AdminDashboard: React.FC = () => {
             title="Registered Staff Directory"
             description="Active clinical users"
             action={
-              <Link to="/staff">
-                <Button variant="ghost" size="sm" className="text-xs">
-                  View All
-                </Button>
-              </Link>
+              <LinkButton to="/staff" variant="ghost" size="sm" className="text-xs">
+                View All
+              </LinkButton>
             }
           >
             <div className="space-y-2.5">

@@ -8,7 +8,7 @@ import {
 } from '../../components/status/Badges.js';
 import { WardDutyStatusBanner } from './components/WardDutyStatusBanner.js';
 import { LockScreenAlertsBanner } from './components/LockScreenAlertsBanner.js';
-import { Button } from '../../components/ui/button.js';
+import { Button, LinkButton } from '../../components/ui/button.js';
 import { Link } from 'react-router-dom';
 import { useClinicalDashboardData } from './useClinicalDashboardData.js';
 import { categoryLabel, isPendingAlert, receiptStateOf } from '../alerts/alert-feed.js';
@@ -115,11 +115,9 @@ export const DoctorDashboard: React.FC = () => {
             title="My Assigned Patient Admissions"
             description="Active admissions where you are the responsible doctor"
             action={
-              <Link to="/admissions">
-                <Button variant="outline" size="sm" className="text-xs">
-                  All Admissions
-                </Button>
-              </Link>
+              <LinkButton to="/admissions" variant="outline" size="sm" className="text-xs">
+                All Admissions
+              </LinkButton>
             }
           >
             <div className="space-y-3">
@@ -155,11 +153,14 @@ export const DoctorDashboard: React.FC = () => {
                   </div>
 
                   <div className="flex items-center space-x-2 shrink-0">
-                    <Link to={`/admissions/${admission.id}`}>
-                      <Button variant="default" size="sm" className="text-xs">
-                        Open Admission
-                      </Button>
-                    </Link>
+                    <LinkButton
+                      to={`/admissions/${admission.id}`}
+                      variant="default"
+                      size="sm"
+                      className="text-xs"
+                    >
+                      Open Admission
+                    </LinkButton>
                   </div>
                 </div>
               ))}

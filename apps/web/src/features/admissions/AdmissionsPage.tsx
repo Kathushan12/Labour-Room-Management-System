@@ -21,7 +21,7 @@ import { PageHeader, StatCard, SectionCard } from '../../components/shared/Heade
 import { FilterBar } from '../../components/shared/FilterBar.js';
 import { EmptyState } from '../../components/shared/FeedbackStates.js';
 import { AdmissionCategoryBadge, RiskFlagChip } from '../../components/status/Badges.js';
-import { Button } from '../../components/ui/button.js';
+import { Button, LinkButton } from '../../components/ui/button.js';
 import { Input } from '../../components/ui/input.js';
 import { Badge } from '../../components/ui/badge.js';
 import { RapidTriageDialog } from './components/RapidTriageDialog.js';
@@ -501,23 +501,25 @@ export const AdmissionsPage: React.FC = () => {
                         <td data-label="Actions" className="py-3.5 text-right whitespace-nowrap">
                           {!isAdminDeidentifiedMode ? (
                             <div className="inline-flex items-center gap-1.5">
-                              <Link to={`/admissions/${adm.id}`}>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="h-8 text-xs text-teal-700 border-teal-200 hover:bg-teal-50"
-                                >
-                                  <Eye className="w-3.5 h-3.5 mr-1" />
-                                  Admission
-                                </Button>
-                              </Link>
+                              <LinkButton
+                                to={`/admissions/${adm.id}`}
+                                variant="outline"
+                                size="sm"
+                                className="h-8 text-xs text-teal-700 border-teal-200 hover:bg-teal-50"
+                              >
+                                <Eye className="w-3.5 h-3.5 mr-1" />
+                                Admission
+                              </LinkButton>
                               <PermissionGuard permission={Permission.PATIENTS_VIEW}>
                                 {adm.patientId && (
-                                  <Link to={`/patients/${adm.patientId}`}>
-                                    <Button variant="outline" size="sm" className="h-8 text-xs">
-                                      Patient File
-                                    </Button>
-                                  </Link>
+                                  <LinkButton
+                                    to={`/patients/${adm.patientId}`}
+                                    variant="outline"
+                                    size="sm"
+                                    className="h-8 text-xs"
+                                  >
+                                    Patient File
+                                  </LinkButton>
                                 )}
                               </PermissionGuard>
                             </div>
