@@ -7,6 +7,7 @@ import {
   RiskFlagChip,
 } from '../../components/status/Badges.js';
 import { WardDutyStatusBanner } from './components/WardDutyStatusBanner.js';
+import { LockScreenAlertsBanner } from './components/LockScreenAlertsBanner.js';
 import { Button } from '../../components/ui/button.js';
 import { Link } from 'react-router-dom';
 import { useClinicalDashboardData } from './useClinicalDashboardData.js';
@@ -76,6 +77,8 @@ export const DoctorDashboard: React.FC = () => {
           </div>
         </div>
       )}
+
+      <LockScreenAlertsBanner />
 
       <WardDutyStatusBanner />
 
