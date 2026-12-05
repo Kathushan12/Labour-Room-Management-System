@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
+    include: ['tests/**/*.test.ts', 'src/**/*.test.ts'],
     fileParallelism: false, // Run database test files sequentially to avoid cross-suite race conditions
     pool: 'threads',
     poolOptions: {
