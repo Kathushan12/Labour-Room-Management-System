@@ -18,6 +18,7 @@ import {
   subscribeSession,
 } from '../services/auth-session.js';
 import { realtimeClient } from '../services/realtime.js';
+import { syncLockScreenAlerts, unsubscribeLockScreenAlerts } from '../lib/push.js';
 
 export interface AuthContextType {
   user: AuthUser | null;
@@ -136,12 +137,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     establishSession(body.data);
+    // A password change forgets every device on the server. A forced change is covered by the
+    // sign-in effect below, which runs once mustChangePassword clears.
+    if (!mustChangePassword && body.data.user.role === UserRole.DOCTOR) {
+      void syncLockScreenAlerts();
+    }
   };
 
   const logout = async (): Promise<void> => {
     setIsLoading(true);
     // Close the socket first so the server-side kick on logout is not read as a revoked session.
     realtimeClient.disconnect();
+    void unsubscribeLockScreenAlerts();
     try {
       await signOut('manual');
     } finally {
@@ -157,6 +164,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       ? [Permission.USERS_CHANGE_PASSWORD]
       : ROLE_PERMISSIONS[user.role] || [];
   const isAuthenticated = Boolean(user && accessToken);
+
+  // Each sign-in (or restored session) re-registers this browser for lock-screen alerts.
+  const pushUserId = user?.role === UserRole.DOCTOR && !mustChangePassword ? user.id : null;
+  useEffect(() => {
+    if (pushUserId) void syncLockScreenAlerts();
+  }, [pushUserId]);
 
   return (
     <AuthContext.Provider
