@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import {
   AdmissionDto,
@@ -93,6 +93,17 @@ export const AdmissionDetailPage: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [accessDenied, setAccessDenied] = useState(false);
   const [emergencyAccessOpen, setEmergencyAccessOpen] = useState(false);
+  const tabBarRef = useRef<HTMLDivElement>(null);
+  const [moreTabsRight, setMoreTabsRight] = useState(false);
+  const updateTabCue = useCallback(() => {
+    const el = tabBarRef.current;
+    if (el) setMoreTabsRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+  useEffect(() => {
+    updateTabCue();
+    window.addEventListener('resize', updateTabCue);
+    return () => window.removeEventListener('resize', updateTabCue);
+  }, [admission, loading, updateTabCue]);
 
   // Risk-flag update dialog state
   const [flagsOpen, setFlagsOpen] = useState(false);
@@ -690,52 +701,62 @@ export const AdmissionDetailPage: React.FC = () => {
 
       {/* Clinical Subsystems: Surveillance, Partograph, Care Plans & Escalations */}
       <div className="mt-8 space-y-6">
-        <div
-          role="tablist"
-          className="-mx-4 flex gap-5 overflow-x-auto border-b border-slate-200 px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={clinicalTab === 'care-plan'}
-            onClick={() => setClinicalTab('care-plan')}
-            className={`min-h-[44px] shrink-0 whitespace-nowrap pb-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-colors ${
-              clinicalTab === 'care-plan'
-                ? 'border-primary text-primary'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
+        <div className="relative">
+          <div
+            ref={tabBarRef}
+            onScroll={updateTabCue}
+            role="tablist"
+            className="-mx-4 flex gap-5 overflow-x-auto border-b border-slate-200 px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
           >
-            <Sparkles className="h-4 w-4" />
-            Care Plan, Escalation & Emergency Response
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={clinicalTab === 'observations'}
-            onClick={() => setClinicalTab('observations')}
-            className={`min-h-[44px] shrink-0 whitespace-nowrap pb-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-colors ${
-              clinicalTab === 'observations'
-                ? 'border-primary text-primary'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            <Activity className="h-4 w-4" />
-            Observations & Partograph
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={clinicalTab === 'delivery'}
-            onClick={() => setClinicalTab('delivery')}
-            className={`min-h-[44px] shrink-0 whitespace-nowrap pb-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-colors ${
-              clinicalTab === 'delivery'
-                ? 'border-primary text-primary'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            <Baby className="h-4 w-4" />
-            Delivery, Newborn & Postpartum
-          </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={clinicalTab === 'care-plan'}
+              onClick={() => setClinicalTab('care-plan')}
+              className={`min-h-[44px] shrink-0 whitespace-nowrap pb-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-colors ${
+                clinicalTab === 'care-plan'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Sparkles className="h-4 w-4" />
+              Care Plan, Escalation & Emergency Response
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={clinicalTab === 'observations'}
+              onClick={() => setClinicalTab('observations')}
+              className={`min-h-[44px] shrink-0 whitespace-nowrap pb-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-colors ${
+                clinicalTab === 'observations'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Activity className="h-4 w-4" />
+              Observations & Partograph
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={clinicalTab === 'delivery'}
+              onClick={() => setClinicalTab('delivery')}
+              className={`min-h-[44px] shrink-0 whitespace-nowrap pb-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-colors ${
+                clinicalTab === 'delivery'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Baby className="h-4 w-4" />
+              Delivery, Newborn & Postpartum
+            </button>
+          </div>
+          {moreTabsRight && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 -right-4 w-12 bg-gradient-to-l from-slate-50 to-transparent sm:right-0"
+            />
+          )}
         </div>
 
         {clinicalTab === 'care-plan' && (
