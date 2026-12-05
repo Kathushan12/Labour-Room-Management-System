@@ -104,48 +104,60 @@ export const OperationalDashboardPage: React.FC = () => {
         <div className="space-y-6 animate-fadeIn">
           {/* Sub-Navigation Shortcut Tabs */}
           <div className="flex items-center space-x-2 overflow-x-auto pb-1 text-xs border-b border-slate-200">
-            <Link
-              to="/analytics/admissions"
-              className="flex min-h-[44px] items-center space-x-1.5 px-3 py-1.5 rounded-md md:min-h-0 bg-white border border-slate-200 text-slate-700 font-medium hover:bg-slate-50 shrink-0"
-            >
-              <Activity className="w-3.5 h-3.5 text-teal-600" />
-              <span>Admissions</span>
-            </Link>
-            <Link
-              to="/analytics/deliveries"
-              className="flex min-h-[44px] items-center space-x-1.5 px-3 py-1.5 rounded-md md:min-h-0 bg-white border border-slate-200 text-slate-700 font-medium hover:bg-slate-50 shrink-0"
-            >
-              <Baby className="w-3.5 h-3.5 text-blue-600" />
-              <span>Deliveries & Outcomes</span>
-            </Link>
-            <Link
-              to="/analytics/beds"
-              className="flex min-h-[44px] items-center space-x-1.5 px-3 py-1.5 rounded-md md:min-h-0 bg-white border border-slate-200 text-slate-700 font-medium hover:bg-slate-50 shrink-0"
-            >
-              <BedDouble className="w-3.5 h-3.5 text-indigo-600" />
-              <span>Bed Utilization</span>
-            </Link>
-            <Link
-              to="/analytics/alos"
-              className="flex min-h-[44px] items-center space-x-1.5 px-3 py-1.5 rounded-md md:min-h-0 bg-white border border-slate-200 text-slate-700 font-medium hover:bg-slate-50 shrink-0"
-            >
-              <Clock className="w-3.5 h-3.5 text-amber-600" />
-              <span>ALOS Analysis</span>
-            </Link>
-            <Link
-              to="/analytics/staffing"
-              className="flex min-h-[44px] items-center space-x-1.5 px-3 py-1.5 rounded-md md:min-h-0 bg-white border border-slate-200 text-slate-700 font-medium hover:bg-slate-50 shrink-0"
-            >
-              <Users className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Staffing & Coverage</span>
-            </Link>
-            <Link
-              to="/analytics/alerts"
-              className="flex min-h-[44px] items-center space-x-1.5 px-3 py-1.5 rounded-md md:min-h-0 bg-white border border-slate-200 text-slate-700 font-medium hover:bg-slate-50 shrink-0"
-            >
-              <BellRing className="w-3.5 h-3.5 text-rose-600" />
-              <span>Clinical Alerts & SLA</span>
-            </Link>
+            <PermissionGuard permission={Permission.ANALYTICS_ADMISSIONS_VIEW}>
+              <Link
+                to="/analytics/admissions"
+                className="flex min-h-[44px] items-center space-x-1.5 px-3 py-1.5 rounded-md md:min-h-0 bg-white border border-slate-200 text-slate-700 font-medium hover:bg-slate-50 shrink-0"
+              >
+                <Activity className="w-3.5 h-3.5 text-teal-600" />
+                <span>Admissions</span>
+              </Link>
+            </PermissionGuard>
+            <PermissionGuard permission={Permission.ANALYTICS_DELIVERIES_VIEW}>
+              <Link
+                to="/analytics/deliveries"
+                className="flex min-h-[44px] items-center space-x-1.5 px-3 py-1.5 rounded-md md:min-h-0 bg-white border border-slate-200 text-slate-700 font-medium hover:bg-slate-50 shrink-0"
+              >
+                <Baby className="w-3.5 h-3.5 text-blue-600" />
+                <span>Deliveries & Outcomes</span>
+              </Link>
+            </PermissionGuard>
+            <PermissionGuard permission={Permission.ANALYTICS_BEDS_VIEW}>
+              <Link
+                to="/analytics/beds"
+                className="flex min-h-[44px] items-center space-x-1.5 px-3 py-1.5 rounded-md md:min-h-0 bg-white border border-slate-200 text-slate-700 font-medium hover:bg-slate-50 shrink-0"
+              >
+                <BedDouble className="w-3.5 h-3.5 text-indigo-600" />
+                <span>Bed Utilization</span>
+              </Link>
+            </PermissionGuard>
+            <PermissionGuard permission={Permission.ANALYTICS_ALOS_VIEW}>
+              <Link
+                to="/analytics/alos"
+                className="flex min-h-[44px] items-center space-x-1.5 px-3 py-1.5 rounded-md md:min-h-0 bg-white border border-slate-200 text-slate-700 font-medium hover:bg-slate-50 shrink-0"
+              >
+                <Clock className="w-3.5 h-3.5 text-amber-600" />
+                <span>ALOS Analysis</span>
+              </Link>
+            </PermissionGuard>
+            <PermissionGuard permission={Permission.ANALYTICS_STAFFING_VIEW}>
+              <Link
+                to="/analytics/staffing"
+                className="flex min-h-[44px] items-center space-x-1.5 px-3 py-1.5 rounded-md md:min-h-0 bg-white border border-slate-200 text-slate-700 font-medium hover:bg-slate-50 shrink-0"
+              >
+                <Users className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Staffing & Coverage</span>
+              </Link>
+            </PermissionGuard>
+            <PermissionGuard permission={Permission.ANALYTICS_ALERTS_VIEW}>
+              <Link
+                to="/analytics/alerts"
+                className="flex min-h-[44px] items-center space-x-1.5 px-3 py-1.5 rounded-md md:min-h-0 bg-white border border-slate-200 text-slate-700 font-medium hover:bg-slate-50 shrink-0"
+              >
+                <BellRing className="w-3.5 h-3.5 text-rose-600" />
+                <span>Clinical Alerts & SLA</span>
+              </Link>
+            </PermissionGuard>
             <PermissionGuard permission={Permission.ANALYTICS_EXPORT}>
               <Link
                 to="/analytics/reports"
@@ -239,13 +251,15 @@ export const OperationalDashboardPage: React.FC = () => {
               title="Bed Physical Status Distribution"
               description="Current real-time occupancy and maintenance state"
               action={
-                <Link
-                  to="/analytics/beds"
-                  className="text-xs text-teal-700 hover:text-teal-900 font-semibold flex min-h-[44px] items-center space-x-1 md:min-h-0"
-                >
-                  <span>Beds Details</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+                <PermissionGuard permission={Permission.ANALYTICS_BEDS_VIEW}>
+                  <Link
+                    to="/analytics/beds"
+                    className="text-xs text-teal-700 hover:text-teal-900 font-semibold flex min-h-[44px] items-center space-x-1 md:min-h-0"
+                  >
+                    <span>Beds Details</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </PermissionGuard>
               }
             >
               <AnalyticsDonutChart
@@ -265,13 +279,15 @@ export const OperationalDashboardPage: React.FC = () => {
               title="Clinical Response & Bed Turnover Metrics"
               description="Emergency acknowledgment latency and hygiene turnaround"
               action={
-                <Link
-                  to="/analytics/alerts"
-                  className="text-xs text-teal-700 hover:text-teal-900 font-semibold flex min-h-[44px] items-center space-x-1 md:min-h-0"
-                >
-                  <span>Alerts Details</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+                <PermissionGuard permission={Permission.ANALYTICS_ALERTS_VIEW}>
+                  <Link
+                    to="/analytics/alerts"
+                    className="text-xs text-teal-700 hover:text-teal-900 font-semibold flex min-h-[44px] items-center space-x-1 md:min-h-0"
+                  >
+                    <span>Alerts Details</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </PermissionGuard>
               }
             >
               <div className="p-4 bg-slate-50 rounded-lg space-y-4">
