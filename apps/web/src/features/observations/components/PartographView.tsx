@@ -195,6 +195,13 @@ export const PartographView: React.FC<PartographViewProps> = ({
                   return (
                     <tr
                       key={idx}
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          e.currentTarget.click();
+                        }
+                      }}
                       onClick={() =>
                         setSelectedPoint(
                           `FHR: ${pt.fhrBpm} bpm recorded at ${formatTime(pt.timestamp)}`,
@@ -304,6 +311,13 @@ export const PartographView: React.FC<PartographViewProps> = ({
                 {labourProgress.cervicalDilationSeries.map((pt, idx) => (
                   <tr
                     key={idx}
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        e.currentTarget.click();
+                      }
+                    }}
                     onClick={() =>
                       setSelectedPoint(
                         `Cervical Dilation: ${pt.dilationCm} cm recorded at ${formatTime(pt.timestamp)}`,
@@ -389,6 +403,13 @@ export const PartographView: React.FC<PartographViewProps> = ({
                 {contractions.map((c, idx) => (
                   <tr
                     key={idx}
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        e.currentTarget.click();
+                      }
+                    }}
                     onClick={() =>
                       setSelectedPoint(
                         `Contractions: ${c.frequencyPer10Min} in 10 min (${c.durationSeconds}s) at ${formatTime(c.timestamp)}`,
@@ -464,6 +485,13 @@ export const PartographView: React.FC<PartographViewProps> = ({
                   return (
                     <tr
                       key={idx}
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          e.currentTarget.click();
+                        }
+                      }}
                       onClick={() =>
                         setSelectedPoint(
                           `Maternal Vitals: BP ${bp.systolic}/${bp.diastolic} mmHg at ${formatTime(bp.timestamp)}`,
