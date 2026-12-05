@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import {
+  AlertStateChange,
+  AlertStatePayload,
   NotificationDto,
   NotificationPriority,
   NotificationType,
@@ -11,6 +13,14 @@ import { notificationsApi } from '../../services/notifications.api.js';
 import { realtimeClient, ConnectionStatus } from '../../services/realtime.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { playAlertTone } from '../../lib/alert-sound.js';
+
+// Once an escalation or emergency is acknowledged or resolved, its banner has done its job.
+const SETTLING_TYPES = new Set<NotificationType>([
+  NotificationType.CLINICAL_ESCALATION_ACKNOWLEDGED,
+  NotificationType.CLINICAL_ESCALATION_RESOLVED,
+  NotificationType.EMERGENCY_RESPONSE_ACKNOWLEDGED,
+  NotificationType.EMERGENCY_RESPONSE_RESOLVED,
+]);
 
 const DOCTOR_OVERLAY_NOTIFICATION_TYPES: NotificationType[] = [
   NotificationType.CLINICAL_ESCALATION_CREATED,
@@ -73,12 +83,22 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       setUnreadCounts(countRes);
 
       // Check for unread emergency in initial load to display banner
-      const pendingEmergency = listRes.items?.find(
-        (n) => n.priority === NotificationPriority.EMERGENCY && !n.readAt && !isOverlayAlert(n),
+      const settled = new Set(
+        (listRes.items ?? [])
+          .filter((n) => SETTLING_TYPES.has(n.notificationType))
+          .map((n) => n.resourceId),
       );
-      if (pendingEmergency) {
-        setActiveEmergency(pendingEmergency);
-      }
+      const pendingEmergency = listRes.items?.find(
+        (n) =>
+          n.priority === NotificationPriority.EMERGENCY &&
+          !n.readAt &&
+          !isOverlayAlert(n) &&
+          !settled.has(n.resourceId),
+      );
+      setActiveEmergency(
+        (current) =>
+          pendingEmergency ?? (current && settled.has(current.resourceId) ? null : current),
+      );
     } catch {
       // Offline or network error handled gracefully
     } finally {
@@ -126,6 +146,12 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
           data.priority === NotificationPriority.URGENT ? prev.urgentCount + 1 : prev.urgentCount,
       }));
 
+      if (SETTLING_TYPES.has(data.notificationType)) {
+        setActiveEmergency((current) =>
+          current && current.resourceId === data.resourceId ? null : current,
+        );
+      }
+
       if (isOverlayAlert(data)) return;
 
       playAlertSound(data.priority);
@@ -143,7 +169,15 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       }
     };
 
+    const handleAlertState = (payload: AlertStatePayload) => {
+      if (payload.state !== AlertStateChange.ACKNOWLEDGED) return;
+      setActiveEmergency((current) =>
+        current && current.resourceId === payload.escalationId ? null : current,
+      );
+    };
+
     socket.on(SocketEvent.NOTIFICATION_NEW, handleNewNotification);
+    socket.on(SocketEvent.ALERT_STATE, handleAlertState);
 
     // Initial fetch
     refreshNotifications();
@@ -151,6 +185,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     return () => {
       unsubStatus();
       socket.off(SocketEvent.NOTIFICATION_NEW, handleNewNotification);
+      socket.off(SocketEvent.ALERT_STATE, handleAlertState);
       if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
     };
   }, [user, accessToken, refreshNotifications, playAlertSound, isOverlayAlert]);
