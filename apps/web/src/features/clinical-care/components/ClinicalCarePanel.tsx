@@ -164,13 +164,12 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({
             Patient Assignment Required
           </h3>
           <p className="text-xs text-rose-700 dark:text-rose-300">
-            You are not currently assigned to this patient's admission episode. Under Sri Lankan
-            healthcare governance (MOH Circular 01-36/2024), access to identifiable clinical records
-            requires an active clinical assignment or break-glass authorization.
+            You are not currently assigned to this patient's admission episode. Opening the record
+            needs an active assignment or emergency access.
           </p>
         </div>
 
-        {userRole !== UserRole.ADMIN && (
+        {userRole === UserRole.DOCTOR && (
           <Button
             size="sm"
             className="bg-rose-600 hover:bg-rose-700 text-white font-medium shadow-sm"
