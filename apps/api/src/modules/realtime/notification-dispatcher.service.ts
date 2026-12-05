@@ -253,6 +253,7 @@ export class NotificationDispatcherService {
           'Failed emitting escalation alert',
         );
       });
+      void escalationAlertService.pushAlert(alert.escalationId, alert.doctorId);
     }
 
     return processedCount;
