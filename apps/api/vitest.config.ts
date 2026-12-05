@@ -14,5 +14,12 @@ export default defineConfig({
     },
     testTimeout: 30000,
     hookTimeout: 30000,
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'lcov'],
+      reportsDirectory: './coverage',
+      // Most services live in modules/* as *.service.ts, not in a services/ folder.
+      include: ['src/**/services/**', 'src/**/*.service.ts'],
+    },
   },
 });
