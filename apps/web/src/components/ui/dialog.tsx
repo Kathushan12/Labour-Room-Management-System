@@ -80,10 +80,13 @@ export const DialogContent: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
 
   if (!context || !context.open) return null;
 
-  // Callers size the dialog for desktop (max-w-*, max-h-*); on phones it is always a full-screen sheet.
+  // Callers size the dialog for desktop (max-w-*); on phones it is always a full-screen sheet.
+  // The height cap stays here: Tailwind emits no CSS for a class prefixed at runtime, so a
+  // caller's max-h-* would replace the cap with nothing.
   const desktopClassName = className
     ?.split(/\s+/)
-    .map((c) => (/^(max-[wh]-|rounded-(xl|lg|md)$)/.test(c) ? 'sm:' + c : c))
+    .filter((c) => !c.startsWith('max-h-'))
+    .map((c) => (/^(max-w-|rounded-(xl|lg|md)$)/.test(c) ? 'sm:' + c : c))
     .join(' ');
 
   return (
@@ -103,7 +106,7 @@ export const DialogContent: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
         ref={panelRef}
         tabIndex={-1}
         className={cn(
-          'relative z-50 flex h-full w-full outline-none min-w-0 flex-col overflow-y-auto overflow-x-hidden bg-white p-4 pt-safe pb-safe shadow-xl animate-in fade-in-0 [&>form]:flex [&>form]:flex-1 [&>form]:flex-col sm:block sm:[&>form]:block sm:h-auto sm:max-h-[92vh] sm:max-w-lg sm:rounded-xl sm:border sm:border-border sm:p-6 sm:zoom-in-95',
+          'relative z-50 flex h-full w-full outline-none min-w-0 flex-col overflow-y-auto overflow-x-hidden bg-white p-4 pt-safe pb-safe shadow-xl animate-in fade-in-0 [&>form]:flex [&>form]:flex-1 [&>form]:flex-col sm:block sm:[&>form]:block sm:h-auto sm:max-h-[90dvh] sm:max-w-lg sm:rounded-xl sm:border sm:border-border sm:p-6 sm:zoom-in-95',
           desktopClassName,
         )}
         {...props}
