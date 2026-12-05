@@ -41,13 +41,9 @@ export const MaternalDischargeModal: React.FC<MaternalDischargeModalProps> = ({
   const [dischargeDestination, setDischargeDestination] = useState<DischargeDestination>(
     DischargeDestination.POSTNATAL,
   );
-  const [maternalCondition, setMaternalCondition] = useState('Stable, afebrile, lochia normal');
-  const [dischargeSummary, setDischargeSummary] = useState(
-    'Uncomplicated delivery and satisfactory postpartum recovery. Vitals stable.',
-  );
-  const [followUpInstructions, setFollowUpInstructions] = useState(
-    'Postnatal clinic review in 2 weeks at MOH. Return immediately if fever or heavy bleeding.',
-  );
+  const [maternalCondition, setMaternalCondition] = useState('');
+  const [dischargeSummary, setDischargeSummary] = useState('');
+  const [followUpInstructions, setFollowUpInstructions] = useState('');
   const [confirming, setConfirming] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);

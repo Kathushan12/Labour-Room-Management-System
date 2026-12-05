@@ -23,7 +23,7 @@ export const ContractionObservationForm: React.FC<ContractionObservationFormProp
   const [frequency, setFrequency] = useState('');
   const windowMinutes = '10';
   const [duration, setDuration] = useState('');
-  const [intensity, setIntensity] = useState<ContractionIntensity>(ContractionIntensity.MODERATE);
+  const [intensity, setIntensity] = useState<ContractionIntensity | ''>('');
   const [notes, setNotes] = useState('');
   const [observationTime, setObservationTime] = useState('');
 
@@ -140,9 +140,10 @@ export const ContractionObservationForm: React.FC<ContractionObservationFormProp
           <select
             id="contraction-intensity"
             value={intensity}
-            onChange={(e) => setIntensity(e.target.value as ContractionIntensity)}
+            onChange={(e) => setIntensity(e.target.value as ContractionIntensity | '')}
             className="w-full mt-1 border border-slate-300 rounded-md px-3 py-2 text-base sm:text-sm bg-white min-h-[44px] sm:min-h-0"
           >
+            <option value="">Not assessed</option>
             <option value={ContractionIntensity.MILD}>
               Mild (&lt; 20 seconds, dotted shading)
             </option>

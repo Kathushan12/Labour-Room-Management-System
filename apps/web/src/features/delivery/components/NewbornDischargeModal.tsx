@@ -31,17 +31,13 @@ export const NewbornDischargeModal: React.FC<NewbornDischargeModalProps> = ({
   onSubmit,
 }) => {
   const [dischargeDestination, setDischargeDestination] = useState('Home with mother');
-  const [newbornCondition, setNewbornCondition] = useState('Vigorous, pink, tolerating feeds');
+  const [newbornCondition, setNewbornCondition] = useState('');
   const [dischargeStatus, setDischargeStatus] = useState<NewbornDischargeStatus>(
     NewbornDischargeStatus.DISCHARGED_WITH_MOTHER,
   );
-  const [dischargeSummary, setDischargeSummary] = useState(
-    'Normal neonatal course. Stable vitals, tolerating breastfeeding well.',
-  );
-  const [feedingPlan, setFeedingPlan] = useState('Exclusive breastfeeding on demand.');
-  const [followUpInstructions, setFollowUpInstructions] = useState(
-    'Infant immunization and growth monitoring clinic at local MOH clinic.',
-  );
+  const [dischargeSummary, setDischargeSummary] = useState('');
+  const [feedingPlan, setFeedingPlan] = useState('');
+  const [followUpInstructions, setFollowUpInstructions] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);

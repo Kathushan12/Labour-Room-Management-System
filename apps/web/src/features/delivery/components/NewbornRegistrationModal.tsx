@@ -37,8 +37,8 @@ export const NewbornRegistrationModal: React.FC<NewbornRegistrationModalProps> =
 }) => {
   const [birthOrder, setBirthOrder] = useState<number>(nextBirthOrder);
   const [birthTimestamp, setBirthTimestamp] = useState<string>(toColomboInput());
-  const [outcome, setOutcome] = useState<BirthOutcome>(BirthOutcome.LIVE_BIRTH);
-  const [sex, setSex] = useState<NewbornSex>(NewbornSex.FEMALE);
+  const [outcome, setOutcome] = useState<BirthOutcome | ''>('');
+  const [sex, setSex] = useState<NewbornSex | ''>('');
   const [birthWeightGrams, setBirthWeightGrams] = useState<string>('');
   const [gestationalAgeWeeks, setGestationalAgeWeeks] = useState<string>('');
   const [gestationalAgeDays, setGestationalAgeDays] = useState<string>('');
@@ -57,6 +57,8 @@ export const NewbornRegistrationModal: React.FC<NewbornRegistrationModalProps> =
     setProvisionalName(`Baby #${nextBirthOrder}`);
     setDeliveredByUserId(defaultDeliveredByUserId);
     setBirthTimestamp(toColomboInput());
+    setOutcome('');
+    setSex('');
     setBirthWeightGrams('');
     setGestationalAgeWeeks('');
     setGestationalAgeDays('');
@@ -87,7 +89,8 @@ export const NewbornRegistrationModal: React.FC<NewbornRegistrationModalProps> =
     setWeightError(weightProblem);
     setDeliveredError(deliveredProblem);
     setTimeError(timeProblem);
-    if (weightProblem || deliveredProblem || timeProblem) return;
+    if (!outcome || !sex) setErrorMsg('Select the birth outcome and the sex of the baby.');
+    if (weightProblem || deliveredProblem || timeProblem || !outcome || !sex) return;
 
     try {
       setSubmitting(true);
@@ -184,7 +187,11 @@ export const NewbornRegistrationModal: React.FC<NewbornRegistrationModalProps> =
                 value={outcome}
                 onChange={(e) => setOutcome(e.target.value as BirthOutcome)}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
+                aria-invalid={errorMsg !== null && !outcome ? true : undefined}
               >
+                <option value="" disabled>
+                  Select
+                </option>
                 <option value={BirthOutcome.LIVE_BIRTH}>Live Birth</option>
                 <option value={BirthOutcome.STILLBIRTH_FRESH}>Stillbirth (Fresh)</option>
                 <option value={BirthOutcome.STILLBIRTH_MACERATED}>Stillbirth (Macerated)</option>
@@ -200,7 +207,11 @@ export const NewbornRegistrationModal: React.FC<NewbornRegistrationModalProps> =
                 value={sex}
                 onChange={(e) => setSex(e.target.value as NewbornSex)}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
+                aria-invalid={errorMsg !== null && !sex ? true : undefined}
               >
+                <option value="" disabled>
+                  Select
+                </option>
                 <option value={NewbornSex.FEMALE}>Female</option>
                 <option value={NewbornSex.MALE}>Male</option>
                 <option value={NewbornSex.INDETERMINATE}>Indeterminate</option>

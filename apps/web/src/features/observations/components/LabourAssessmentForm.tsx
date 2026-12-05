@@ -31,13 +31,11 @@ export const LabourAssessmentForm: React.FC<LabourAssessmentFormProps> = ({
   const [effacement, setEffacement] = useState('');
   const [descent, setDescent] = useState('');
   const [station, setStation] = useState('');
-  const [membraneStatus, setMembraneStatus] = useState<MembraneStatus>(MembraneStatus.INTACT);
-  const [liquorAppearance, setLiquorAppearance] = useState<LiquorAppearance>(
-    LiquorAppearance.INTACT,
-  );
-  const [position, setPosition] = useState<FetalPosition>(FetalPosition.LOA);
-  const [caput, setCaput] = useState<CaputGrade>(CaputGrade.NONE);
-  const [moulding, setMoulding] = useState<MouldingGrade>(MouldingGrade.ZERO);
+  const [membraneStatus, setMembraneStatus] = useState<MembraneStatus | ''>('');
+  const [liquorAppearance, setLiquorAppearance] = useState<LiquorAppearance | ''>('');
+  const [position, setPosition] = useState<FetalPosition | ''>('');
+  const [caput, setCaput] = useState<CaputGrade | ''>('');
+  const [moulding, setMoulding] = useState<MouldingGrade | ''>('');
   const [notes, setNotes] = useState('');
   const [observationTime, setObservationTime] = useState('');
 
@@ -75,11 +73,11 @@ export const LabourAssessmentForm: React.FC<LabourAssessmentFormProps> = ({
         cervicalEffacementPercent: effacement ? Number(effacement) : null,
         fetalDescentFifths: descent ? Number(descent) : null,
         fetalStation: station || null,
-        membraneStatus,
-        liquorAppearance,
-        fetalPosition: position,
-        caput,
-        moulding,
+        membraneStatus: membraneStatus || null,
+        liquorAppearance: liquorAppearance || null,
+        fetalPosition: position || null,
+        caput: caput || null,
+        moulding: moulding || null,
         clinicalNotes: notes.trim() || null,
         observationTimestamp: observationTime ? colomboInputToIso(observationTime) : undefined,
       };
@@ -209,9 +207,10 @@ export const LabourAssessmentForm: React.FC<LabourAssessmentFormProps> = ({
           <select
             id="labour-membrane-status"
             value={membraneStatus}
-            onChange={(e) => setMembraneStatus(e.target.value as MembraneStatus)}
+            onChange={(e) => setMembraneStatus(e.target.value as MembraneStatus | '')}
             className="w-full mt-1 border border-slate-300 rounded-md px-3 py-2 text-sm bg-white"
           >
+            <option value="">Not assessed</option>
             <option value={MembraneStatus.INTACT}>Intact</option>
             <option value={MembraneStatus.RUPTURED}>Ruptured</option>
           </select>
@@ -227,9 +226,10 @@ export const LabourAssessmentForm: React.FC<LabourAssessmentFormProps> = ({
           <select
             id="labour-liquor-appearance"
             value={liquorAppearance}
-            onChange={(e) => setLiquorAppearance(e.target.value as LiquorAppearance)}
+            onChange={(e) => setLiquorAppearance(e.target.value as LiquorAppearance | '')}
             className="w-full mt-1 border border-slate-300 rounded-md px-3 py-2 text-sm bg-white"
           >
+            <option value="">Not assessed</option>
             <option value={LiquorAppearance.INTACT}>Intact Membranes</option>
             <option value={LiquorAppearance.CLEAR}>Clear</option>
             <option value={LiquorAppearance.MECONIUM_STAINED}>Meconium-Stained</option>
@@ -248,9 +248,10 @@ export const LabourAssessmentForm: React.FC<LabourAssessmentFormProps> = ({
           <select
             id="labour-fetal-position"
             value={position}
-            onChange={(e) => setPosition(e.target.value as FetalPosition)}
+            onChange={(e) => setPosition(e.target.value as FetalPosition | '')}
             className="w-full mt-1 border border-slate-300 rounded-md px-3 py-2 text-sm bg-white"
           >
+            <option value="">Not assessed</option>
             <option value={FetalPosition.LOA}>LOA (Left Occiput Anterior)</option>
             <option value={FetalPosition.ROA}>ROA (Right Occiput Anterior)</option>
             <option value={FetalPosition.OA}>OA (Direct Occiput Anterior)</option>
@@ -270,9 +271,10 @@ export const LabourAssessmentForm: React.FC<LabourAssessmentFormProps> = ({
           <select
             id="labour-caput"
             value={caput}
-            onChange={(e) => setCaput(e.target.value as CaputGrade)}
+            onChange={(e) => setCaput(e.target.value as CaputGrade | '')}
             className="w-full mt-1 border border-slate-300 rounded-md px-3 py-2 text-sm bg-white"
           >
+            <option value="">Not assessed</option>
             <option value={CaputGrade.NONE}>0 (None)</option>
             <option value={CaputGrade.MILD}>+ (Mild)</option>
             <option value={CaputGrade.MODERATE}>++ (Moderate)</option>
@@ -287,9 +289,10 @@ export const LabourAssessmentForm: React.FC<LabourAssessmentFormProps> = ({
           <select
             id="labour-moulding"
             value={moulding}
-            onChange={(e) => setMoulding(e.target.value as MouldingGrade)}
+            onChange={(e) => setMoulding(e.target.value as MouldingGrade | '')}
             className="w-full mt-1 border border-slate-300 rounded-md px-3 py-2 text-sm bg-white"
           >
+            <option value="">Not assessed</option>
             <option value={MouldingGrade.ZERO}>0 (Bones separated)</option>
             <option value={MouldingGrade.PLUS_ONE}>+ (Bones touching)</option>
             <option value={MouldingGrade.PLUS_TWO}>++ (Bones overlapping, reducible)</option>

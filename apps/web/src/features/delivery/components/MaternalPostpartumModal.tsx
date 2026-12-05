@@ -37,17 +37,17 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
   onOpenChange,
   onSubmit,
 }) => {
-  const [systolicBp, setSystolicBp] = useState<string>('120');
-  const [diastolicBp, setDiastolicBp] = useState<string>('80');
-  const [pulseRate, setPulseRate] = useState<string>('76');
-  const [respiratoryRate, setRespiratoryRate] = useState<string>('18');
-  const [temperatureCelsius, setTemperatureCelsius] = useState<string>('36.8');
+  const [systolicBp, setSystolicBp] = useState<string>('');
+  const [diastolicBp, setDiastolicBp] = useState<string>('');
+  const [pulseRate, setPulseRate] = useState<string>('');
+  const [respiratoryRate, setRespiratoryRate] = useState<string>('');
+  const [temperatureCelsius, setTemperatureCelsius] = useState<string>('');
   const [fundalHeightCm, setFundalHeightCm] = useState<string>('');
-  const [uterineTone, setUterineTone] = useState<UterineTone>(UterineTone.WELL_CONTRACTED);
-  const [lochiaAmount, setLochiaAmount] = useState<LochiaAmount>(LochiaAmount.NORMAL);
-  const [lochiaType, setLochiaType] = useState<LochiaType>(LochiaType.RUBRA);
-  const [perinealWoundStatus, setPerinealWoundStatus] = useState<string>('Clean, dry, intact');
-  const [painScore, setPainScore] = useState<string>('2');
+  const [uterineTone, setUterineTone] = useState<UterineTone | ''>('');
+  const [lochiaAmount, setLochiaAmount] = useState<LochiaAmount | ''>('');
+  const [lochiaType, setLochiaType] = useState<LochiaType | ''>('');
+  const [perinealWoundStatus, setPerinealWoundStatus] = useState<string>('');
+  const [painScore, setPainScore] = useState<string>('');
   const [bladderStatus, setBladderStatus] = useState<BladderStatus | ''>('');
   const [clinicalReviewStatus, setClinicalReviewStatus] = useState<MaternalReviewStatus>(
     MaternalReviewStatus.ROUTINE,
@@ -59,6 +59,10 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!uterineTone) {
+      setErrorMsg('Select the uterine tone.');
+      return;
+    }
     try {
       setSubmitting(true);
       setErrorMsg(null);
@@ -79,8 +83,8 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
         temperatureCelsius: temp,
         fundalHeightCm: fundal,
         uterineTone,
-        lochiaAmount,
-        lochiaType,
+        lochiaAmount: lochiaAmount || null,
+        lochiaType: lochiaType || null,
         perinealWoundStatus: perinealWoundStatus || null,
         painScore: pain,
         bladderStatus: bladderStatus || null,
@@ -181,7 +185,11 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
                 value={uterineTone}
                 onChange={(e) => setUterineTone(e.target.value as UterineTone)}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
+                required
               >
+                <option value="" disabled>
+                  Select
+                </option>
                 <option value={UterineTone.WELL_CONTRACTED}>Well Contracted</option>
                 <option value={UterineTone.RELAXED_BOGGY}>Relaxed / Boggy</option>
                 <option value={UterineTone.TONIC}>Tonic</option>
@@ -192,9 +200,10 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
               <Label className="text-xs">Lochia Amount</Label>
               <select
                 value={lochiaAmount}
-                onChange={(e) => setLochiaAmount(e.target.value as LochiaAmount)}
+                onChange={(e) => setLochiaAmount(e.target.value as LochiaAmount | '')}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
               >
+                <option value="">Not assessed</option>
                 <option value={LochiaAmount.NORMAL}>Normal</option>
                 <option value={LochiaAmount.SCANT}>Scant</option>
                 <option value={LochiaAmount.MODERATE}>Moderate</option>
@@ -206,9 +215,10 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
               <Label className="text-xs">Lochia Type</Label>
               <select
                 value={lochiaType}
-                onChange={(e) => setLochiaType(e.target.value as LochiaType)}
+                onChange={(e) => setLochiaType(e.target.value as LochiaType | '')}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
               >
+                <option value="">Not assessed</option>
                 <option value={LochiaType.RUBRA}>Rubra (Red)</option>
                 <option value={LochiaType.SEROSA}>Serosa (Pink/Brown)</option>
                 <option value={LochiaType.ALBA}>Alba (White/Yellow)</option>

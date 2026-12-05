@@ -34,11 +34,11 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
   onSubmit,
 }) => {
   const [minute, setMinute] = useState<ApgarMinute>(ApgarMinute.ONE_MIN);
-  const [appearance, setAppearance] = useState<number>(2);
-  const [pulse, setPulse] = useState<number>(2);
-  const [grimace, setGrimace] = useState<number>(2);
-  const [activity, setActivity] = useState<number>(2);
-  const [respiration, setRespiration] = useState<number>(2);
+  const [appearance, setAppearance] = useState<number | null>(null);
+  const [pulse, setPulse] = useState<number | null>(null);
+  const [grimace, setGrimace] = useState<number | null>(null);
+  const [activity, setActivity] = useState<number | null>(null);
+  const [respiration, setRespiration] = useState<number | null>(null);
   const [notes, setNotes] = useState('');
 
   // Correction mode
@@ -50,7 +50,9 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const calculatedTotal = useMemo(() => {
-    return appearance + pulse + grimace + activity + respiration;
+    const scores = [appearance, pulse, grimace, activity, respiration];
+    if (scores.some((v) => v === null)) return null;
+    return (scores as number[]).reduce((sum, v) => sum + v, 0);
   }, [appearance, pulse, grimace, activity, respiration]);
 
   const getScoreClassification = (score: number) => {
@@ -70,7 +72,7 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
     };
   };
 
-  const classification = getScoreClassification(calculatedTotal);
+  const classification = calculatedTotal === null ? null : getScoreClassification(calculatedTotal);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,6 +80,16 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
       setSubmitting(true);
       setErrorMsg(null);
 
+      if (
+        appearance === null ||
+        pulse === null ||
+        grimace === null ||
+        activity === null ||
+        respiration === null
+      ) {
+        setErrorMsg('Score all five Apgar components before saving.');
+        return;
+      }
       if (isCorrection && !supersedesId) {
         setErrorMsg('Please select which previous assessment is being corrected.');
         return;
@@ -161,19 +173,25 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
             <div className="text-right">
               <span className="text-[11px] text-muted-foreground block">Calculated Total</span>
               <div className="text-2xl font-black font-mono text-primary flex items-center justify-end gap-1">
-                {calculatedTotal}{' '}
+                {calculatedTotal ?? '—'}{' '}
                 <span className="text-xs text-muted-foreground font-normal">/ 10</span>
               </div>
             </div>
           </div>
 
           {/* Classification Banner */}
-          <div
-            className={`p-2.5 rounded-lg border text-xs font-semibold flex items-center justify-between ${classification.color}`}
-          >
-            <span>{classification.label}</span>
-            <span className="text-[11px] font-mono">Server-side verified</span>
-          </div>
+          {classification ? (
+            <div
+              className={`p-2.5 rounded-lg border text-xs font-semibold flex items-center justify-between ${classification.color}`}
+            >
+              <span>{classification.label}</span>
+              <span className="text-[11px] font-mono">Server-side verified</span>
+            </div>
+          ) : (
+            <div className="p-2.5 rounded-lg border border-slate-200 text-xs text-slate-600">
+              Score all five components to see the total.
+            </div>
+          )}
 
           {/* 5 Components */}
           <div className="space-y-3">
@@ -182,7 +200,7 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
               <div className="flex justify-between items-center">
                 <Label className="font-semibold text-xs">1. Appearance (Skin Color)</Label>
                 <Badge variant="outline" className="font-mono text-xs">
-                  {appearance} pts
+                  {appearance ?? '—'} pts
                 </Badge>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -195,6 +213,7 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
                     key={opt.val}
                     type="button"
                     onClick={() => setAppearance(opt.val)}
+                    aria-pressed={appearance === opt.val}
                     className={`p-2 text-left rounded-md border text-xs transition-colors ${
                       appearance === opt.val
                         ? 'border-primary bg-primary/10 font-bold text-primary'
@@ -212,7 +231,7 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
               <div className="flex justify-between items-center">
                 <Label className="font-semibold text-xs">2. Pulse (Heart Rate)</Label>
                 <Badge variant="outline" className="font-mono text-xs">
-                  {pulse} pts
+                  {pulse ?? '—'} pts
                 </Badge>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -225,6 +244,7 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
                     key={opt.val}
                     type="button"
                     onClick={() => setPulse(opt.val)}
+                    aria-pressed={pulse === opt.val}
                     className={`p-2 text-left rounded-md border text-xs transition-colors ${
                       pulse === opt.val
                         ? 'border-primary bg-primary/10 font-bold text-primary'
@@ -242,7 +262,7 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
               <div className="flex justify-between items-center">
                 <Label className="font-semibold text-xs">3. Grimace (Reflex Irritability)</Label>
                 <Badge variant="outline" className="font-mono text-xs">
-                  {grimace} pts
+                  {grimace ?? '—'} pts
                 </Badge>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -255,6 +275,7 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
                     key={opt.val}
                     type="button"
                     onClick={() => setGrimace(opt.val)}
+                    aria-pressed={grimace === opt.val}
                     className={`p-2 text-left rounded-md border text-xs transition-colors ${
                       grimace === opt.val
                         ? 'border-primary bg-primary/10 font-bold text-primary'
@@ -272,7 +293,7 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
               <div className="flex justify-between items-center">
                 <Label className="font-semibold text-xs">4. Activity (Muscle Tone)</Label>
                 <Badge variant="outline" className="font-mono text-xs">
-                  {activity} pts
+                  {activity ?? '—'} pts
                 </Badge>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -285,6 +306,7 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
                     key={opt.val}
                     type="button"
                     onClick={() => setActivity(opt.val)}
+                    aria-pressed={activity === opt.val}
                     className={`p-2 text-left rounded-md border text-xs transition-colors ${
                       activity === opt.val
                         ? 'border-primary bg-primary/10 font-bold text-primary'
@@ -302,7 +324,7 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
               <div className="flex justify-between items-center">
                 <Label className="font-semibold text-xs">5. Respiration (Respiratory Effort)</Label>
                 <Badge variant="outline" className="font-mono text-xs">
-                  {respiration} pts
+                  {respiration ?? '—'} pts
                 </Badge>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -315,6 +337,7 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
                     key={opt.val}
                     type="button"
                     onClick={() => setRespiration(opt.val)}
+                    aria-pressed={respiration === opt.val}
                     className={`p-2 text-left rounded-md border text-xs transition-colors ${
                       respiration === opt.val
                         ? 'border-primary bg-primary/10 font-bold text-primary'

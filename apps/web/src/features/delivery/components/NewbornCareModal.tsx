@@ -34,23 +34,15 @@ export const NewbornCareModal: React.FC<NewbornCareModalProps> = ({
   babyLabel,
   onSubmit,
 }) => {
-  const [generalCondition, setGeneralCondition] = useState<NewbornGeneralCondition>(
-    NewbornGeneralCondition.VIGOROUS_ALERT,
-  );
-  const [respiratoryRate, setRespiratoryRate] = useState<string>('44');
-  const [heartRate, setHeartRate] = useState<string>('138');
-  const [temperatureCelsius, setTemperatureCelsius] = useState<string>('36.6');
-  const [feedingStatus, setFeedingStatus] = useState<NewbornFeedingStatus>(
-    NewbornFeedingStatus.BREASTFEEDING_DIRECT,
-  );
-  const [cordCondition, setCordCondition] = useState<NewbornCordCondition>(
-    NewbornCordCondition.CLEAN_DRY,
-  );
-  const [urinePassed, setUrinePassed] = useState<boolean>(true);
-  const [meconiumPassed, setMeconiumPassed] = useState<boolean>(true);
-  const [jaundiceStatus, setJaundiceStatus] = useState<NewbornJaundiceStatus>(
-    NewbornJaundiceStatus.NONE,
-  );
+  const [generalCondition, setGeneralCondition] = useState<NewbornGeneralCondition | ''>('');
+  const [respiratoryRate, setRespiratoryRate] = useState<string>('');
+  const [heartRate, setHeartRate] = useState<string>('');
+  const [temperatureCelsius, setTemperatureCelsius] = useState<string>('');
+  const [feedingStatus, setFeedingStatus] = useState<NewbornFeedingStatus | ''>('');
+  const [cordCondition, setCordCondition] = useState<NewbornCordCondition | ''>('');
+  const [urinePassed, setUrinePassed] = useState<boolean>(false);
+  const [meconiumPassed, setMeconiumPassed] = useState<boolean>(false);
+  const [jaundiceStatus, setJaundiceStatus] = useState<NewbornJaundiceStatus | ''>('');
   const [clinicalNotes, setClinicalNotes] = useState<string>('');
 
   const [submitting, setSubmitting] = useState(false);
@@ -58,6 +50,12 @@ export const NewbornCareModal: React.FC<NewbornCareModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!generalCondition || !feedingStatus || !cordCondition || !jaundiceStatus) {
+      setErrorMsg(
+        'Select the general condition, feeding status, cord condition and jaundice status.',
+      );
+      return;
+    }
     try {
       setSubmitting(true);
       setErrorMsg(null);
@@ -117,7 +115,11 @@ export const NewbornCareModal: React.FC<NewbornCareModalProps> = ({
                 value={generalCondition}
                 onChange={(e) => setGeneralCondition(e.target.value as NewbornGeneralCondition)}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
+                required
               >
+                <option value="" disabled>
+                  Select
+                </option>
                 <option value={NewbornGeneralCondition.VIGOROUS_ALERT}>Vigorous & Alert</option>
                 <option value={NewbornGeneralCondition.LETHARGIC}>Lethargic</option>
                 <option value={NewbornGeneralCondition.IRRITABLE}>Irritable</option>
@@ -132,7 +134,11 @@ export const NewbornCareModal: React.FC<NewbornCareModalProps> = ({
                 value={feedingStatus}
                 onChange={(e) => setFeedingStatus(e.target.value as NewbornFeedingStatus)}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
+                required
               >
+                <option value="" disabled>
+                  Select
+                </option>
                 <option value={NewbornFeedingStatus.BREASTFEEDING_DIRECT}>
                   Direct Breastfeeding (Good latch)
                 </option>
@@ -197,7 +203,11 @@ export const NewbornCareModal: React.FC<NewbornCareModalProps> = ({
                 value={cordCondition}
                 onChange={(e) => setCordCondition(e.target.value as NewbornCordCondition)}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
+                required
               >
+                <option value="" disabled>
+                  Select
+                </option>
                 <option value={NewbornCordCondition.CLEAN_DRY}>Clean and Dry (Normal)</option>
                 <option value={NewbornCordCondition.BLEEDING}>Bleeding Cord</option>
                 <option value={NewbornCordCondition.SEROUS_DISCHARGE}>
@@ -210,12 +220,16 @@ export const NewbornCareModal: React.FC<NewbornCareModalProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Neonatal Jaundice Status</Label>
+              <Label className="text-xs">Neonatal Jaundice Status *</Label>
               <select
                 value={jaundiceStatus}
                 onChange={(e) => setJaundiceStatus(e.target.value as NewbornJaundiceStatus)}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
+                required
               >
+                <option value="" disabled>
+                  Select
+                </option>
                 <option value={NewbornJaundiceStatus.NONE}>None (No icterus detected)</option>
                 <option value={NewbornJaundiceStatus.MILD_FACIAL}>Mild (Facial icterus)</option>
                 <option value={NewbornJaundiceStatus.MODERATE_TRUNK}>
