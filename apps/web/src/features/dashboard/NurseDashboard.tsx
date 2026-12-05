@@ -68,7 +68,7 @@ export const NurseDashboard: React.FC = () => {
 
       {/* Critical Alert Ribbon if unacknowledged */}
       {activeAlerts.length > 0 && (
-        <div className="rounded-xl border border-red-300 bg-red-50/70 p-4 shadow-sm animate-in fade-in-50">
+        <div className="rounded-xl border border-red-300 bg-red-50/70 p-4 shadow-sm">
           <div className="flex items-start space-x-3">
             <div className="rounded-full bg-red-100 p-2 text-red-600 shrink-0">
               <AlertTriangle className="h-5 w-5" />

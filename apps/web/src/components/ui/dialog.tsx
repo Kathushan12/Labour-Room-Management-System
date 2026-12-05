@@ -120,7 +120,7 @@ export const DialogContent: React.FC<DialogContentProps> = ({
         ref={panelRef}
         tabIndex={-1}
         className={cn(
-          'relative z-50 flex h-full max-h-[100dvh] w-full min-w-0 flex-col overflow-hidden bg-white pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] shadow-xl outline-none animate-in fade-in-0 sm:h-auto sm:max-h-[90dvh] sm:rounded-xl sm:border sm:border-border sm:py-6 sm:zoom-in-95',
+          'relative z-50 flex h-full max-h-[100dvh] w-full min-w-0 flex-col overflow-hidden bg-white pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] shadow-xl outline-none sm:h-auto sm:max-h-[90dvh] sm:rounded-xl sm:border sm:border-border sm:py-6 sm:',
           dialogSizes[size],
           className,
         )}

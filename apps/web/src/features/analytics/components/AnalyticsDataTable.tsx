@@ -42,7 +42,7 @@ export function AnalyticsDataTable<T extends Record<string, any>>({
       )}
 
       <div
-        className="bg-white overflow-hidden sm:rounded-lg sm:border sm:border-slate-200 sm:shadow-xs"
+        className="bg-white overflow-hidden sm:rounded-lg sm:border sm:border-slate-200 sm:shadow-sm"
         style={maxHeight ? { maxHeight, overflowY: 'auto' } : undefined}
       >
         <Table className="stack-table">

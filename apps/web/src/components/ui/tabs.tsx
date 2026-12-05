@@ -77,7 +77,7 @@ export const TabsTrigger: React.FC<{
       onClick={() => context.onValueChange(value)}
       className={cn(
         'inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-md px-3 py-1 min-h-[44px] sm:min-h-0 text-xs font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
-        isSelected ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900',
+        isSelected ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900',
         className,
       )}
     >
@@ -100,7 +100,7 @@ export const TabsContent: React.FC<{
     <div
       role="tabpanel"
       className={cn(
-        'mt-2 min-w-0 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 animate-in fade-in-50',
+        'mt-2 min-w-0 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
         className,
       )}
     >

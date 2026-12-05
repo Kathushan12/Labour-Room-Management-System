@@ -46,7 +46,7 @@ export const DoctorDashboard: React.FC = () => {
       )}
 
       {pendingAlerts.length > 0 && (
-        <div className="rounded-xl border border-red-300 bg-red-50/70 p-4 shadow-sm animate-in fade-in-50">
+        <div className="rounded-xl border border-red-300 bg-red-50/70 p-4 shadow-sm">
           <div className="flex flex-wrap items-start gap-3">
             <div className="rounded-full bg-red-100 p-2 text-red-600 shrink-0">
               <AlertTriangle className="h-5 w-5" />
@@ -129,7 +129,7 @@ export const DoctorDashboard: React.FC = () => {
               {admissions.map((admission) => (
                 <div
                   key={admission.id}
-                  className="p-4 rounded-lg border border-slate-200 bg-white hover:border-teal-300 transition-colors shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="p-4 rounded-lg border border-slate-200 bg-white hover:border-teal-300 transition-colors shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">

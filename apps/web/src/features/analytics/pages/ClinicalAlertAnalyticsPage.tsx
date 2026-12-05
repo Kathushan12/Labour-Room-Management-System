@@ -179,7 +179,7 @@ export const ClinicalAlertAnalyticsPage: React.FC = () => {
               </div>
 
               {/* SLA Performance Card */}
-              <div className="p-5 rounded-xl border border-slate-200 bg-white shadow-xs space-y-4">
+              <div className="p-5 rounded-xl border border-slate-200 bg-white shadow-sm space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <h3 className="text-sm font-bold text-slate-900 flex items-center space-x-2">

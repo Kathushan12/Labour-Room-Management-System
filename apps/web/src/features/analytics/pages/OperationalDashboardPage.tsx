@@ -74,7 +74,7 @@ export const OperationalDashboardPage: React.FC = () => {
               <Button
                 size="sm"
                 onClick={() => setIsExportOpen(true)}
-                className="text-xs bg-teal-700 hover:bg-teal-800 text-white shadow-xs"
+                className="text-xs bg-teal-700 hover:bg-teal-800 text-white shadow-sm"
                 data-testid="export-report-btn"
               >
                 <Download className="w-3.5 h-3.5 mr-1.5" />

@@ -65,7 +65,7 @@ export const AnalyticsDateRangeFilter: React.FC<AnalyticsDateRangeFilterProps> =
 
   return (
     <div
-      className={`rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs flex flex-col gap-3 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:justify-between ${className}`}
+      className={`rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm flex flex-col gap-3 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:justify-between ${className}`}
       data-testid="analytics-date-range-filter"
     >
       <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">

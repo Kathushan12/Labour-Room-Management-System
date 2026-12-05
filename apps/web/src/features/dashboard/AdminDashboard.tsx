@@ -132,7 +132,7 @@ export const AdminDashboard: React.FC = () => {
               {beds.map((bed) => (
                 <div
                   key={bed.id}
-                  className="p-3 rounded-lg border border-slate-200 bg-white flex flex-col justify-between shadow-xs"
+                  className="p-3 rounded-lg border border-slate-200 bg-white flex flex-col justify-between shadow-sm"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-sm text-slate-900">{bed.bedNumber}</span>

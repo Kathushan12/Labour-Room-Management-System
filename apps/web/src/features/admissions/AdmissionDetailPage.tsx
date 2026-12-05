@@ -806,7 +806,7 @@ export const AdmissionDetailPage: React.FC = () => {
               <select
                 id="allocate-bed-select"
                 aria-label="Available Functioning Bed"
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-xs focus:border-teal-500 focus:outline-none"
+                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-sm focus:border-teal-500 focus:outline-none"
                 value={selectedBedId}
                 onChange={(e) => setSelectedBedId(e.target.value)}
                 required
@@ -902,7 +902,7 @@ export const AdmissionDetailPage: React.FC = () => {
               <select
                 id="transfer-target-select"
                 aria-label="Target Available Bed"
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-xs focus:border-teal-500 focus:outline-none"
+                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-sm focus:border-teal-500 focus:outline-none"
                 value={targetBedId}
                 onChange={(e) => setTargetBedId(e.target.value)}
                 required

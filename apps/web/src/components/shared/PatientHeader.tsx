@@ -16,7 +16,7 @@ export const PatientHeader: React.FC<PatientHeaderProps> = ({
   className,
 }) => (
   <div
-    className={`sticky top-[var(--app-top-offset)] z-20 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-slate-200 bg-white/95 px-4 py-2 shadow-xs backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 ${className ?? ''}`}
+    className={`sticky top-[var(--app-top-offset)] z-20 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-slate-200 bg-white/95 px-4 py-2 shadow-sm backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 ${className ?? ''}`}
     role="group"
     aria-label="Patient admission and bed"
   >

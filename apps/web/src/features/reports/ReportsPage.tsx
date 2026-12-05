@@ -40,7 +40,7 @@ export const ReportsPage: React.FC = () => {
       />
 
       {/* Date Range Selector Bar */}
-      <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+      <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="flex items-center space-x-2">
           <Calendar className="w-4 h-4 text-slate-500" />
           <span className="font-semibold text-slate-700">Reporting Interval:</span>

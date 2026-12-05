@@ -97,7 +97,7 @@ export const AlosAnalyticsPage: React.FC = () => {
       />
 
       {/* Clinical Guidance Notice: Separate Maternal & Newborn Calculation */}
-      <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-4 text-xs text-teal-900 flex items-start space-x-3 shadow-xs">
+      <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-4 text-xs text-teal-900 flex items-start space-x-3 shadow-sm">
         <Info className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" />
         <div>
           <h4 className="font-bold text-teal-950">

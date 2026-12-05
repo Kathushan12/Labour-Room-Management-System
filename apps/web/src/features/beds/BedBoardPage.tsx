@@ -440,7 +440,7 @@ export const BedBoardPage: React.FC = () => {
             {wards.length > 1 && (
               <select
                 aria-label="Select Ward"
-                className="h-8 rounded-md border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-800 shadow-xs focus:border-teal-500 focus:outline-none"
+                className="h-8 rounded-md border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-800 shadow-sm focus:border-teal-500 focus:outline-none"
                 value={activeWardId}
                 onChange={(e) => setActiveWardId(e.target.value)}
               >
@@ -615,7 +615,7 @@ export const BedBoardPage: React.FC = () => {
               return (
                 <div
                   key={bed.id}
-                  className={`rounded-xl border p-4 shadow-xs flex flex-col justify-between transition-all hover:shadow-md ${cardBorder}`}
+                  className={`rounded-xl border p-4 shadow-sm flex flex-col justify-between transition-all hover:shadow-md ${cardBorder}`}
                 >
                   <div>
                     <div className="flex items-center justify-between">
@@ -938,7 +938,7 @@ export const BedBoardPage: React.FC = () => {
               <select
                 id="allocate-admission-select"
                 aria-label="Select Admitted Patient"
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-xs focus:border-teal-500 focus:outline-none"
+                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-sm focus:border-teal-500 focus:outline-none"
                 value={selectedAdmissionId}
                 onChange={(e) => setSelectedAdmissionId(e.target.value)}
                 required
@@ -1028,7 +1028,7 @@ export const BedBoardPage: React.FC = () => {
               <select
                 id="transfer-target-bed"
                 aria-label="Target Available Bed"
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-xs focus:border-teal-500 focus:outline-none"
+                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-sm focus:border-teal-500 focus:outline-none"
                 value={targetBedIdForTransfer}
                 onChange={(e) => setTargetBedIdForTransfer(e.target.value)}
                 required
@@ -1181,7 +1181,7 @@ export const BedBoardPage: React.FC = () => {
               <select
                 id="maintenance-status-select"
                 aria-label="Target Operational State"
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-xs focus:border-teal-500 focus:outline-none"
+                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-sm focus:border-teal-500 focus:outline-none"
                 value={maintenanceStatus}
                 onChange={(e) => setMaintenanceStatus(e.target.value as BedFunctioningStatus)}
               >

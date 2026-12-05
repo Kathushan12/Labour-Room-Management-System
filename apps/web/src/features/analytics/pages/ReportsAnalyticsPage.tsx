@@ -223,7 +223,7 @@ export const ReportsAnalyticsPage: React.FC = () => {
           return (
             <div
               key={report.type}
-              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs hover:shadow-md transition-all space-y-4"
+              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition-all space-y-4"
               data-testid={`report-card-${report.type}`}
             >
               <div>

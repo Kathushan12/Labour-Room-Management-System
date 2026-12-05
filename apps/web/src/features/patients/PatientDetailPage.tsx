@@ -200,7 +200,7 @@ export const PatientDetailPage: React.FC = () => {
       />
 
       {/* Audited PII Disclosure Control */}
-      <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-4 shadow-xs">
+      <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-4 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start space-x-3">
             <Lock className="w-5 h-5 text-teal-800 shrink-0 mt-0.5" />
