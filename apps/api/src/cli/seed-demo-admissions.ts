@@ -1,15 +1,16 @@
-import { ILike } from 'typeorm';
+import { ILike, IsNull } from 'typeorm';
 import {
   AdmissionCategory,
   AdmissionStatus,
   AmnioticFluid,
+  BedCleaningStatus,
   BedFunctioningStatus,
   BedOccupancyStatus,
   ContractionIntensity,
   RiskFlagKey,
 } from '@lrms/shared';
 import { AppDataSource, initializeDatabase } from '../config/database.js';
-import { Admission, Bed, User, Ward } from '../database/entities/index.js';
+import { Admission, Bed, BedAllocationHistory, User, Ward } from '../database/entities/index.js';
 import { blindIndexService } from '../common/crypto/blind-index.service.js';
 import { findPatientByNicBlindIndex } from '../modules/patients/patient.repository.js';
 import {
@@ -24,6 +25,7 @@ import {
 
 // Adds demo admissions on free beds without changing or removing existing data.
 // Made-up patients only. Re-running skips patients that are already admitted.
+// --escalation-test adds a second set of stable patients for trying out escalation alerts.
 const NURSE_USERNAME = 'nurse.fernando';
 const DOCTOR_USERNAME = 'dr.perera';
 
@@ -99,6 +101,68 @@ const PATIENTS: Omit<AdmissionSpec, 'bedNumber'>[] = [
   },
 ];
 
+function stableObservation(
+  minutesAgo: number,
+  systolicBp: number,
+  diastolicBp: number,
+  pulseRateBpm: number,
+  temperatureCelsius: number,
+  fetalHeartRateBpm: number,
+): AdmissionSpec['observations'][number] {
+  return {
+    minutesAgo,
+    maternal: { systolicBp, diastolicBp, pulseRateBpm, temperatureCelsius },
+    fetal: { fetalHeartRateBpm, variability: 'Moderate', liquorStatus: AmnioticFluid.CLEAR },
+  };
+}
+
+const ESCALATION_TEST_PATIENTS: Omit<AdmissionSpec, 'bedNumber'>[] = [
+  {
+    fullName: 'Dinithi Abeysekara',
+    nic: '199856707891',
+    contactPhone: '+94 77 555 0107',
+    category: AdmissionCategory.NORMAL_DELIVERY,
+    gestationWeeks: 39,
+    riskFlags: [],
+    nurse: 'nurse',
+    doctor: 'doctor',
+    observations: [stableObservation(25, 114, 72, 82, 36.8, 140)],
+  },
+  {
+    fullName: 'Malsha Ranasinghe',
+    nic: '199673408902',
+    contactPhone: '+94 71 555 0108',
+    category: AdmissionCategory.NORMAL_DELIVERY,
+    gestationWeeks: 38,
+    riskFlags: [],
+    nurse: 'nurse',
+    doctor: 'doctor',
+    observations: [stableObservation(20, 118, 76, 86, 36.9, 146)],
+  },
+  {
+    fullName: 'Yasodha Herath',
+    nic: '200158909013',
+    contactPhone: '+94 76 555 0109',
+    category: AdmissionCategory.NORMAL_DELIVERY,
+    gestationWeeks: 40,
+    riskFlags: [],
+    nurse: 'nurse',
+    doctor: 'doctor',
+    observations: [stableObservation(15, 110, 70, 78, 36.7, 136)],
+  },
+  {
+    fullName: 'Piyumi Jayawardena',
+    nic: '199462300124',
+    contactPhone: '+94 75 555 0110',
+    category: AdmissionCategory.NORMAL_DELIVERY,
+    gestationWeeks: 39,
+    riskFlags: [],
+    nurse: 'nurse',
+    doctor: 'doctor',
+    observations: [stableObservation(10, 116, 74, 80, 36.8, 142)],
+  },
+];
+
 async function findStaff(username: string): Promise<User> {
   const user = await AppDataSource.getRepository(User).findOne({
     where: { username: ILike(username), isActive: true },
@@ -120,15 +184,22 @@ async function isAlreadyAdmitted(nic: string): Promise<boolean> {
   return count > 0;
 }
 
-async function nextFreeBed(wardId: string): Promise<Bed | null> {
-  return AppDataSource.getRepository(Bed).findOne({
+// Same conditions triage enforces, so a listed bed is not rejected halfway through a run.
+async function findFreeBeds(wardId: string): Promise<Bed[]> {
+  const beds = await AppDataSource.getRepository(Bed).find({
     where: {
       wardId,
       functioningStatus: BedFunctioningStatus.FUNCTIONING,
       occupancyStatus: BedOccupancyStatus.AVAILABLE,
+      cleaningStatus: BedCleaningStatus.CLEAN,
     },
     order: { bedNumber: 'ASC' },
   });
+  const open = await AppDataSource.getRepository(BedAllocationHistory).find({
+    where: { releasedAt: IsNull() },
+  });
+  const allocated = new Set(open.map((a) => a.bedId));
+  return beds.filter((bed) => !allocated.has(bed.id));
 }
 
 async function run(): Promise<void> {
@@ -143,33 +214,50 @@ async function run(): Promise<void> {
     throw new Error(`Ward ${WARD_CODE} not found. Run "pnpm --filter @lrms/api db:seed" first.`);
   }
 
-  const adminReq = toRequestUser(await loadAdmin());
   const nurse = await findStaff(NURSE_USERNAME);
   const doctor = await findStaff(DOCTOR_USERNAME);
-  await ensureWardRoster(ward, [nurse, doctor], adminReq);
-  await ensureOnDutyShift(ward, [nurse, doctor], adminReq);
+
+  const patients = process.argv.includes('--escalation-test') ? ESCALATION_TEST_PATIENTS : PATIENTS;
+  const pending: typeof patients = [];
+  for (const patient of patients) {
+    if (await isAlreadyAdmitted(patient.nic)) {
+      console.log(`  skipped ${patient.fullName}: already admitted`);
+    } else {
+      pending.push(patient);
+    }
+  }
+
+  const freeBeds = await findFreeBeds(ward.id);
+  if (pending.length > 0 && freeBeds.length > 0) {
+    const adminReq = toRequestUser(await loadAdmin());
+    await ensureWardRoster(ward, [nurse, doctor], adminReq);
+    await ensureOnDutyShift(ward, [nurse, doctor], adminReq);
+  }
 
   const staff = new Map([
     ['nurse', nurse],
     ['doctor', doctor],
   ]);
 
-  for (const patient of PATIENTS) {
-    if (await isAlreadyAdmitted(patient.nic)) {
-      console.log(`  skipped ${patient.fullName}: already admitted`);
-      continue;
-    }
-    const bed = await nextFreeBed(ward.id);
-    if (!bed) {
-      console.log(`  skipped ${patient.fullName}: no free in-service bed`);
-      continue;
-    }
+  for (const [index, bed] of freeBeds.slice(0, pending.length).entries()) {
+    const patient = pending[index]!;
     const admission = await ensureAdmission(
       { ...patient, bedNumber: bed.bedNumber },
       staff,
       new Map([[bed.bedNumber, bed]]),
     );
     console.log(`  ${admission.admissionReferenceId}  ${bed.bedNumber}  ${patient.fullName}`);
+  }
+
+  const notAdded = pending.slice(freeBeds.length);
+  if (notAdded.length > 0) {
+    console.log(
+      `
+No free bed left, so ${notAdded.length} patient(s) were not added: ` +
+        `${notAdded.map((p) => p.fullName).join(', ')}.
+` +
+        'Discharge a patient and mark the bed cleaned, then run this again.',
+    );
   }
 
   await AppDataSource.destroy();
