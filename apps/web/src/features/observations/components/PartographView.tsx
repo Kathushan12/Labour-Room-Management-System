@@ -3,6 +3,14 @@ import { PartographDto } from '@lrms/shared';
 import { Badge } from '../../../components/ui/badge.js';
 import { Button } from '../../../components/ui/button.js';
 import { Activity, Clock, GitCommit, HeartPulse, Info, Waves } from 'lucide-react';
+import { cn } from '../../../lib/utils.js';
+import { ScrollableTable } from './ScrollableTable.js';
+
+const tableClass = 'w-full min-w-[32rem] whitespace-nowrap text-xs text-left';
+// Inset shadow instead of a border: collapsed table borders do not move with a sticky cell.
+const stickyCell = 'sticky left-0 z-[1] shadow-[inset_-1px_0_0_theme(colors.slate.200)]';
+const stickyHeadCell = cn(stickyCell, 'bg-slate-50');
+const stickyBodyCell = cn(stickyCell, 'bg-white');
 
 interface PartographViewProps {
   partograph?: PartographDto;
@@ -170,11 +178,11 @@ export const PartographView: React.FC<PartographViewProps> = ({
         </div>
 
         {fetalCondition.fhrSeries.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
+          <ScrollableTable label="Fetal heart rate observations">
+            <table className={tableClass}>
               <thead>
                 <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                  <th className="py-2 px-3">Time</th>
+                  <th className={cn('py-2 px-3', stickyHeadCell)}>Time</th>
                   <th className="py-2 px-3">FHR</th>
                   <th className="py-2 px-3">Assessment</th>
                   <th className="py-2 px-3">Status</th>
@@ -194,7 +202,7 @@ export const PartographView: React.FC<PartographViewProps> = ({
                       }
                       className="cursor-pointer hover:bg-indigo-50/50 transition-colors"
                     >
-                      <td className="py-2 px-3 font-mono text-slate-700">
+                      <td className={cn('py-2 px-3 font-mono text-slate-700', stickyBodyCell)}>
                         {formatTime(pt.timestamp)} ({formatDate(pt.timestamp)})
                       </td>
                       <td className="py-2 px-3 font-bold text-slate-900">
@@ -230,7 +238,7 @@ export const PartographView: React.FC<PartographViewProps> = ({
                 })}
               </tbody>
             </table>
-          </div>
+          </ScrollableTable>
         ) : (
           <p className="text-xs text-slate-500 italic">No FHR observations recorded.</p>
         )}
@@ -282,11 +290,11 @@ export const PartographView: React.FC<PartographViewProps> = ({
         </div>
 
         {labourProgress.cervicalDilationSeries.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
+          <ScrollableTable label="Cervical dilation and fetal descent">
+            <table className={tableClass}>
               <thead>
                 <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                  <th className="py-2 px-3">Time</th>
+                  <th className={cn('py-2 px-3', stickyHeadCell)}>Time</th>
                   <th className="py-2 px-3">Dilation (cm)</th>
                   <th className="py-2 px-3">Fetal Descent / Station</th>
                   <th className="py-2 px-3">Status</th>
@@ -303,7 +311,7 @@ export const PartographView: React.FC<PartographViewProps> = ({
                     }
                     className="cursor-pointer hover:bg-purple-50/50 transition-colors"
                   >
-                    <td className="py-2 px-3 font-mono text-slate-700">
+                    <td className={cn('py-2 px-3 font-mono text-slate-700', stickyBodyCell)}>
                       {formatTime(pt.timestamp)} ({formatDate(pt.timestamp)})
                     </td>
                     <td className="py-2 px-3 font-bold text-purple-900">
@@ -346,7 +354,7 @@ export const PartographView: React.FC<PartographViewProps> = ({
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollableTable>
         ) : (
           <p className="text-xs text-slate-500 italic">
             No cervical dilation assessments recorded.
@@ -367,11 +375,11 @@ export const PartographView: React.FC<PartographViewProps> = ({
         </div>
 
         {contractions.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
+          <ScrollableTable label="Uterine contractions">
+            <table className={tableClass}>
               <thead>
                 <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                  <th className="py-2 px-3">Time</th>
+                  <th className={cn('py-2 px-3', stickyHeadCell)}>Time</th>
                   <th className="py-2 px-3">Frequency</th>
                   <th className="py-2 px-3">Duration (sec)</th>
                   <th className="py-2 px-3">Intensity Shading</th>
@@ -388,7 +396,7 @@ export const PartographView: React.FC<PartographViewProps> = ({
                     }
                     className="cursor-pointer hover:bg-amber-50/50 transition-colors"
                   >
-                    <td className="py-2 px-3 font-mono text-slate-700">
+                    <td className={cn('py-2 px-3 font-mono text-slate-700', stickyBodyCell)}>
                       {formatTime(c.timestamp)} ({formatDate(c.timestamp)})
                     </td>
                     <td className="py-2 px-3 font-bold text-amber-900">
@@ -417,7 +425,7 @@ export const PartographView: React.FC<PartographViewProps> = ({
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollableTable>
         ) : (
           <p className="text-xs text-slate-500 italic">No contraction observations recorded.</p>
         )}
@@ -437,11 +445,11 @@ export const PartographView: React.FC<PartographViewProps> = ({
 
         {maternalCondition.bloodPressureSeries.length > 0 ||
         maternalCondition.pulseRateSeries.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
+          <ScrollableTable label="Maternal vital signs">
+            <table className={tableClass}>
               <thead>
                 <tr className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                  <th className="py-2 px-3">Time</th>
+                  <th className={cn('py-2 px-3', stickyHeadCell)}>Time</th>
                   <th className="py-2 px-3">Blood Pressure (mmHg)</th>
                   <th className="py-2 px-3">Pulse (bpm)</th>
                   <th className="py-2 px-3">Temperature (°C)</th>
@@ -463,7 +471,7 @@ export const PartographView: React.FC<PartographViewProps> = ({
                       }
                       className="cursor-pointer hover:bg-rose-50/50 transition-colors"
                     >
-                      <td className="py-2 px-3 font-mono text-slate-700">
+                      <td className={cn('py-2 px-3 font-mono text-slate-700', stickyBodyCell)}>
                         {formatTime(bp.timestamp)} ({formatDate(bp.timestamp)})
                       </td>
                       <td className="py-2 px-3 font-bold text-slate-900">
@@ -483,7 +491,7 @@ export const PartographView: React.FC<PartographViewProps> = ({
                 })}
               </tbody>
             </table>
-          </div>
+          </ScrollableTable>
         ) : (
           <p className="text-xs text-slate-500 italic">No maternal vitals recorded.</p>
         )}
