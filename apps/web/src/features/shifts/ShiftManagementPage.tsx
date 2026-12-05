@@ -569,7 +569,7 @@ export const ShiftManagementPage: React.FC = () => {
 
                 {/* Assigned Staff Grid */}
                 <div>
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-2">
                     <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                       Assigned Shift Staff ({shift.staffAssignments?.length || 0})
                     </h4>

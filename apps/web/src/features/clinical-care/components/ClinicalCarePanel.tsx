@@ -265,7 +265,7 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({ admissionI
 
       {/* 1. Care Plan Section */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
             Active Clinical Care Plan
           </h3>

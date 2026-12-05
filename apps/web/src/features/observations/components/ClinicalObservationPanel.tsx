@@ -357,7 +357,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
           {/* TAB 2: MATERNAL VITALS */}
           {activeTab === 'maternal' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                   Maternal Blood Pressure & Vitals Log
                 </h4>
@@ -490,7 +490,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
           {/* TAB 3: FETAL MONITORING */}
           {activeTab === 'fetal' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                   Fetal Heart Rate & Liquor Monitoring
                 </h4>
@@ -614,7 +614,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
           {/* TAB 4: LABOUR PROGRESSION */}
           {activeTab === 'labour' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                   Cervical Dilation & Descent Assessments
                 </h4>
@@ -720,7 +720,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
           {/* TAB 5: CONTRACTIONS */}
           {activeTab === 'contractions' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                   Uterine Contractions Log
                 </h4>
