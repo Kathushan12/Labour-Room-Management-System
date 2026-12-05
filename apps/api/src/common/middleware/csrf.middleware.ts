@@ -1,6 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
 import { verifyCsrfToken } from '../crypto/csrf.service.js';
-import { env } from '../../config/env.js';
 import { isAllowedWebOrigin } from '../web-origin.js';
 
 function originOf(value: string): string | undefined {
@@ -19,11 +18,7 @@ export function csrfProtection(req: Request, res: Response, next: NextFunction):
 
   // Origin / Referer validation if present
   const origin = req.headers.origin || req.headers.referer;
-  if (
-    origin &&
-    !origin.startsWith(env.WEB_ORIGIN) &&
-    !isAllowedWebOrigin(originOf(origin) ?? 'null')
-  ) {
+  if (origin && !isAllowedWebOrigin(originOf(origin) ?? 'null')) {
     res.status(403).json({
       success: false,
       error: {

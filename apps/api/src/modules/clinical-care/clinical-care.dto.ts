@@ -151,6 +151,7 @@ export function toEscalationDto(esc: ClinicalEscalation): ClinicalEscalationDto 
     assignedRecipientUser: toUserSummaryDto(esc.assignedRecipientUser),
     acknowledgedByUser: toUserSummaryDto(esc.acknowledgedByUser),
     resolvedByUser: toUserSummaryDto(esc.resolvedByUser),
+    reversedByUser: toUserSummaryDto(esc.reversedByUser),
     history: esc.history?.map(toEscalationHistoryDto),
   };
 }

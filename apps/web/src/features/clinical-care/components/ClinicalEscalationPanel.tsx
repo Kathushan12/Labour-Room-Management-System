@@ -26,6 +26,25 @@ import { AlertReceiptStepper } from '../../alerts/components/AlertReceiptStepper
 import { humanizeEnum } from '../../../lib/labels.js';
 import { useToast } from '../../../components/ui/toast.js';
 
+// Final outcome of an alert, from data already on the escalation and its history.
+function escalationOutcome(esc: ClinicalEscalationDto): string | null {
+  if (esc.reversedAt) {
+    const by = esc.reversedByUser?.fullName ?? 'a doctor';
+    return `Reversed by ${by} at ${formatColomboTime(esc.reversedAt)}: ${esc.reversalReason ?? ''}`;
+  }
+  if (esc.status === EscalationStatus.RESOLVED && esc.resolvedAt) {
+    const by = esc.resolvedByUser?.fullName ?? 'unknown';
+    return `Resolved by ${by} at ${formatColomboTime(esc.resolvedAt)}`;
+  }
+  if (esc.status === EscalationStatus.CANCELLED) {
+    const entry = esc.history?.filter((h) => h.toStatus === EscalationStatus.CANCELLED).at(-1);
+    const note = esc.reason ? ' (care plan not reversed)' : '';
+    if (!entry) return `Cancelled${note}`;
+    return `Cancelled by ${entry.changedByUser?.fullName ?? 'unknown'} at ${formatColomboTime(entry.createdAt)}${note}`;
+  }
+  return null;
+}
+
 interface ClinicalEscalationPanelProps {
   admissionId: string;
   escalations: ClinicalEscalationDto[];
@@ -126,6 +145,7 @@ export const ClinicalEscalationPanel: React.FC<ClinicalEscalationPanelProps> = (
         <div className="space-y-3">
           {escalations.map((esc) => {
             const isOpen = esc.status === EscalationStatus.OPEN;
+            const outcome = escalationOutcome(esc);
 
             return (
               <div
@@ -167,6 +187,15 @@ export const ClinicalEscalationPanel: React.FC<ClinicalEscalationPanelProps> = (
                   </div>
 
                   <AlertReceiptStepper alert={esc} className="pt-2 max-w-md" />
+
+                  {outcome && (
+                    <p
+                      className="text-xs text-foreground pt-1"
+                      data-testid={`escalation-outcome-${esc.id}`}
+                    >
+                      <span className="font-semibold">Outcome:</span> {outcome}
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2 self-end sm:self-center">

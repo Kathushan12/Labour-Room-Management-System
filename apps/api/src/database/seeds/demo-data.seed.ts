@@ -47,7 +47,7 @@ import {
 } from '../../modules/bed-allocations/bed-allocation.service.js';
 import { clinicalObservationService } from '../../modules/clinical-observations/clinical-observation.service.js';
 
-const WARD_CODE = 'WARD-18';
+export const WARD_CODE = 'WARD-18';
 const BED_COUNT = 7;
 const OUT_OF_SERVICE_BEDS = new Set(['BED-06', 'BED-07']);
 const DEMO_SHIFT_NAME = 'Demo Duty Shift';
@@ -130,7 +130,7 @@ interface ObservationSpec {
   labour?: Parameters<typeof clinicalObservationService.recordLabourAssessment>[2];
 }
 
-interface AdmissionSpec {
+export interface AdmissionSpec {
   fullName: string;
   nic: string;
   contactPhone: string;
@@ -306,7 +306,7 @@ export interface DemoSeedResult {
   admissionReferenceIds: string[];
 }
 
-function toRequestUser(user: User): RequestUser {
+export function toRequestUser(user: User): RequestUser {
   const role = user.role.name as UserRole;
   return {
     id: user.id,
@@ -324,7 +324,7 @@ function toRequestUser(user: User): RequestUser {
   };
 }
 
-async function loadAdmin(): Promise<User> {
+export async function loadAdmin(): Promise<User> {
   const admin = await AppDataSource.getRepository(User)
     .createQueryBuilder('u')
     .innerJoinAndSelect('u.role', 'role')
@@ -417,7 +417,11 @@ async function ensureBeds(ward: Ward, adminReq: RequestUser): Promise<Map<string
   return new Map(beds.map((b) => [b.bedNumber, b]));
 }
 
-async function ensureWardRoster(ward: Ward, staff: User[], adminReq: RequestUser): Promise<void> {
+export async function ensureWardRoster(
+  ward: Ward,
+  staff: User[],
+  adminReq: RequestUser,
+): Promise<void> {
   const repo = AppDataSource.getRepository(StaffWardAssignment);
   for (const user of staff) {
     const active = await repo.findOne({
@@ -435,7 +439,11 @@ async function ensureWardRoster(ward: Ward, staff: User[], adminReq: RequestUser
   }
 }
 
-async function ensureOnDutyShift(ward: Ward, staff: User[], adminReq: RequestUser): Promise<void> {
+export async function ensureOnDutyShift(
+  ward: Ward,
+  staff: User[],
+  adminReq: RequestUser,
+): Promise<void> {
   const shiftRepo = AppDataSource.getRepository(Shift);
   const now = new Date();
 
@@ -504,7 +512,7 @@ async function ensureOnDutyShift(ward: Ward, staff: User[], adminReq: RequestUse
   }
 }
 
-async function ensureAdmission(
+export async function ensureAdmission(
   spec: AdmissionSpec,
   staff: Map<string, User>,
   beds: Map<string, Bed>,

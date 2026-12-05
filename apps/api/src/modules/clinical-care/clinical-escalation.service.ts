@@ -293,6 +293,7 @@ export class ClinicalEscalationService {
         'assignedRecipientUser',
         'acknowledgedByUser',
         'resolvedByUser',
+        'reversedByUser',
         'history',
         'history.changedByUser',
       ],
@@ -361,6 +362,7 @@ export class ClinicalEscalationService {
         'assignedRecipientUser',
         'acknowledgedByUser',
         'resolvedByUser',
+        'reversedByUser',
         'history',
         'history.changedByUser',
       ],
@@ -605,6 +607,22 @@ export class ClinicalEscalationService {
         throw new BadRequestError(
           `Invalid state transition: Cannot transition escalation from '${escalation.status}' to '${payload.targetStatus}'`,
         );
+      }
+
+      // Cancelling only changes the alert status. While the escalation's care plan change is
+      // still in force, the patient would stay on EMERGENCY_CESAREAN with no active alert.
+      if (
+        payload.targetStatus === EscalationStatus.CANCELLED &&
+        escalation.carePlanTransitionId &&
+        !escalation.reversedAt
+      ) {
+        const admission = await manager.findOne(Admission, { where: { id: admissionId } });
+        if (admission?.currentCarePlan === CarePlanState.EMERGENCY_CESAREAN) {
+          throw new ConflictError(
+            'The care plan is still EMERGENCY_CESAREAN. A doctor must reverse the escalation, with a reason, before the alert can be cancelled.',
+            'ESCALATION_NOT_REVERSED',
+          );
+        }
       }
 
       const previousStatus = escalation.status;
