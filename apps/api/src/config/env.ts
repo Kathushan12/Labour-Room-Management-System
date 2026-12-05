@@ -20,6 +20,61 @@ const DEV_DEFAULT_ENCRYPTION_KEY =
 const DEV_DEFAULT_HMAC_KEY = 'lrms_dev_hmac_secret_key_minimum_32_characters_long_for_security';
 const DEV_DEFAULT_CSRF_SECRET = 'lrms_csrf_secret_key_minimum_32_characters_for_protection';
 
+// An empty value in .env counts as unset.
+const optionalTrimmed = z
+  .string()
+  .optional()
+  .transform((val) => (val && val.trim().length > 0 ? val.trim() : undefined));
+
+const VAPID_KEYS = ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT'] as const;
+
+function base64UrlByteLength(value: string): number | null {
+  if (!/^[A-Za-z0-9_-]+=*$/.test(value)) return null;
+  return Buffer.from(value, 'base64url').length;
+}
+
+// Push is optional in development and test, but production must be able to wake locked phones.
+function validateVapidConfig(
+  data: { NODE_ENV: string } & Partial<Record<(typeof VAPID_KEYS)[number], string>>,
+  ctx: z.RefinementCtx,
+): void {
+  const missing = VAPID_KEYS.filter((key) => !data[key]);
+  if (missing.length === VAPID_KEYS.length && data.NODE_ENV !== 'production') return;
+
+  for (const key of missing) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: [key],
+      message:
+        data.NODE_ENV === 'production'
+          ? `${key} is required in production (run pnpm --filter @lrms/api push:vapid)`
+          : `${key} must be set together with the other VAPID variables`,
+    });
+  }
+
+  if (data.VAPID_PUBLIC_KEY && base64UrlByteLength(data.VAPID_PUBLIC_KEY) !== 65) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['VAPID_PUBLIC_KEY'],
+      message: 'VAPID_PUBLIC_KEY must be a base64url P-256 public key (65 bytes)',
+    });
+  }
+  if (data.VAPID_PRIVATE_KEY && base64UrlByteLength(data.VAPID_PRIVATE_KEY) !== 32) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['VAPID_PRIVATE_KEY'],
+      message: 'VAPID_PRIVATE_KEY must be a base64url P-256 private key (32 bytes)',
+    });
+  }
+  if (data.VAPID_SUBJECT && !/^mailto:\S+$/.test(data.VAPID_SUBJECT)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['VAPID_SUBJECT'],
+      message: 'VAPID_SUBJECT must be a mailto: address',
+    });
+  }
+}
+
 const baseEnvSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
@@ -92,8 +147,13 @@ const baseEnvSchema = z
       .min(32, 'CSRF_SECRET must be at least 32 characters')
       .default(DEV_DEFAULT_CSRF_SECRET),
     COOKIE_SECURE: z.enum(['true', 'false']).optional(),
+    VAPID_PUBLIC_KEY: optionalTrimmed,
+    VAPID_PRIVATE_KEY: optionalTrimmed,
+    VAPID_SUBJECT: optionalTrimmed,
   })
   .superRefine((data, ctx) => {
+    validateVapidConfig(data, ctx);
+
     // 1. Cookie Security enforcement in production
     if (data.NODE_ENV === 'production' && data.COOKIE_SECURE === 'false') {
       ctx.addIssue({

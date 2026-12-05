@@ -35,6 +35,7 @@ export function createFakeManager() {
       return value;
     }),
     update: vi.fn(async () => ({ affected: 1 })),
+    delete: vi.fn(async (_target: EntityClass, _criteria: unknown) => ({ affected: 1 })),
     findOne: vi.fn(findOne),
     findOneOrFail: vi.fn(async (target: EntityClass, options?: unknown) => {
       const found = await findOne(target, options);

@@ -7,6 +7,7 @@ import { initializeDatabase, AppDataSource } from './config/database.js';
 import { initRealtimeServer } from './modules/realtime/realtime.server.js';
 import { notificationDispatcherService } from './modules/realtime/notification-dispatcher.service.js';
 import { escalationAlertService } from './modules/clinical-care/escalation-alert.service.js';
+import { initPushConfig } from './modules/push/push.config.js';
 
 const app = createApp();
 const httpServer = http.createServer(app);
@@ -15,6 +16,7 @@ async function startServer() {
   try {
     // Load keys now so a misconfigured production server fails at boot, not at first login
     getKeyPair();
+    initPushConfig();
 
     // Attempt database initialization (warns but doesn't crash if DB is starting up)
     try {
