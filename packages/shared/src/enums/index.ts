@@ -128,12 +128,13 @@ export enum AlertReceiptState {
 }
 
 // Values carried by the alert:state socket event. TIMED_OUT is a warning on top of the
-// receipt state, not a fourth receipt state.
+// receipt state, not a fourth receipt state. REVERSED means a doctor undid the care plan change.
 export enum AlertStateChange {
   DISPATCHED = 'DISPATCHED',
   DELIVERED = 'DELIVERED',
   ACKNOWLEDGED = 'ACKNOWLEDGED',
   TIMED_OUT = 'TIMED_OUT',
+  REVERSED = 'REVERSED',
 }
 
 export enum AlertSeverity {

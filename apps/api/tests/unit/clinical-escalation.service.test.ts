@@ -549,6 +549,7 @@ describe('Reversing an escalation', () => {
       reversalReason: 'FHR recovered',
       status: EscalationStatus.OPEN,
     });
+    expect(mocks.emitState).toHaveBeenCalledWith(ESCALATION_ID, AlertStateChange.REVERSED);
   });
 
   it('lets a doctor reverse an alert that was cancelled while the care plan stayed escalated', async () => {
@@ -565,6 +566,7 @@ describe('Reversing an escalation', () => {
     await expect(
       service.reverseEscalation(ADMISSION_ID, ESCALATION_ID, { reason: 'Again' }, doctor),
     ).rejects.toMatchObject({ code: 'ALREADY_REVERSED' });
+    expect(mocks.emitState).not.toHaveBeenCalled();
   });
 });
 

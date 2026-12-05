@@ -170,7 +170,11 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     };
 
     const handleAlertState = (payload: AlertStatePayload) => {
-      if (payload.state !== AlertStateChange.ACKNOWLEDGED) return;
+      if (
+        payload.state !== AlertStateChange.ACKNOWLEDGED &&
+        payload.state !== AlertStateChange.REVERSED
+      )
+        return;
       setActiveEmergency((current) =>
         current && current.resourceId === payload.escalationId ? null : current,
       );

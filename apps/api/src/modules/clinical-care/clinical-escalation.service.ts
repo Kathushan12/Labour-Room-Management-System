@@ -785,7 +785,7 @@ export class ClinicalEscalationService {
       throw new ForbiddenError('Only a doctor can reverse an escalation', 'ROLE_NOT_AUTHORIZED');
     }
 
-    return this.dataSource.transaction(async (manager) => {
+    const result = await this.dataSource.transaction(async (manager) => {
       const admission = await manager.findOne(Admission, {
         where: { id: admissionId },
         lock: { mode: 'pessimistic_write' },
@@ -861,6 +861,9 @@ export class ClinicalEscalationService {
 
       return this.getEscalationById(escalation.id, manager);
     });
+
+    await escalationAlertService.emitState(escalationId, AlertStateChange.REVERSED);
+    return result;
   }
 
   private async alreadyEscalatedError(
