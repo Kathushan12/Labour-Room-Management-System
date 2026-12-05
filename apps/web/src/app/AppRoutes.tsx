@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { UserRole, Permission } from '@lrms/shared';
 import { AppLayout } from '../components/layout/AppLayout.js';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute.js';
@@ -7,6 +7,7 @@ import { LoginPage } from '../features/auth/LoginPage.js';
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage.js';
 import { UnauthorizedPage } from '../features/auth/UnauthorizedPage.js';
 import { PrivacyNoticePage } from '../features/auth/PrivacyNoticePage.js';
+import { EmergencyAlertBanner } from '../features/notifications/EmergencyAlertBanner.js';
 import { DashboardRouter } from '../features/dashboard/DashboardRouter.js';
 import { AdmissionsPage } from '../features/admissions/AdmissionsPage.js';
 import { AdmissionDetailPage } from '../features/admissions/AdmissionDetailPage.js';
@@ -32,17 +33,29 @@ import {
   ReportsAnalyticsPage,
 } from '../features/analytics/index.js';
 
+// AppLayout shows the emergency banner in its top bar; pages outside it show it here.
+const StandaloneLayout: React.FC = () => (
+  <>
+    <div className="sticky top-0 z-50">
+      <EmergencyAlertBanner />
+    </div>
+    <Outlet />
+  </>
+);
+
 export const AppRoutes: React.FC = () => {
   return (
     <Routes>
-      {/* Public Authentication Routes */}
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/unauthorized" element={<UnauthorizedPage />} />
-      <Route path="/privacy" element={<PrivacyNoticePage />} />
+      <Route element={<StandaloneLayout />}>
+        {/* Public Authentication Routes */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/unauthorized" element={<UnauthorizedPage />} />
+        <Route path="/privacy" element={<PrivacyNoticePage />} />
 
-      {/* Password Rotation / First-Login Password Change Gate */}
-      <Route element={<ProtectedRoute allowPendingPasswordChange />}>
-        <Route path="/change-password" element={<ChangePasswordPage />} />
+        {/* Password Rotation / First-Login Password Change Gate */}
+        <Route element={<ProtectedRoute allowPendingPasswordChange />}>
+          <Route path="/change-password" element={<ChangePasswordPage />} />
+        </Route>
       </Route>
 
       {/* Protected Staff Application Routes */}

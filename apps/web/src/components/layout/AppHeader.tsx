@@ -36,7 +36,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   const inRouter = useInRouterContext();
 
   return (
-    <header className="pt-safe min-h-16 border-b border-slate-200 bg-white px-2 sm:px-6 flex items-center justify-between gap-1 sticky top-0 z-30 shadow-xs">
+    <header className="min-h-16 border-b border-slate-200 bg-white px-2 sm:px-6 flex items-center justify-between gap-1 shadow-xs">
       {/* Left: Mobile Toggle & Ward Context */}
       <div className="flex min-w-0 items-center gap-1 sm:gap-3">
         <button

@@ -20,7 +20,7 @@ export const EmergencyAlertBanner: React.FC = () => {
     <div
       role="alert"
       aria-live="assertive"
-      className="bg-rose-700 text-white px-4 py-3 shadow-lg flex items-center justify-between gap-4 border-b-2 border-rose-900 animate-in slide-in-from-top duration-200 sticky top-0 z-50"
+      className="bg-rose-700 text-white px-4 py-3 shadow-lg flex items-center justify-between gap-4 border-b-2 border-rose-900 animate-in slide-in-from-top duration-200"
     >
       <div className="flex items-center gap-3 min-w-0">
         <div className="p-1.5 bg-rose-800 rounded-lg shrink-0 animate-pulse">

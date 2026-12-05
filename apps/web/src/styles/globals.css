@@ -35,6 +35,9 @@
     --ring: 210 63% 16%;
 
     --radius: 0.5rem;
+
+    /* Height of the sticky top bar; AppLayout keeps it in sync with the rendered bar. */
+    --app-top-offset: 4rem;
   }
 }
 
