@@ -760,7 +760,12 @@ export const AdmissionDetailPage: React.FC = () => {
         </div>
 
         {clinicalTab === 'care-plan' && (
-          <ClinicalCarePanel admissionId={admission.id} userRole={role || undefined} />
+          <ClinicalCarePanel
+            admissionId={admission.id}
+            userRole={role || undefined}
+            admissionReferenceId={admission.admissionReferenceId}
+            bedNumber={activeBedAllocation?.bedNumber}
+          />
         )}
 
         {clinicalTab === 'observations' && <ClinicalObservationPanel admissionId={admission.id} />}

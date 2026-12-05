@@ -47,6 +47,7 @@ function escalationOutcome(esc: ClinicalEscalationDto): string | null {
 
 interface ClinicalEscalationPanelProps {
   admissionId: string;
+  patientLabel?: string;
   escalations: ClinicalEscalationDto[];
   onRefresh: () => void;
 }
@@ -55,6 +56,7 @@ export const ClinicalEscalationPanel: React.FC<ClinicalEscalationPanelProps> = (
   admissionId,
   escalations,
   onRefresh,
+  patientLabel,
 }) => {
   const { user } = useAuth();
   const toast = useToast();
@@ -249,6 +251,7 @@ export const ClinicalEscalationPanel: React.FC<ClinicalEscalationPanelProps> = (
           isOpen={!!selectedEscalation}
           onClose={() => setSelectedEscalation(null)}
           onUpdated={onRefresh}
+          patientLabel={patientLabel}
         />
       )}
     </div>

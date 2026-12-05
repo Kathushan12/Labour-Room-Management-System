@@ -29,6 +29,7 @@ import { humanizeEnum } from '../../../lib/labels.js';
 
 interface EscalationDetailModalProps {
   admissionId: string;
+  patientLabel?: string;
   escalation: ClinicalEscalationDto;
   isOpen: boolean;
   onClose: () => void;
@@ -41,6 +42,7 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
   isOpen,
   onClose,
   onUpdated,
+  patientLabel,
 }) => {
   const { user } = useAuth();
   const [actionTab, setActionTab] = useState<'view' | 'resolve' | 'transition'>('view');
@@ -151,6 +153,9 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
           <div className="flex items-center gap-2 text-amber-600">
             <AlertTriangle className="h-5 w-5" />
             <DialogTitle>Clinical Escalation #{escalation.escalationReferenceId}</DialogTitle>
+            {patientLabel && (
+              <p className="font-mono text-xs font-semibold text-slate-700">{patientLabel}</p>
+            )}
           </div>
           <DialogDescription className="text-left text-xs">
             Review detailed timeline, assigned clinical responder, and manage escalation lifecycle.

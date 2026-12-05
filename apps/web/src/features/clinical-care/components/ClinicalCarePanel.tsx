@@ -33,9 +33,19 @@ import { useAuth } from '../../../hooks/useAuth.js';
 interface ClinicalCarePanelProps {
   admissionId: string;
   userRole?: UserRole;
+  admissionReferenceId?: string;
+  bedNumber?: string | null;
 }
 
-export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({ admissionId, userRole }) => {
+export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({
+  admissionId,
+  userRole,
+  admissionReferenceId,
+  bedNumber,
+}) => {
+  const patientLabel = admissionReferenceId
+    ? `${admissionReferenceId} · ${bedNumber ? `Bed ${bedNumber}` : 'No bed'}`
+    : undefined;
   const [plans, setPlans] = useState<ClinicalCarePlanDto[]>([]);
   const [escalations, setEscalations] = useState<ClinicalEscalationDto[]>([]);
   const [emergencies, setEmergencies] = useState<EmergencyResponseDto[]>([]);
@@ -310,6 +320,7 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({ admissionI
         admissionId={admissionId}
         escalations={escalations}
         onRefresh={loadData}
+        patientLabel={patientLabel}
       />
 
       {/* 3. Surgical Review Section */}
@@ -327,6 +338,7 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({ admissionI
           isOpen={createPlanOpen}
           onClose={() => setCreatePlanOpen(false)}
           onCreated={loadData}
+          patientLabel={patientLabel}
         />
       )}
 
@@ -336,6 +348,7 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({ admissionI
           isOpen={emergencyOpen}
           onClose={() => setEmergencyOpen(false)}
           onInitiated={loadData}
+          patientLabel={patientLabel}
         />
       )}
     </div>

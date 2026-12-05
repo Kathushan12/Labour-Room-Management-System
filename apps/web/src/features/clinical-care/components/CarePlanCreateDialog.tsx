@@ -16,6 +16,7 @@ import { colomboInputToIso } from '../../../lib/datetime.js';
 
 interface CarePlanCreateDialogProps {
   admissionId: string;
+  patientLabel?: string;
   isOpen: boolean;
   onClose: () => void;
   onCreated: () => void;
@@ -26,6 +27,7 @@ export const CarePlanCreateDialog: React.FC<CarePlanCreateDialogProps> = ({
   isOpen,
   onClose,
   onCreated,
+  patientLabel,
 }) => {
   const [title, setTitle] = useState('');
   const [assessmentSummary, setAssessmentSummary] = useState('');
@@ -70,6 +72,9 @@ export const CarePlanCreateDialog: React.FC<CarePlanCreateDialogProps> = ({
           <div className="flex items-center gap-2 text-primary">
             <FilePlus2 className="h-5 w-5" />
             <DialogTitle>Formulate Clinical Care Plan</DialogTitle>
+            {patientLabel && (
+              <p className="font-mono text-xs font-semibold text-slate-700">{patientLabel}</p>
+            )}
           </div>
           <DialogDescription className="text-left text-xs">
             Draft a structured clinical care plan for this admission episode. Care plans require

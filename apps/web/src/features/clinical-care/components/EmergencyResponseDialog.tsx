@@ -15,6 +15,7 @@ import { clinicalCareApi } from '../../../services/clinical-care.api.js';
 
 interface EmergencyResponseDialogProps {
   admissionId: string;
+  patientLabel?: string;
   isOpen: boolean;
   onClose: () => void;
   onInitiated: () => void;
@@ -25,6 +26,7 @@ export const EmergencyResponseDialog: React.FC<EmergencyResponseDialogProps> = (
   isOpen,
   onClose,
   onInitiated,
+  patientLabel,
 }) => {
   const [category, setCategory] = useState<EmergencyResponseCategory>(
     EmergencyResponseCategory.OBSTETRIC_EMERGENCY,
@@ -70,6 +72,9 @@ export const EmergencyResponseDialog: React.FC<EmergencyResponseDialogProps> = (
           <div className="flex items-center gap-2 text-red-600">
             <Siren className="h-6 w-6 animate-pulse" />
             <DialogTitle>Mobilize Emergency Clinical Response Team</DialogTitle>
+            {patientLabel && (
+              <p className="font-mono text-xs font-semibold text-slate-700">{patientLabel}</p>
+            )}
           </div>
           <DialogDescription className="text-left text-xs">
             Initiate high-priority emergency protocol for acute maternal collapse, cord prolapse,
