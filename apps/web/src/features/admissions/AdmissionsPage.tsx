@@ -444,7 +444,10 @@ export const AdmissionsPage: React.FC = () => {
                           {isAdminDeidentifiedMode ? (
                             adm.admissionReferenceId
                           ) : (
-                            <Link to={`/admissions/${adm.id}`} className="hover:underline">
+                            <Link
+                              to={`/admissions/${adm.id}`}
+                              className="inline-flex min-h-[44px] items-center hover:underline md:min-h-0"
+                            >
                               {adm.admissionReferenceId}
                             </Link>
                           )}

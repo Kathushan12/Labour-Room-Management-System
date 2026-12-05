@@ -655,7 +655,7 @@ export const BedBoardPage: React.FC = () => {
                               {bed.currentAllocation?.admissionId ? (
                                 <Link
                                   to={`/admissions/${bed.currentAllocation.admissionId}`}
-                                  className="underline hover:text-teal-900 flex items-center space-x-1"
+                                  className="underline hover:text-teal-900 flex min-h-[44px] items-center space-x-1 md:min-h-0"
                                 >
                                   <FileText className="w-3 h-3" />
                                   <span>Ref: {admissionRef}</span>

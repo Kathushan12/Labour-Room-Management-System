@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Link } from 'react-router-dom';
 import { cn } from '../../lib/utils.js';
 import { ChevronRight } from 'lucide-react';
 
@@ -25,9 +26,12 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({ items, className }) => {
           return (
             <li key={index} className="flex items-center space-x-1.5">
               {item.href && !isLast ? (
-                <a href={item.href} className="hover:text-slate-800 transition-colors">
+                <Link
+                  to={item.href}
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center hover:text-slate-800 transition-colors md:min-h-0 md:min-w-0"
+                >
                   {item.label}
-                </a>
+                </Link>
               ) : (
                 <span className={cn(isLast ? 'font-semibold text-slate-900' : '')}>
                   {item.label}
