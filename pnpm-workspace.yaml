@@ -5,3 +5,8 @@ packages:
 allowBuilds:
   esbuild: true
   argon2: true
+
+overrides:
+  engine.io: '>=6.6.13'
+  ws: '>=8.23.1'
+  cross-spawn: '^7.1.2'
