@@ -25,6 +25,7 @@ interface DeliveryRegistrationModalProps {
   nurses: StaffOption[];
   defaultDoctorId: string;
   defaultMidwifeId: string;
+  patientLabel?: string;
 }
 
 export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps> = ({
@@ -36,6 +37,7 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
   nurses,
   defaultDoctorId,
   defaultMidwifeId,
+  patientLabel,
 }) => {
   const isEditing = Boolean(existingDelivery);
 
@@ -163,6 +165,9 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
           <DialogTitle className="text-base font-bold text-slate-900 dark:text-slate-100">
             {isEditing ? 'Amend Delivery Record' : 'Record Delivery Event'}
           </DialogTitle>
+          {patientLabel && (
+            <p className="font-mono text-xs font-semibold text-slate-700">{patientLabel}</p>
+          )}
           <DialogDescription className="text-xs text-muted-foreground">
             Labour Room Ward 18 delivery event details, obstetric team attribution, and blood loss.
           </DialogDescription>

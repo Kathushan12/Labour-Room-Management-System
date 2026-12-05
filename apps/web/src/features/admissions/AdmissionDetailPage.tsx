@@ -690,7 +690,11 @@ export const AdmissionDetailPage: React.FC = () => {
             </div>
           </SectionCard>
 
-          <AdmissionStaffResponsibilityCard admissionId={admission.id} wardId={admission.wardId} />
+          <AdmissionStaffResponsibilityCard
+            admissionId={admission.id}
+            wardId={admission.wardId}
+            patientLabel={`${admission.admissionReferenceId} · ${activeBedAllocation?.bedNumber ? `Bed ${activeBedAllocation.bedNumber}` : 'No bed'}`}
+          />
         </div>
       </div>
 
@@ -1028,6 +1032,7 @@ export const AdmissionDetailPage: React.FC = () => {
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Update Clinical Risk Flags — {admission.admissionReferenceId}
+              {activeBedAllocation?.bedNumber ? ` · Bed ${activeBedAllocation.bedNumber}` : ''}
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-600">
               All additions and removals are preserved chronologically in admission audit history.

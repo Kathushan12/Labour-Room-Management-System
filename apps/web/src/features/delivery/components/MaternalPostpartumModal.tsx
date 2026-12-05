@@ -30,12 +30,14 @@ interface MaternalPostpartumModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (input: CreatePostpartumMaternalAssessmentInput) => Promise<void>;
+  patientLabel?: string;
 }
 
 export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = ({
   open,
   onOpenChange,
   onSubmit,
+  patientLabel,
 }) => {
   const [systolicBp, setSystolicBp] = useState<string>('');
   const [diastolicBp, setDiastolicBp] = useState<string>('');
@@ -109,6 +111,9 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
             <Activity className="w-4 h-4 text-teal-600" />
             Record Postpartum Maternal Assessment
           </DialogTitle>
+          {patientLabel && (
+            <p className="font-mono text-xs font-semibold text-slate-700">{patientLabel}</p>
+          )}
           <DialogDescription className="text-xs text-muted-foreground">
             Document vitals, uterine tone, lochia, perineum condition, and clinical escalation
             review.

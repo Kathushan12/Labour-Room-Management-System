@@ -38,9 +38,14 @@ import { assignmentRoleLabel } from '../../../lib/labels.js';
 interface Props {
   admissionId: string;
   wardId: string;
+  patientLabel?: string;
 }
 
-export const AdmissionStaffResponsibilityCard: React.FC<Props> = ({ admissionId, wardId }) => {
+export const AdmissionStaffResponsibilityCard: React.FC<Props> = ({
+  admissionId,
+  wardId,
+  patientLabel,
+}) => {
   const [responsibility, setResponsibility] = useState<AdmissionStaffResponsibilityDto | null>(
     null,
   );
@@ -426,6 +431,9 @@ export const AdmissionStaffResponsibilityCard: React.FC<Props> = ({ admissionId,
             <DialogTitle className="text-base font-bold text-slate-900">
               Transfer {assignmentRoleLabel(transferRole).toLowerCase()} responsibility
             </DialogTitle>
+            {patientLabel && (
+              <p className="font-mono text-xs font-semibold text-slate-700">{patientLabel}</p>
+            )}
             <DialogDescription className="text-xs text-slate-600">
               Select an active Ward 18 clinician to assume responsibility for this patient episode.
             </DialogDescription>
@@ -520,6 +528,9 @@ export const AdmissionStaffResponsibilityCard: React.FC<Props> = ({ admissionId,
             <DialogTitle className="text-base font-bold text-slate-900">
               Assign {assignmentRoleLabel(assignRole).toLowerCase()}
             </DialogTitle>
+            {patientLabel && (
+              <p className="font-mono text-xs font-semibold text-slate-700">{patientLabel}</p>
+            )}
             <DialogDescription className="text-xs text-slate-600">
               Nominate an active Ward 18 clinician to assume primary responsibility.
             </DialogDescription>

@@ -54,6 +54,7 @@ export const PostpartumDeliveryTab: React.FC<PostpartumDeliveryTabProps> = ({
 }) => {
   const { user } = useAuth();
   const toast = useToast();
+  const patientLabel = `${admissionReferenceId} · ${bedNumber ? `Bed ${bedNumber}` : 'No bed'}`;
 
   const [doctors, setDoctors] = useState<StaffOption[]>([]);
   const [nurses, setNurses] = useState<StaffOption[]>([]);
@@ -390,6 +391,7 @@ export const PostpartumDeliveryTab: React.FC<PostpartumDeliveryTabProps> = ({
         nurses={nurses}
         defaultDoctorId={defaultDoctorId}
         defaultMidwifeId={defaultNurseId}
+        patientLabel={patientLabel}
       />
 
       {delivery && (
@@ -430,6 +432,7 @@ export const PostpartumDeliveryTab: React.FC<PostpartumDeliveryTabProps> = ({
         open={maternalAssessmentOpen}
         onOpenChange={setMaternalAssessmentOpen}
         onSubmit={handleAddMaternalAssessment}
+        patientLabel={patientLabel}
       />
 
       {selectedNewbornForCare && (
