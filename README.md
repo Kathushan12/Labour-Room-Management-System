@@ -1,295 +1,338 @@
 # Labour Room Management System (LRMS)
 
-**Course:** CO2307 - Software Engineering  
-**Group:** Group 07  
-**University:** Department of Computer Engineering, Faculty of Engineering, University of Sri Jayewardenepura
-**Academic Year:** 2026  
-**Clinical Grounding:** Maternity Ward, Colombo South Teaching Hospital (Kalubowila)  
-**Standard References:** SLCOG (2026), WHO (2015)
+A web and mobile (PWA) system for the labour room of Ward 18, Department of Obstetrics and
+Gynaecology, Colombo South Teaching Hospital (CSTH), Kalubowila, Sri Lanka. It covers a mother's
+stay from admission and triage to delivery, discharge and bed turnover, and replaces untracked
+phone calls to doctors with alerts that show when they were sent, received and acknowledged.
 
----
+> **Status: in development.** LRMS is being built for Ward 18, but it has not yet been approved
+> by the hospital for clinical use. It must not be used with real patient data until the hospital
+> approves it. All data in this repository and in the demo database is made up. The system does not
+> diagnose or make clinical decisions; doctors and nurses do.
 
-> **Disclaimer:** This is an academic project developed for CO2307 Software Engineering. Its workflow is modelled on the maternity ward at Colombo South Teaching Hospital (Kalubowila) for learning purposes only. It is not an official hospital system and is not affiliated with or endorsed by the hospital or the Ministry of Health. All patient and staff data in this repository is fictional.
+## Contents
 
-## 1. Project Introduction
+- [Why LRMS](#why-lrms)
+- [Features](#features)
+- [Who uses it](#who-uses-it)
+- [Architecture](#architecture)
+- [Tech stack](#tech-stack)
+- [Getting started (Windows)](#getting-started-windows)
+- [Environment variables](#environment-variables)
+- [Scripts](#scripts)
+- [Testing and quality checks](#testing-and-quality-checks)
+- [Security and privacy](#security-and-privacy)
+- [Project status and known gaps](#project-status-and-known-gaps)
+- [Team](#team)
+- [Academic context](#academic-context)
+- [References](#references)
+- [Licence](#licence)
 
-The Labour Room Management System (LRMS) is a centralized, secure, low-latency clinical progression and real-time emergency notification platform designed specifically for hospital labour rooms. Modeled directly on the maternity unit workflow at Colombo South Teaching Hospital (Kalubowila), LRMS replaces error-prone paper Bed Head Tickets (BHTs) and untracked manual telephone calls with a verifiable, auditable digital workflow.
+## Why LRMS
 
----
+The Ward 18 labour room has 7 beds, of which 5 are currently working, and handles up to 190
+admissions a month in busy months. Patient details are kept on paper Bed Head Tickets (BHTs) and
+doctors are called by phone in emergencies. This leaves three problems:
 
-## 2. Project Objectives
+1. There is no record of when an emergency call was made, whether it reached the doctor, or
+   whether the doctor accepted it.
+2. High-risk mothers cannot be picked out quickly across the ward, and long forms slow down urgent
+   admissions.
+3. When a normal delivery becomes an emergency cesarean section, the change is not recorded with a
+   clear time and person.
 
-- **Accountable Emergency Communication:** 3-state proof-of-receipt handshake (`DISPATCHED` → `DELIVERED` → `ACKNOWLEDGED`) with durable persistence and visual timeout warnings.
-- **Fast Bedside Triage:** Rapid admission with auto-generated reference IDs (`ADM-YYYYMM-XXXX`), clinical risk toggles, and optional AES-256-GCM encrypted PII.
-- **Dynamic Bed Management:** Dynamic inventory configuration with PostgreSQL ACID row locks preventing bed double-booking under clinical pressure.
-- **Sequential Clinical Observations:** Immutable time-series logging for maternal blood pressure, blood glucose, and fetal heart rate.
-- **Traceable Care-Plan Escalation:** Single-action transition from normal delivery to emergency cesarean with mandatory justification.
-- **Hygienic Bed Turnover:** Automatic cycling of beds to `CLEANING` upon discharge, returning to `AVAILABLE` only after authorized cleaning verification.
-- **De-Identified Operational Analytics:** Aggregated ward metrics (occupancy, ALOS, cleaning turnaround times, response latency audits).
+In this version LRMS is used alongside the paper BHT, not instead of it.
 
----
+## Features
 
-## 3. Technology Stack
+Each feature maps to a user requirement (UR) in the Software Requirements Specification (SRS).
 
-| Layer         | Technologies                                                                             |
-| :------------ | :--------------------------------------------------------------------------------------- |
-| **Frontend**  | React 18, Vite, TypeScript, Tailwind CSS, shadcn/ui, React Router, `vite-plugin-pwa`     |
-| **Backend**   | Node.js, Express.js, TypeScript, REST APIs (`/api/v1`), Zod, Pino logging                |
-| **Real-Time** | Socket.IO (WebSockets)                                                                   |
-| **Database**  | PostgreSQL 16, TypeORM (`synchronize: false`, `migrationsRun: false`), ACID Transactions |
-| **Security**  | Argon2id / bcrypt, JWT, Refresh Token Rotation, AES-256-GCM, HMAC-SHA256 Blind Indexing  |
-| **DevOps**    | pnpm Workspaces, Docker, Docker Compose, Git, GitHub Actions                             |
+| SRS  | Feature                              | What it does                                                                                                                                                                                                                                                                                  |
+| :--- | :----------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| UR-1 | Accounts and access control          | Three roles (Administrator, Doctor, Nurse). No self-registration. Staff see only what their role and assigned patients allow. A doctor can open an unassigned patient in an emergency after giving a reason, and this is logged.                                                              |
+| UR-2 | Bed management                       | The administrator sets the beds and marks them working or out of service. Beds are shown as Available, Occupied, Cleaning or Out of service on a live ward board.                                                                                                                             |
+| UR-3 | Rapid admission and triage           | One short form: care pathway, gestation, risk flags, bed and attending doctor. Each admission gets a reference ID (`LR-YYMM-NNNN`). Name, NIC and phone are optional and stored encrypted. Two nurses cannot take the same bed.                                                               |
+| UR-4 | Care team assignment                 | Each admission has an attending doctor and an assigned nurse. Doctors see a list of their patients. Shifts and handovers are recorded.                                                                                                                                                        |
+| UR-5 | Maternal and fetal observations      | Blood pressure, pulse, blood glucose, fetal heart rate, amniotic fluid, contractions and labour progress, with a partograph view. Impossible values are rejected and values outside the SRS alert ranges are highlighted. Saved entries are never edited; a correction is a new linked entry. |
+| UR-6 | Care-plan escalation                 | Escalate to emergency cesarean section with one action, one confirmation and a reason. Only a doctor can reverse it.                                                                                                                                                                          |
+| UR-7 | Doctor alerts with proof of receipt  | The alert goes only to the attending doctor and moves through **Dispatched → Delivered → Acknowledged**, with each time recorded. Undelivered alerts are resent. If there is no acknowledgement in time, the ward sees "call doctor" with the doctor's phone number.                          |
+| UR-8 | Delivery, discharge and bed turnover | Delivery mode and time, newborn record and APGAR score, postpartum checks, discharge or transfer with a destination. On discharge the bed moves to Cleaning, then back to Available.                                                                                                          |
+| UR-9 | Reports and audit log                | Admissions, bed use, average length of stay, cleaning time and alert response times, without patient identities. Export as CSV or a printable page. Important actions are written to an audit log that cannot be edited.                                                                      |
 
----
+The ward's alert timeout (default 120 seconds, adjustable by the administrator) and observation
+intervals are still to be confirmed with Ward 18 staff (SRS Appendix C). Clinical thresholds used
+for highlighting come from SRS REQ-5.4 and must be confirmed with ward staff before clinical use.
 
-## 4. Architecture Overview
+## Who uses it
 
-LRMS follows a **3-Tier Layered MVC Architecture** supported by the **Observer Pattern** (for real-time doctor alerts) and the **State Pattern** (for care-plan transitions and bed hygiene cycles):
+| Role               | Device                         | Main tasks                                                                                                           |
+| :----------------- | :----------------------------- | :------------------------------------------------------------------------------------------------------------------- |
+| Nurse / Midwife    | Phone or tablet at the bedside | Admission, bed allocation, observations, escalation, discharge, bed cleaning                                         |
+| Doctor             | Phone (often off-site) or PC   | Assigned patients, observations, escalation, acknowledging alerts                                                    |
+| Ward administrator | Desktop                        | Beds, staff accounts, shifts, alert settings, reports, audit log. No access to patient personal or clinical details. |
 
-1. **Presentation Layer (View):** Unified React.js / Vite web dashboard for desktop administrators/doctors and mobile PWA for bedside nurses.
-2. **Application Layer (Controller & Service):** Node.js Express API enforcing RBAC and patient-level ABAC authorization, request ID tracing, and real-time Socket.IO room routing.
-3. **Data Layer (Model):** PostgreSQL 16 relational database with TypeORM repositories, migrations, and ValueTransformer crypto hooks.
+## Architecture
 
----
+LRMS uses a three-tier layered (MVC) architecture. Real-time alerts use the Observer
+(publish-subscribe) pattern, and the care plan and alert life cycles use the State pattern.
 
-## 5. Repository Monorepo Structure
-
+```text
+ Phone / tablet / PC (React PWA)
+        │  REST /api/v1 (JSON)        Socket.IO (live alerts, bed board)
+        ▼                              ▼
+ apps/api  Express API ── auth, roles, patient checks ── services ── TypeORM
+        │
+        ▼
+ PostgreSQL 16 (Docker in development)
 ```
+
+```text
 Labour-Room-Management-System/
 ├── apps/
-│   ├── api/                           # Backend Express API Service
-│   └── web/                           # Frontend React 18 + Vite Application
+│   ├── api/          # Express REST API, Socket.IO server, TypeORM entities and migrations, CLI tools
+│   └── web/          # React + Vite web app and PWA (desktop dashboard and mobile layout)
 ├── packages/
-│   └── shared/                        # Shared TypeScript types, schemas & constants
-├── project-documents/                 # Original Course Proposal PDF & Presentation
-├── docs/                              # Software Engineering Documentation Suite
-├── docker/                            # Docker configurations
-├── .github/workflows/ci.yml           # Automated GitHub Actions CI Pipeline
-├── docker-compose.yml                 # Local PostgreSQL 16 development database
-├── pnpm-workspace.yaml                # pnpm workspace definition
-└── tsconfig.base.json                 # Shared strict TypeScript configuration
+│   └── shared/       # Shared enums, types, permissions and constants used by api and web
+├── docker/           # PostgreSQL init script
+├── .github/workflows # CI: format, lint, typecheck, tests, build
+├── docker-compose.yml
+└── .env.example
 ```
 
----
+In development the web server on port 5173 forwards `/api` and `/socket.io` to the API on port
+4000, so a phone on the same Wi-Fi only needs the web address.
 
-## 6. Prerequisites
+## Tech stack
 
-To run this project locally, ensure the following tools are installed:
+| Layer     | Technology                                                                                                                                 |
+| :-------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend  | React 18, TypeScript, Vite 5, Tailwind CSS 3, shadcn/ui-style components, React Router 7, vite-plugin-pwa                                  |
+| Backend   | Node.js, Express 4, TypeScript, Zod validation, Pino logging                                                                               |
+| Real-time | Socket.IO 4                                                                                                                                |
+| Database  | PostgreSQL 16, TypeORM 0.3 (changes only through migrations)                                                                               |
+| Security  | Argon2id password hashing, JWT access tokens with rotating refresh cookie, CSRF protection, AES-256-GCM and HMAC-SHA256 (Node.js `crypto`) |
+| Tooling   | pnpm workspaces, Docker Compose, ESLint, Prettier, Vitest, GitHub Actions                                                                  |
 
-1. **Node.js:** `>= 20.0.0` (Recommended: Node.js 24 LTS). Verify: `node -v`
-2. **pnpm:** `>= 9.0.0` (Recommended: 12.18.x). Verify: `pnpm -v` (Install via `npm install -g pnpm`)
-3. **Docker & Docker Compose:** Docker Engine v20+ / Docker Desktop. Verify: `docker compose version`
-4. **Git:** `>= 2.30.0`. Verify: `git --version`
+Exact versions are in each `package.json` and in `pnpm-lock.yaml`.
 
----
+## Getting started (Windows)
 
-## 7. Quick Start & Setup Guide
+Commands are for PowerShell. On macOS or Linux use `cp` instead of `Copy-Item`.
 
-### 7.1 Clone Repository & Setup Environment
+### Prerequisites
 
-```bash
-# Clone repository
-git clone <repo-url>
+- [Node.js](https://nodejs.org/) 20 or later (CI uses Node.js 24)
+- pnpm 12.18.0: `npm install -g pnpm@12.18.0`
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for the development database)
+- Git
+
+### 1. Clone and configure
+
+```powershell
+git clone https://github.com/Kathushan12/Labour-Room-Management-System.git
 cd Labour-Room-Management-System
-
-# Copy environment template
-# Windows PowerShell:
 Copy-Item .env.example .env
-# Linux / macOS:
-cp .env.example .env
 ```
 
-### 7.2 Start PostgreSQL Database via Docker Compose
+The values in `.env.example` are for local development only. Never use them anywhere else. If
+you change `POSTGRES_PASSWORD` or `POSTGRES_PORT`, change them in `DATABASE_URL` too.
 
-```bash
+### 2. Start the database
+
+```powershell
 docker compose up -d
+docker compose ps        # lrms-postgres-dev should show (healthy)
 ```
 
-Verify container is healthy:
+### 3. Install and build the shared package
 
-```bash
-docker compose ps
-```
-
-### 7.3 Install Workspace Dependencies
-
-```bash
+```powershell
 pnpm install
-```
-
-### 7.4 Build Shared Library
-
-```bash
 pnpm --filter @lrms/shared build
 ```
 
----
+### 4. Create the database tables and first administrator
 
-## 8. Running Applications
-
-### Run Full Stack (Frontend + Backend Concurrently)
-
-```bash
-pnpm run dev
+```powershell
+pnpm --filter @lrms/api db:migrate              # create or update tables
+pnpm --filter @lrms/api db:seed                 # roles, risk flags and the Ward 18 record
+pnpm --filter @lrms/api auth:bootstrap-admin    # asks for the administrator's details and password
 ```
 
-### Run Backend API Only
+The administrator password must be at least 15 characters. The bootstrap tool only works while no
+administrator exists, and it never accepts a password as a command-line argument (use the masked
+prompt, `--password-stdin` or `--password-file`).
 
-```bash
-pnpm run dev:api
+Optional, development only: load made-up beds, staff and admissions. It prints the demo logins and
+resets their passwords on every run. It refuses to run in production.
+
+```powershell
+pnpm --filter @lrms/api db:seed:demo
 ```
 
-- Base API: `http://localhost:4000/api/v1`
-- Liveness Probe: `http://localhost:4000/api/v1/health/live`
-- Readiness Probe: `http://localhost:4000/api/v1/health/ready`
+### 5. Run
 
-### Run Frontend Only
-
-```bash
-pnpm run dev:web
+```powershell
+pnpm run dev             # API and web together
 ```
 
-- Web Application: `http://localhost:5173`
+| What      | Address                                   |
+| :-------- | :---------------------------------------- |
+| Web app   | http://localhost:5173                     |
+| API       | http://localhost:4000/api/v1              |
+| Liveness  | http://localhost:4000/api/v1/health/live  |
+| Readiness | http://localhost:4000/api/v1/health/ready |
 
----
+To open it on a phone, connect the phone to the same Wi-Fi and go to `http://<your-PC-IP>:5173`.
+Installing it as an app on the phone needs HTTPS, which comes with deployment.
 
-## 9. Running Verification Checks & Tests
+Run only one `pnpm run dev` at a time; the web port is fixed at 5173.
 
-```bash
-# Run PostgreSQL migrations & baseline reference data seed
-pnpm --filter @lrms/api db:migrate
-pnpm --filter @lrms/api db:seed
+### Troubleshooting
 
-# Bootstrap the first hospital administrator account via secure CLI
-pnpm --filter @lrms/api auth:bootstrap-admin
+- **`client password must be a string`** when migrating: `DATABASE_URL` in `.env` has no
+  password. Copy it again from `.env.example`.
+- **Port 5433 already in use:** change `POSTGRES_PORT` and the port in `DATABASE_URL`, then
+  `docker compose up -d` again.
+- **Readiness returns 503:** the database is not reachable. Check `docker compose ps` and
+  `docker compose logs postgres`.
+- **Cannot find module `@lrms/shared`:** run `pnpm --filter @lrms/shared build`.
 
-# Run all unit and integration tests across API (Real PostgreSQL) and Web (414 tests passing)
-pnpm run test
+## Environment variables
 
-# Run TypeScript type check across all monorepo packages
-pnpm run typecheck
+All variables are listed with development values in [`.env.example`](.env.example). Copy it to
+`.env`; `.env` is never committed.
 
-# Run ESLint
-pnpm run lint
+| Group                | Variables                                                                                                                                                                                                                                                              |
+| :------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Database (Docker)    | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT`, `DATABASE_URL`                                                                                                                                                                                   |
+| Server               | `NODE_ENV`, `PORT`, `WEB_ORIGIN`, `LOG_LEVEL`                                                                                                                                                                                                                          |
+| Data encryption      | `LRMS_ENCRYPTION_KEY` (64 hex characters), `LRMS_HMAC_KEY` (at least 32 characters)                                                                                                                                                                                    |
+| Sign-in and sessions | `JWT_ACCESS_EXPIRATION_SECONDS`, `SESSION_IDLE_TIMEOUT_MINUTES`, `SESSION_ABSOLUTE_TIMEOUT_HOURS`, `LOGIN_IP_MAX_FAILED_ATTEMPTS`, `TEMP_PASSWORD_EXPIRATION_HOURS`, `JWT_ISSUER`, `JWT_AUDIENCE`, `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`, `CSRF_SECRET`, `COOKIE_SECURE` |
+| Web app              | `VITE_API_BASE_URL` (leave empty to use the built-in proxy)                                                                                                                                                                                                            |
+| Browser checks       | `E2E_ADMIN_USER`, `E2E_ADMIN_PASSWORD`, `E2E_NURSE_USER`, `E2E_NURSE_PASSWORD`, `E2E_DOCTOR_USER`, `E2E_DOCTOR_PASSWORD` (set in the shell)                                                                                                                            |
 
-# Check Prettier formatting
+In production the API refuses to start with the development encryption, HMAC or CSRF secrets,
+with `COOKIE_SECURE=false`, or without JWT keys. In development and test, JWT keys are created in
+`.keys/` if they are not set.
+
+## Scripts
+
+Run from the repository root.
+
+| Command                                        | What it does                                  |
+| :--------------------------------------------- | :-------------------------------------------- |
+| `pnpm run dev`                                 | Start API and web together                    |
+| `pnpm run dev:api` / `pnpm run dev:web`        | Start one of them                             |
+| `pnpm run build`                               | Build all packages                            |
+| `pnpm run typecheck`                           | TypeScript check in all packages              |
+| `pnpm run lint` / `pnpm run lint:fix`          | ESLint                                        |
+| `pnpm run format` / `pnpm run format:check`    | Prettier                                      |
+| `pnpm run test`                                | Run tests in all packages                     |
+| `pnpm --filter @lrms/api test:coverage`        | API tests with a coverage report              |
+| `pnpm run clean`                               | Remove `node_modules` and build output        |
+| `pnpm --filter @lrms/api db:migrate`           | Apply database migrations                     |
+| `pnpm --filter @lrms/api db:seed`              | Load reference data (roles, risk flags, ward) |
+| `pnpm --filter @lrms/api db:seed:demo`         | Load made-up demo data (development only)     |
+| `pnpm --filter @lrms/api auth:bootstrap-admin` | Create the first administrator                |
+
+## Testing and quality checks
+
+GitHub Actions runs these on every push and pull request to `main`, against a PostgreSQL 16
+service:
+
+```powershell
 pnpm run format:check
-
-# Run production build
+pnpm run lint
+pnpm --filter @lrms/shared build
+pnpm run typecheck
+pnpm run test
 pnpm run build
 ```
 
----
+API unit tests use Vitest and live in `apps/api/tests/unit/`. So far they cover the admission and
+escalation services. For a coverage report of the service layer (text summary, plus HTML and lcov
+in `apps/api/coverage/`):
 
-## 10. Troubleshooting Common Errors
+```powershell
+pnpm --filter @lrms/api test:coverage
+```
 
-1. **Port 5432 conflict (EADDRINUSE):** If you have a local PostgreSQL server already running, set `POSTGRES_PORT=5433` in `.env` and update the port in `DATABASE_URL`.
-2. **Database Unavailable (HTTP 503):** If `/api/v1/health/ready` returns 503, verify the database container status with `docker compose ps` and logs with `docker compose logs postgres`.
-3. **Cannot find module `@lrms/shared`:** Run `pnpm --filter @lrms/shared build` to generate the compiled TypeScript artifacts in `packages/shared/dist`.
+The browser checks in `apps/web/e2e/` (phone layout and usability) need Playwright installed
+separately; see the comment at the top of each script.
 
----
+Tests for the other services are still being added. The SRS target is at least 70% coverage of the
+service layer.
 
-## 11. Documentation Links
+## Security and privacy
 
-- [Development Setup Guide](docs/development-setup.md)
-- [Requirements & Scope](docs/requirements.md)
-- [Role & Permission Matrix](docs/role-permission-matrix.md)
-- [Functional Requirements](docs/functional-requirements.md)
-- [Non-Functional Requirements](docs/non-functional-requirements.md)
-- [Architecture Overview](docs/architecture-overview.md)
-- [Database Planning](docs/database-planning.md)
-- [Security Architecture](docs/security-architecture.md)
-- [Notification Workflow](docs/notification-workflow.md)
-- [System Workflow](docs/system-workflow.md)
-- [Assumptions & Open Questions](docs/assumptions-and-open-questions.md)
-- [Development Roadmap](docs/development-roadmap.md)
-- [Requirements Traceability Matrix (RTM)](docs/requirement-traceability-matrix.md)
-- [Risk Register](docs/risk-register.md)
-- [Folder Structure](docs/proposed-folder-structure.md)
-- [Phase 1 Implementation Report](docs/phase-1-report.md)
-- [Phase 2 Database Report](docs/phase-2-report.md)
-- [Phase 2.1 Gap Analysis & Verification](docs/phase-2.1-gap-analysis.md)
-- [UI/UX Clinical Design System](docs/design-system.md)
-- [Frontend Architecture](docs/frontend-architecture.md)
-- [Frontend Navigation & Route Map](docs/frontend-navigation.md)
-- [Phase 3 Implementation Report](docs/phase-3-report.md)
-- [Authentication Architecture](docs/authentication-architecture.md)
-- [Session Security & Token Rotation](docs/session-security.md)
-- [JWT Configuration & Key Management](docs/jwt-configuration.md)
-- [RBAC Implementation & Matrix](docs/rbac-implementation.md)
-- [Administrator CLI Bootstrap Guide](docs/admin-bootstrap.md)
-- [Phase 4 Implementation Report](docs/phase-4-report.md)
-- [User Management Architecture](docs/user-management-architecture.md)
-- [Staff Profile & Password Lifecycle Schema](docs/staff-profile-schema.md)
-- [Account Provisioning & Temporary Credentials](docs/account-provisioning.md)
-- [Account Lifecycle & Concurrency Controls](docs/account-lifecycle.md)
-- [Phase 5 Implementation Report](docs/phase-5-report.md)
-- [Phase 5.1 Final Verification Report](docs/phase-5.1-final-verification.md)
-- [Patient Management Architecture](docs/patient-management-architecture.md)
-- [Admission Management Architecture](docs/admission-management-architecture.md)
-- [Rapid Triage Workflow](docs/rapid-triage-workflow.md)
-- [Patient PII Encryption & Audit](docs/patient-pii-encryption.md)
-- [Patient-Level Authorization](docs/patient-level-authorization.md)
-- [Admission Reference ID Generation](docs/admission-reference-generation.md)
-- [Phase 6 Implementation Report](docs/phase-6-report.md)
-- [Ward Management Architecture](docs/ward-management-architecture.md)
-- [Bed Management Architecture](docs/bed-management-architecture.md)
-- [Bed Allocation Workflow](docs/bed-allocation-workflow.md)
-- [Bed Transfer Workflow](docs/bed-transfer-workflow.md)
-- [Bed Cleaning and Turnover Architecture](docs/bed-cleaning-and-turnover.md)
-- [Bed Maintenance Management](docs/bed-maintenance-management.md)
-- [Phase 7 Implementation Report](docs/phase-7-report.md)
-- [Staff Assignment Architecture](docs/staff-assignment-architecture.md)
-- [Shift Management Architecture](docs/shift-management-architecture.md)
-- [Ward Staff Management](docs/ward-staff-management.md)
-- [Patient Staff Responsibility](docs/patient-staff-responsibility.md)
-- [Patient Assignment Authorization](docs/patient-assignment-authorization.md)
-- [Phase 8 Implementation Report](docs/phase-8-report.md)
-- [Clinical Observation Architecture](docs/clinical-observation-architecture.md)
-- [Maternal Observation Workflow](docs/maternal-observation-workflow.md)
-- [Fetal Observation Workflow](docs/fetal-observation-workflow.md)
-- [Labour Progression Management](docs/labour-progression-management.md)
-- [Partograph Architecture](docs/partograph-architecture.md)
-- [Clinical Record Amendment](docs/clinical-record-amendment.md)
-- [Clinical Data Security](docs/clinical-data-security.md)
-- [Phase 9 Implementation Report](docs/phase-9-report.md)
-- [Clinical Care Plan Architecture](docs/clinical-care-plan-architecture.md)
-- [Care Plan State Machine Specification](docs/care-plan-state-machine.md)
-- [Clinical Escalation Architecture](docs/clinical-escalation-architecture.md)
-- [Emergency Response Workflow](docs/emergency-response-workflow.md)
-- [Surgical Review & Theatre Readiness Workflow](docs/surgical-review-workflow.md)
-- [Emergency Access Override ("Break-Glass")](docs/emergency-access-override.md)
-- [Clinical Care & Escalation Security](docs/clinical-escalation-security.md)
-- [Phase 10 Implementation Report](docs/phase-10-report.md)
-- [Real-Time WebSocket Architecture](docs/realtime-architecture.md)
-- [Socket.IO & WebSocket Security](docs/socket-io-security.md)
-- [Notification Inbox Architecture](docs/notification-architecture.md)
-- [Clinical Notification Event Catalog](docs/notification-event-catalog.md)
-- [Notification Delivery Reliability & Fault Tolerance](docs/notification-delivery-reliability.md)
-- [Notification Authorization & Caldicott Data Protection](docs/notification-authorization.md)
-- [Clinical Alert Workflow & Decision-Support Boundaries](docs/clinical-alert-workflow.md)
-- [Transactional Outbox Pattern in Healthcare Architecture](docs/transactional-outbox-pattern.md)
-- [Phase 11 Implementation Report](docs/phase-11-report.md)
-- [Delivery Management Architecture](docs/delivery-management-architecture.md)
-- [Delivery Outcome Workflow](docs/delivery-outcome-workflow.md)
-- [Birth Record Management](docs/birth-record-management.md)
-- [Newborn Registration](docs/newborn-registration.md)
-- [Multiple Birth Management](docs/multiple-birth-management.md)
-- [Apgar Assessment Architecture](docs/apgar-assessment-architecture.md)
-- [Postpartum Maternal Care](docs/postpartum-maternal-care.md)
-- [Postpartum Newborn Care](docs/postpartum-newborn-care.md)
-- [Postpartum Discharge Workflow](docs/postpartum-discharge-workflow.md)
-- [Delivery Clinical Security](docs/delivery-clinical-security.md)
-- [Phase 12 Implementation Report](docs/phase-12-report.md)
-- [Operational Analytics Architecture](docs/operational-analytics-architecture.md)
-- [Analytics Metric Definitions & Formulations](docs/analytics-metric-definitions.md)
-- [Admission & Clinical Triage Analytics](docs/admission-analytics.md)
-- [Delivery Outcomes & Maternal Health Analytics](docs/delivery-analytics.md)
-- [Bed Utilization, Turnover & Sanitation Analytics](docs/bed-utilization-analytics.md)
-- [ALOS Calculation Methodology](docs/alos-calculation-methodology.md)
-- [Clinical Staffing & Workload Analytics](docs/staffing-analytics.md)
-- [Emergency Escalations & Clinical Alert Response Analytics](docs/clinical-response-analytics.md)
-- [Official Report Generation & Export Architecture](docs/report-generation-and-export.md)
-- [Analytics Security & Authorization Architecture](docs/analytics-security-and-authorization.md)
-- [Analytics Performance Optimization & Database Indexing](docs/analytics-performance-optimization.md)
-- [Phase 13 Implementation Report](docs/phase-13-report.md)
+LRMS handles health data, which is a special category of personal data under Sri Lanka's
+[Personal Data Protection Act, No. 9 of 2022](https://documents.gov.lk/view/acts/2022/3/09-2022_E.pdf)
+and its [Amendment Act, No. 22 of 2025](https://dpa.gov.lk/acts/22-2025_E_251104_201549.pdf).
+
+- **No real patient data** in this repository, in issues, in screenshots or in test databases.
+  Real data may be used only after the hospital approves the system and where it is hosted.
+- Only the data needed is collected. Name, NIC and phone number are optional, encrypted with
+  AES-256-GCM, and never shown on the ward board or in reports. NIC search uses an HMAC-SHA256
+  index.
+- Passwords are hashed with Argon2id and must be at least 15 characters. Accounts lock for 15
+  minutes after 5 failed sign-ins. Sessions end after 12 hours, or after 60 minutes without
+  activity.
+- Short-lived access tokens, a rotating HTTP-only refresh cookie, CSRF and origin checks.
+- Role and patient-assignment checks on the server for every request and real-time event. The
+  administrator cannot see patient details.
+- Audit log of sign-ins, account changes, emergency access, care-plan changes, alert updates and
+  discharges. Audit and alert records cannot be edited.
+- A privacy notice is available from the sign-in screen.
+
+Report a security problem directly to a team member, not in a public issue.
+
+## Project status and known gaps
+
+All nine SRS feature groups are implemented. Work in progress before any pilot:
+
+- More automated tests (other services, API integration, browser flows) toward the SRS coverage
+  target.
+- Bed status stored as one value (SRS REQ-2.2) and remaining status columns as PostgreSQL enums.
+- Remaining dependency security updates (SRS SEC-9).
+- API collection for the REST endpoints.
+- Hosting with HTTPS, daily backups and a tested restore.
+- Hospital approval, clinical safety review and user acceptance testing with Ward 18 staff.
+
+## Team
+
+CO2307 Software Engineering, Group 07.
+
+| Member                                                   | Responsibilities                                                            |
+| :------------------------------------------------------- | :-------------------------------------------------------------------------- |
+| [Thilan Pramuditha](https://github.com/ThilanPramuditha) | Frontend and mobile layout, testing and fixes, GitHub, project management   |
+| [Kathushan T.](https://github.com/Kathushan12)           | Initial setup (Docker, PostgreSQL, monorepo), backend API, real-time alerts |
+| Aeroshika T.                                             | Requirements (SRS), presentations, database design                          |
+| Manivannan I. (Inthusha)                                 | Requirements (SRS), presentations, database design                          |
+
+We thank the doctors, midwives and nursing staff of Ward 18, Colombo South Teaching Hospital, for
+explaining their daily labour room work.
+
+## Academic context
+
+LRMS is also the group project for CO2307 Software Engineering, Department of Computer
+Engineering, Faculty of Engineering, University of Sri Jayewardenepura (2026). The requirements are
+set out in the group's SRS (submitted 12 November 2026), which follows the IEEE SRS template.
+
+## References
+
+- Personal Data Protection Act, No. 9 of 2022, Sri Lanka.
+  [PDF](https://documents.gov.lk/view/acts/2022/3/09-2022_E.pdf)
+- Personal Data Protection (Amendment) Act, No. 22 of 2025, Sri Lanka.
+  [PDF](https://dpa.gov.lk/acts/22-2025_E_251104_201549.pdf)
+- Gazette Extraordinary No. 2498/16 (22 July 2026): key parts of the Act take effect on
+  1 January 2027. [PDF](https://documents.gov.lk/view/egz/2026/7/2498-16_E.pdf)
+- World Health Organization (2021). _WHO labour care guide: user's manual._
+  [Link](https://www.who.int/publications/i/item/9789240017566)
+- World Health Organization (2016). _Standards for improving quality of maternal and newborn care
+  in health facilities._ [Link](https://www.who.int/publications/i/item/9789241511216)
+
+## Licence
+
+No open-source licence has been granted. All rights are reserved by the project team until terms
+are agreed with the hospital and the course supervisor. Please ask before reusing this code.
