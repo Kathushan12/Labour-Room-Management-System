@@ -1,6 +1,7 @@
 import {
   ApgarMinute,
   BirthOutcome,
+  BladderStatus,
   DeliveryMode,
   DeliveryStatus,
   DischargeDestination,
@@ -177,7 +178,7 @@ export interface PostpartumMaternalAssessmentDto {
   lochiaType: LochiaType | null;
   perinealWoundStatus: string | null;
   painScore: number | null;
-  bladderStatus: string | null;
+  bladderStatus: BladderStatus | null;
   clinicalReviewStatus: MaternalReviewStatus;
   clinicalNotes: string | null;
   createdAt: string;
@@ -196,7 +197,7 @@ export interface CreatePostpartumMaternalAssessmentInput {
   lochiaType?: LochiaType | null;
   perinealWoundStatus?: string | null;
   painScore?: number | null;
-  bladderStatus?: string | null;
+  bladderStatus?: BladderStatus | null;
   clinicalReviewStatus?: MaternalReviewStatus;
   clinicalNotes?: string | null;
 }

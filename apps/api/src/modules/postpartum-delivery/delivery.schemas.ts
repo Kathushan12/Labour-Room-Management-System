@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   ApgarMinute,
   BirthOutcome,
+  BladderStatus,
   DeliveryMode,
   LochiaAmount,
   LochiaType,
@@ -113,7 +114,15 @@ export const createPostpartumMaternalAssessmentSchema = z.object({
   lochiaType: z.nativeEnum(LochiaType).nullable().optional(),
   perinealWoundStatus: z.string().max(50).nullable().optional(),
   painScore: z.number().int().min(0).max(10).nullable().optional(),
-  bladderStatus: z.string().max(30).nullable().optional(),
+  bladderStatus: z
+    .nativeEnum(BladderStatus, {
+      errorMap: () => ({
+        message:
+          'Bladder status must be one of: voided normally, catheter in situ, distended or unable to void',
+      }),
+    })
+    .nullable()
+    .optional(),
   clinicalReviewStatus: z.nativeEnum(MaternalReviewStatus).optional(),
   clinicalNotes: z.string().nullable().optional(),
 });

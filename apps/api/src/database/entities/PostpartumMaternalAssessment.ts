@@ -7,7 +7,13 @@ import {
   JoinColumn,
   Index,
 } from 'typeorm';
-import { LochiaAmount, LochiaType, MaternalReviewStatus, UterineTone } from '@lrms/shared';
+import {
+  BladderStatus,
+  LochiaAmount,
+  LochiaType,
+  MaternalReviewStatus,
+  UterineTone,
+} from '@lrms/shared';
 import type { Admission } from './Admission.js';
 import type { User } from './User.js';
 
@@ -61,7 +67,7 @@ export class PostpartumMaternalAssessment {
   painScore!: number | null;
 
   @Column({ name: 'bladder_status', type: 'varchar', length: 30, nullable: true })
-  bladderStatus!: string | null;
+  bladderStatus!: BladderStatus | null;
 
   @Column({
     name: 'clinical_review_status',

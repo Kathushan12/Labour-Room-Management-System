@@ -544,6 +544,12 @@ export enum LochiaType {
   ALBA = 'ALBA',
 }
 
+export enum BladderStatus {
+  VOIDED_NORMAL = 'VOIDED_NORMAL',
+  CATHETER_IN_SITU = 'CATHETER_IN_SITU',
+  DISTENDED_UNABLE_TO_VOID = 'DISTENDED_UNABLE_TO_VOID',
+}
+
 export enum NewbornGeneralCondition {
   VIGOROUS_ALERT = 'VIGOROUS_ALERT',
   LETHARGIC = 'LETHARGIC',

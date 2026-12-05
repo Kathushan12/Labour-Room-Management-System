@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  BladderStatus,
   CreatePostpartumMaternalAssessmentInput,
   LochiaAmount,
   LochiaType,
@@ -18,6 +19,12 @@ import { Button } from '../../../components/ui/button.js';
 import { Input } from '../../../components/ui/input.js';
 import { Label } from '../../../components/ui/label.js';
 import { Activity, AlertCircle, Loader2 } from 'lucide-react';
+
+export const BLADDER_STATUS_LABELS: Record<BladderStatus, string> = {
+  [BladderStatus.VOIDED_NORMAL]: 'Voided normally',
+  [BladderStatus.CATHETER_IN_SITU]: 'Catheter in situ',
+  [BladderStatus.DISTENDED_UNABLE_TO_VOID]: 'Distended / unable to void',
+};
 
 interface MaternalPostpartumModalProps {
   open: boolean;
@@ -41,7 +48,7 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
   const [lochiaType, setLochiaType] = useState<LochiaType>(LochiaType.RUBRA);
   const [perinealWoundStatus, setPerinealWoundStatus] = useState<string>('Clean, dry, intact');
   const [painScore, setPainScore] = useState<string>('2');
-  const [bladderStatus, setBladderStatus] = useState<string>('Voided spontaneously');
+  const [bladderStatus, setBladderStatus] = useState<BladderStatus | ''>('');
   const [clinicalReviewStatus, setClinicalReviewStatus] = useState<MaternalReviewStatus>(
     MaternalReviewStatus.ROUTINE,
   );
@@ -225,13 +232,18 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
 
             <div className="space-y-1.5">
               <Label className="text-xs">Bladder Status</Label>
-              <Input
-                type="text"
+              <select
                 value={bladderStatus}
-                onChange={(e) => setBladderStatus(e.target.value)}
-                placeholder="Voided / Catheterized"
-                className="h-8 text-xs"
-              />
+                onChange={(e) => setBladderStatus(e.target.value as BladderStatus | '')}
+                className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
+              >
+                <option value="">Not assessed</option>
+                {Object.values(BladderStatus).map((s) => (
+                  <option key={s} value={s}>
+                    {BLADDER_STATUS_LABELS[s]}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="space-y-1.5">

@@ -694,7 +694,7 @@ export class DeliveryService {
         lochiaType: input.lochiaType ?? null,
         perinealWoundStatus: input.perinealWoundStatus || null,
         painScore: input.painScore ?? null,
-        bladderStatus: input.bladderStatus || null,
+        bladderStatus: input.bladderStatus ?? null,
         clinicalReviewStatus: input.clinicalReviewStatus || undefined,
         clinicalNotes: input.clinicalNotes || null,
       });
