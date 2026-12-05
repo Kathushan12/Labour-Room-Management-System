@@ -692,7 +692,7 @@ export const ShiftManagementPage: React.FC = () => {
       {/* Schedule Shift Dialog */}
       {/* ======================================================== */}
       <Dialog open={scheduleOpen} onOpenChange={setScheduleOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Schedule New Clinical Shift
@@ -803,7 +803,7 @@ export const ShiftManagementPage: React.FC = () => {
       {/* Assign Staff To Shift Dialog */}
       {/* ======================================================== */}
       <Dialog open={assignOpen} onOpenChange={setAssignOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Assign Clinician to Shift
@@ -866,7 +866,7 @@ export const ShiftManagementPage: React.FC = () => {
       {/* Shift Handover Dialog */}
       {/* ======================================================== */}
       <Dialog open={handoverOpen} onOpenChange={setHandoverOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent size="2xl">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Clinical Shift Handover — {selectedShift?.name}

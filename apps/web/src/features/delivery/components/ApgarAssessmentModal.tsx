@@ -112,7 +112,7 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent size="2xl">
         <DialogHeader>
           <DialogTitle className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <Award className="w-4 h-4 text-amber-600" />

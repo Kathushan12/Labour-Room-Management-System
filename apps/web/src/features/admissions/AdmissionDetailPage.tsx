@@ -728,7 +728,7 @@ export const AdmissionDetailPage: React.FC = () => {
 
       {/* Allocate Bed Dialog */}
       <Dialog open={allocateOpen} onOpenChange={setAllocateOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Allocate Bed — {admission.admissionReferenceId}
@@ -814,7 +814,7 @@ export const AdmissionDetailPage: React.FC = () => {
 
       {/* Transfer Bed Dialog */}
       <Dialog open={transferOpen} onOpenChange={setTransferOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Transfer Bed — {admission.admissionReferenceId}
@@ -909,7 +909,7 @@ export const AdmissionDetailPage: React.FC = () => {
 
       {/* Release Bed Dialog */}
       <Dialog open={releaseOpen} onOpenChange={setReleaseOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Release Bed {activeBedAllocation?.bedNumber}
@@ -974,7 +974,7 @@ export const AdmissionDetailPage: React.FC = () => {
 
       {/* Risk Flag Update Dialog */}
       <Dialog open={flagsOpen} onOpenChange={setFlagsOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent size="lg">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Update Clinical Risk Flags — {admission.admissionReferenceId}

@@ -116,7 +116,7 @@ export const EscalationCreateDialog: React.FC<EscalationCreateDialogProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent size="md">
         <DialogHeader>
           <div className="flex items-center gap-2 text-red-700">
             <AlertTriangle className="h-5 w-5" />

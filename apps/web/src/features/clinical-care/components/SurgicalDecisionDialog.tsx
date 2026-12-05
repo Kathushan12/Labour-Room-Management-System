@@ -63,7 +63,7 @@ export const SurgicalDecisionDialog: React.FC<SurgicalDecisionDialogProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent size="md">
         <DialogHeader>
           <div className="flex items-center gap-2 text-primary">
             <Stethoscope className="h-5 w-5" />

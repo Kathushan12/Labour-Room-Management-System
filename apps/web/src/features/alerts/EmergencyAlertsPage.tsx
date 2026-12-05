@@ -291,7 +291,7 @@ export const EmergencyAlertsPage: React.FC = () => {
 
       {/* Escalate Dialog */}
       <Dialog open={isEscalateOpen} onOpenChange={setIsEscalateOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent size="lg">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-red-900 flex items-center space-x-2">
               <BellRing className="w-5 h-5 text-red-600" />

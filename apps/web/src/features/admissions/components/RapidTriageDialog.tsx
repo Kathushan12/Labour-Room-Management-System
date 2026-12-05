@@ -272,7 +272,7 @@ export const RapidTriageDialog: React.FC<RapidTriageDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[92vh] overflow-y-auto">
+      <DialogContent size="2xl">
         <DialogHeader>
           <DialogTitle className="text-base sm:text-lg font-bold text-slate-900 flex items-center space-x-2">
             <UserPlus className="w-5 h-5 text-teal-700 shrink-0" />
@@ -346,7 +346,7 @@ export const RapidTriageDialog: React.FC<RapidTriageDialogProps> = ({
               </div>
             </div>
 
-            <DialogFooter className="gap-2 flex-col sm:flex-row">
+            <DialogFooter>
               <Button
                 type="button"
                 variant="outline"
@@ -652,7 +652,7 @@ export const RapidTriageDialog: React.FC<RapidTriageDialogProps> = ({
               </div>
             )}
 
-            <DialogFooter className="gap-2 pt-2 flex-col sm:flex-row">
+            <DialogFooter className="pt-2">
               <Button
                 type="button"
                 variant="outline"

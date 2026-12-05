@@ -421,7 +421,7 @@ export const AdmissionStaffResponsibilityCard: React.FC<Props> = ({ admissionId,
 
       {/* Responsibility Transfer Dialog */}
       <Dialog open={transferOpen} onOpenChange={setTransferOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Transfer {assignmentRoleLabel(transferRole).toLowerCase()} responsibility
@@ -515,7 +515,7 @@ export const AdmissionStaffResponsibilityCard: React.FC<Props> = ({ admissionId,
 
       {/* Initial Assign Clinician Dialog */}
       <Dialog open={assignOpen} onOpenChange={setAssignOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Assign {assignmentRoleLabel(assignRole).toLowerCase()}

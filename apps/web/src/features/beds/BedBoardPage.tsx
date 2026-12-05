@@ -907,7 +907,7 @@ export const BedBoardPage: React.FC = () => {
 
       {/* Allocate Bed Dialog */}
       <Dialog open={allocateOpen} onOpenChange={setAllocateOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Allocate Bed {selectedBedForAllocation?.bedNumber}
@@ -991,7 +991,7 @@ export const BedBoardPage: React.FC = () => {
 
       {/* Transfer Bed Dialog */}
       <Dialog open={transferOpen} onOpenChange={setTransferOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Transfer Bed — {sourceBedForTransfer?.bedNumber}
@@ -1085,7 +1085,7 @@ export const BedBoardPage: React.FC = () => {
 
       {/* Release Bed Dialog */}
       <Dialog open={releaseOpen} onOpenChange={setReleaseOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Release Bed — {bedForRelease?.bedNumber}
@@ -1150,7 +1150,7 @@ export const BedBoardPage: React.FC = () => {
 
       {/* Maintenance Dialog */}
       <Dialog open={maintenanceOpen} onOpenChange={setMaintenanceOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Update Maintenance Status — {bedForMaintenance?.bedNumber}
@@ -1232,7 +1232,7 @@ export const BedBoardPage: React.FC = () => {
 
       {/* Add Bed Dialog */}
       <Dialog open={addBedOpen} onOpenChange={setAddBedOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Register New Bed — {currentWard?.name || 'Labour Room'}

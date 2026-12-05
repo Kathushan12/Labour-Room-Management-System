@@ -409,7 +409,7 @@ export const PatientDetailPage: React.FC = () => {
 
       {/* Edit Optional PII Modal */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Update Optional Patient Identity

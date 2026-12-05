@@ -92,7 +92,7 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+      <DialogContent size="xl">
         <DialogHeader>
           <DialogTitle className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <Activity className="w-4 h-4 text-teal-600" />

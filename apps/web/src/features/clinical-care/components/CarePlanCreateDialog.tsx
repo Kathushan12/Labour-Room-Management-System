@@ -65,7 +65,7 @@ export const CarePlanCreateDialog: React.FC<CarePlanCreateDialogProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+      <DialogContent size="xl">
         <DialogHeader>
           <div className="flex items-center gap-2 text-primary">
             <FilePlus2 className="h-5 w-5" />

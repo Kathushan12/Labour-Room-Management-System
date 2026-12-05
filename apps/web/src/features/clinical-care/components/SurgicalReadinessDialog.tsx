@@ -73,7 +73,7 @@ export const SurgicalReadinessDialog: React.FC<SurgicalReadinessDialogProps> = (
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent size="md">
         <DialogHeader>
           <div className="flex items-center gap-2 text-indigo-600">
             <ShieldCheck className="h-5 w-5" />

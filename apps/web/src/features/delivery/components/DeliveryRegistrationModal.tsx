@@ -154,7 +154,7 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+      <DialogContent size="xl">
         <DialogHeader>
           <DialogTitle className="text-base font-bold text-slate-900 dark:text-slate-100">
             {isEditing ? 'Amend Delivery Record' : 'Record Delivery Event'}

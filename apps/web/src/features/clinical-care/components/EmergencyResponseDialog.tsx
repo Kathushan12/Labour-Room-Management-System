@@ -65,7 +65,7 @@ export const EmergencyResponseDialog: React.FC<EmergencyResponseDialogProps> = (
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent size="md">
         <DialogHeader>
           <div className="flex items-center gap-2 text-red-600">
             <Siren className="h-6 w-6 animate-pulse" />

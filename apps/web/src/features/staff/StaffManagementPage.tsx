@@ -870,7 +870,7 @@ export const StaffManagementPage: React.FC = () => {
 
       {/* Assign Clinician to Ward 18 Modal */}
       <Dialog open={assignWardModalOpen} onOpenChange={setAssignWardModalOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Assign Clinician to Ward 18
@@ -947,7 +947,7 @@ export const StaffManagementPage: React.FC = () => {
 
       {/* End Ward 18 Assignment Modal */}
       <Dialog open={!!endWardTarget} onOpenChange={(open) => !open && setEndWardTarget(null)}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               End Ward Assignment

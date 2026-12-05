@@ -146,7 +146,7 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-xl overflow-hidden sm:flex">
+      <DialogContent size="xl">
         <DialogHeader>
           <div className="flex items-center gap-2 text-amber-600">
             <AlertTriangle className="h-5 w-5" />

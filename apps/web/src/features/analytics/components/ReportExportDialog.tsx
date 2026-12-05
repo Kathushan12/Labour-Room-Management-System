@@ -152,7 +152,7 @@ export const ReportExportDialog: React.FC<ReportExportDialogProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-xl" data-testid="report-export-dialog">
+      <DialogContent size="xl" data-testid="report-export-dialog">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-slate-900 flex items-center space-x-2">
             <FileSpreadsheet className="w-5 h-5 text-teal-700" />

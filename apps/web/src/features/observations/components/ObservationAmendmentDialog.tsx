@@ -91,7 +91,7 @@ export const ObservationAmendmentDialog: React.FC<ObservationAmendmentDialogProp
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg bg-white rounded-xl shadow-xl">
+      <DialogContent size="lg">
         <DialogHeader>
           <div className="flex items-center space-x-2 text-amber-700">
             <History className="w-5 h-5" />
