@@ -140,8 +140,11 @@ export const MaternalDischargeModal: React.FC<MaternalDischargeModalProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Maternal Condition at Discharge (Max 50 chars) *</Label>
+            <Label htmlFor="maternal-discharge-maternal-condition-at-discharg" className="text-xs">
+              Maternal Condition at Discharge (Max 50 chars) *
+            </Label>
             <Input
+              id="maternal-discharge-maternal-condition-at-discharg"
               type="text"
               maxLength={50}
               value={maternalCondition}
@@ -153,8 +156,11 @@ export const MaternalDischargeModal: React.FC<MaternalDischargeModalProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Clinical Discharge Summary *</Label>
+            <Label htmlFor="maternal-discharge-clinical-discharge-summary" className="text-xs">
+              Clinical Discharge Summary *
+            </Label>
             <textarea
+              id="maternal-discharge-clinical-discharge-summary"
               rows={3}
               value={dischargeSummary}
               onChange={(e) => setDischargeSummary(e.target.value)}
@@ -165,8 +171,11 @@ export const MaternalDischargeModal: React.FC<MaternalDischargeModalProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Follow-Up & Emergency Instructions *</Label>
+            <Label htmlFor="maternal-discharge-follow-up-emergency-instructio" className="text-xs">
+              Follow-Up & Emergency Instructions *
+            </Label>
             <textarea
+              id="maternal-discharge-follow-up-emergency-instructio"
               rows={2}
               value={followUpInstructions}
               onChange={(e) => setFollowUpInstructions(e.target.value)}

@@ -110,8 +110,11 @@ export const NewbornDischargeModal: React.FC<NewbornDischargeModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs">Discharge Status *</Label>
+              <Label htmlFor="newborn-discharge-discharge-status" className="text-xs">
+                Discharge Status *
+              </Label>
               <select
+                id="newborn-discharge-discharge-status"
                 value={dischargeStatus}
                 onChange={(e) => setDischargeStatus(e.target.value as NewbornDischargeStatus)}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
@@ -126,8 +129,11 @@ export const NewbornDischargeModal: React.FC<NewbornDischargeModalProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Destination *</Label>
+              <Label htmlFor="newborn-discharge-destination" className="text-xs">
+                Destination *
+              </Label>
               <Input
+                id="newborn-discharge-destination"
                 type="text"
                 value={dischargeDestination}
                 onChange={(e) => setDischargeDestination(e.target.value)}
@@ -139,8 +145,11 @@ export const NewbornDischargeModal: React.FC<NewbornDischargeModalProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Infant Condition at Discharge (Max 50 chars) *</Label>
+            <Label htmlFor="newborn-discharge-infant-condition-at-discharge" className="text-xs">
+              Infant Condition at Discharge (Max 50 chars) *
+            </Label>
             <Input
+              id="newborn-discharge-infant-condition-at-discharge"
               type="text"
               maxLength={50}
               value={newbornCondition}
@@ -152,8 +161,11 @@ export const NewbornDischargeModal: React.FC<NewbornDischargeModalProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Clinical Discharge Summary *</Label>
+            <Label htmlFor="newborn-discharge-clinical-discharge-summary" className="text-xs">
+              Clinical Discharge Summary *
+            </Label>
             <textarea
+              id="newborn-discharge-clinical-discharge-summary"
               rows={3}
               value={dischargeSummary}
               onChange={(e) => setDischargeSummary(e.target.value)}
@@ -164,8 +176,11 @@ export const NewbornDischargeModal: React.FC<NewbornDischargeModalProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Infant Feeding Plan</Label>
+            <Label htmlFor="newborn-discharge-infant-feeding-plan" className="text-xs">
+              Infant Feeding Plan
+            </Label>
             <Input
+              id="newborn-discharge-infant-feeding-plan"
               type="text"
               value={feedingPlan}
               onChange={(e) => setFeedingPlan(e.target.value)}
@@ -175,8 +190,11 @@ export const NewbornDischargeModal: React.FC<NewbornDischargeModalProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Follow-Up & Vaccination Instructions *</Label>
+            <Label htmlFor="newborn-discharge-follow-up-vaccination-instruct" className="text-xs">
+              Follow-Up & Vaccination Instructions *
+            </Label>
             <textarea
+              id="newborn-discharge-follow-up-vaccination-instruct"
               rows={2}
               value={followUpInstructions}
               onChange={(e) => setFollowUpInstructions(e.target.value)}

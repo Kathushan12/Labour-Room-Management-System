@@ -142,8 +142,11 @@ export const NewbornRegistrationModal: React.FC<NewbornRegistrationModalProps> =
         <form noValidate onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs">Birth Order (1-10) *</Label>
+              <Label htmlFor="newborn-registration-birth-order-1-10" className="text-xs">
+                Birth Order (1-10) *
+              </Label>
               <Input
+                id="newborn-registration-birth-order-1-10"
                 type="number"
                 inputMode="numeric"
                 min="1"
@@ -156,8 +159,11 @@ export const NewbornRegistrationModal: React.FC<NewbornRegistrationModalProps> =
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Provisional Name / Label</Label>
+              <Label htmlFor="newborn-registration-provisional-name-label" className="text-xs">
+                Provisional Name / Label
+              </Label>
               <Input
+                id="newborn-registration-provisional-name-label"
                 type="text"
                 value={provisionalName}
                 onChange={(e) => setProvisionalName(e.target.value)}
@@ -182,8 +188,11 @@ export const NewbornRegistrationModal: React.FC<NewbornRegistrationModalProps> =
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Birth Outcome *</Label>
+              <Label htmlFor="newborn-registration-birth-outcome" className="text-xs">
+                Birth Outcome *
+              </Label>
               <select
+                id="newborn-registration-birth-outcome"
                 value={outcome}
                 onChange={(e) => setOutcome(e.target.value as BirthOutcome)}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
@@ -202,8 +211,11 @@ export const NewbornRegistrationModal: React.FC<NewbornRegistrationModalProps> =
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs">Infant Sex *</Label>
+              <Label htmlFor="newborn-registration-infant-sex" className="text-xs">
+                Infant Sex *
+              </Label>
               <select
+                id="newborn-registration-infant-sex"
                 value={sex}
                 onChange={(e) => setSex(e.target.value as NewbornSex)}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
@@ -238,8 +250,11 @@ export const NewbornRegistrationModal: React.FC<NewbornRegistrationModalProps> =
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs">Gestational Weeks (20-44)</Label>
+              <Label htmlFor="newborn-registration-gestational-weeks-20-44" className="text-xs">
+                Gestational Weeks (20-44)
+              </Label>
               <Input
+                id="newborn-registration-gestational-weeks-20-44"
                 type="number"
                 inputMode="numeric"
                 min="20"
@@ -251,8 +266,11 @@ export const NewbornRegistrationModal: React.FC<NewbornRegistrationModalProps> =
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Gestational Days (0-6)</Label>
+              <Label htmlFor="newborn-registration-gestational-days-0-6" className="text-xs">
+                Gestational Days (0-6)
+              </Label>
               <Input
+                id="newborn-registration-gestational-days-0-6"
                 type="number"
                 inputMode="numeric"
                 min="0"

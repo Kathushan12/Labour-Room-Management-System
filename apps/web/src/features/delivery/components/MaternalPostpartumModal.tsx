@@ -125,8 +125,11 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-xs">Systolic BP (mmHg)</Label>
+              <Label htmlFor="maternal-postpartum-systolic-bp-mmhg" className="text-xs">
+                Systolic BP (mmHg)
+              </Label>
               <Input
+                id="maternal-postpartum-systolic-bp-mmhg"
                 type="number"
                 inputMode="numeric"
                 min="50"
@@ -138,8 +141,11 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Diastolic BP (mmHg)</Label>
+              <Label htmlFor="maternal-postpartum-diastolic-bp-mmhg" className="text-xs">
+                Diastolic BP (mmHg)
+              </Label>
               <Input
+                id="maternal-postpartum-diastolic-bp-mmhg"
                 type="number"
                 inputMode="numeric"
                 min="30"
@@ -151,8 +157,11 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Pulse Rate (bpm)</Label>
+              <Label htmlFor="maternal-postpartum-pulse-rate-bpm" className="text-xs">
+                Pulse Rate (bpm)
+              </Label>
               <Input
+                id="maternal-postpartum-pulse-rate-bpm"
                 type="number"
                 inputMode="numeric"
                 min="30"
@@ -164,8 +173,11 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Temp (°C)</Label>
+              <Label htmlFor="maternal-postpartum-temp-c" className="text-xs">
+                Temp (°C)
+              </Label>
               <Input
+                id="maternal-postpartum-temp-c"
                 type="number"
                 inputMode="decimal"
                 step="0.1"
@@ -180,8 +192,11 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-xs">Uterine Tone *</Label>
+              <Label htmlFor="maternal-postpartum-uterine-tone" className="text-xs">
+                Uterine Tone *
+              </Label>
               <select
+                id="maternal-postpartum-uterine-tone"
                 value={uterineTone}
                 onChange={(e) => setUterineTone(e.target.value as UterineTone)}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
@@ -197,8 +212,11 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Lochia Amount</Label>
+              <Label htmlFor="maternal-postpartum-lochia-amount" className="text-xs">
+                Lochia Amount
+              </Label>
               <select
+                id="maternal-postpartum-lochia-amount"
                 value={lochiaAmount}
                 onChange={(e) => setLochiaAmount(e.target.value as LochiaAmount | '')}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
@@ -212,8 +230,11 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Lochia Type</Label>
+              <Label htmlFor="maternal-postpartum-lochia-type" className="text-xs">
+                Lochia Type
+              </Label>
               <select
+                id="maternal-postpartum-lochia-type"
                 value={lochiaType}
                 onChange={(e) => setLochiaType(e.target.value as LochiaType | '')}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
@@ -228,8 +249,11 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-xs">Pain Score (0-10)</Label>
+              <Label htmlFor="maternal-postpartum-pain-score-0-10" className="text-xs">
+                Pain Score (0-10)
+              </Label>
               <Input
+                id="maternal-postpartum-pain-score-0-10"
                 type="number"
                 inputMode="numeric"
                 min="0"
@@ -241,8 +265,11 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Bladder Status</Label>
+              <Label htmlFor="maternal-postpartum-bladder-status" className="text-xs">
+                Bladder Status
+              </Label>
               <select
+                id="maternal-postpartum-bladder-status"
                 value={bladderStatus}
                 onChange={(e) => setBladderStatus(e.target.value as BladderStatus | '')}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
@@ -257,8 +284,11 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Clinical Review Status</Label>
+              <Label htmlFor="maternal-postpartum-clinical-review-status" className="text-xs">
+                Clinical Review Status
+              </Label>
               <select
+                id="maternal-postpartum-clinical-review-status"
                 value={clinicalReviewStatus}
                 onChange={(e) => setClinicalReviewStatus(e.target.value as MaternalReviewStatus)}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
@@ -273,8 +303,11 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Perineal Wound Status</Label>
+            <Label htmlFor="maternal-postpartum-perineal-wound-status" className="text-xs">
+              Perineal Wound Status
+            </Label>
             <Input
+              id="maternal-postpartum-perineal-wound-status"
               type="text"
               value={perinealWoundStatus}
               onChange={(e) => setPerinealWoundStatus(e.target.value)}
@@ -284,8 +317,11 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Clinical Notes</Label>
+            <Label htmlFor="maternal-postpartum-clinical-notes" className="text-xs">
+              Clinical Notes
+            </Label>
             <textarea
+              id="maternal-postpartum-clinical-notes"
               rows={2}
               value={clinicalNotes}
               onChange={(e) => setClinicalNotes(e.target.value)}

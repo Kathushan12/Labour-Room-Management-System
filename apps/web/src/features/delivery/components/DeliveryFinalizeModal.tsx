@@ -66,8 +66,11 @@ export const DeliveryFinalizeModal: React.FC<DeliveryFinalizeModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div className="space-y-1.5">
-            <Label className="text-xs">Clinical Summary / Debriefing Note (Optional)</Label>
+            <Label htmlFor="delivery-finalize-clinical-summary-debriefing-no" className="text-xs">
+              Clinical Summary / Debriefing Note (Optional)
+            </Label>
             <textarea
+              id="delivery-finalize-clinical-summary-debriefing-no"
               rows={3}
               value={summary}
               onChange={(e) => setSummary(e.target.value)}

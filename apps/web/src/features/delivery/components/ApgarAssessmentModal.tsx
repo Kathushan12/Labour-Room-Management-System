@@ -353,8 +353,11 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
 
           {/* Notes */}
           <div className="space-y-1.5">
-            <Label className="text-xs">Clinical Observation Notes (Optional)</Label>
+            <Label htmlFor="apgar-assessment-clinical-observation-notes-opt" className="text-xs">
+              Clinical Observation Notes (Optional)
+            </Label>
             <Input
+              id="apgar-assessment-clinical-observation-notes-opt"
               type="text"
               placeholder="e.g. Suctioned oral secretions, warmed with radiant heater..."
               value={notes}
@@ -385,10 +388,14 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
               {isCorrection && (
                 <div className="p-3 bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 rounded-lg space-y-3">
                   <div className="space-y-1">
-                    <Label className="text-xs font-semibold text-amber-900 dark:text-amber-200">
+                    <Label
+                      htmlFor="apgar-assessment-select-target-record-to-supers"
+                      className="text-xs font-semibold text-amber-900 dark:text-amber-200"
+                    >
                       Select Target Record to Supersede *
                     </Label>
                     <select
+                      id="apgar-assessment-select-target-record-to-supers"
                       value={supersedesId}
                       onChange={(e) => setSupersedesId(e.target.value)}
                       className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
@@ -405,10 +412,14 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
                   </div>
 
                   <div className="space-y-1">
-                    <Label className="text-xs font-semibold text-amber-900 dark:text-amber-200">
+                    <Label
+                      htmlFor="apgar-assessment-clinical-correction-justificat"
+                      className="text-xs font-semibold text-amber-900 dark:text-amber-200"
+                    >
                       Clinical Correction Justification *
                     </Label>
                     <Input
+                      id="apgar-assessment-clinical-correction-justificat"
                       type="text"
                       placeholder="e.g. Corrected skin tone score upon second clinical review..."
                       value={supersedeReason}

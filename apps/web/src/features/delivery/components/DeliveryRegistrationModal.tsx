@@ -252,8 +252,11 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Perineal Trauma</Label>
+              <Label htmlFor="delivery-registration-perineal-trauma" className="text-xs">
+                Perineal Trauma
+              </Label>
               <Input
+                id="delivery-registration-perineal-trauma"
                 type="text"
                 value={perinealTraumaStatus}
                 onChange={(e) => setPerinealTraumaStatus(e.target.value)}
@@ -263,8 +266,11 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Placenta Status</Label>
+              <Label htmlFor="delivery-registration-placenta-status" className="text-xs">
+                Placenta Status
+              </Label>
               <Input
+                id="delivery-registration-placenta-status"
                 type="text"
                 value={placentaStatus}
                 onChange={(e) => setPlacentaStatus(e.target.value)}
@@ -275,8 +281,11 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Delivery Location</Label>
+            <Label htmlFor="delivery-registration-delivery-location" className="text-xs">
+              Delivery Location
+            </Label>
             <Input
+              id="delivery-registration-delivery-location"
               type="text"
               value={deliveryLocation}
               onChange={(e) => setDeliveryLocation(e.target.value)}
@@ -285,8 +294,11 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Clinical Notes</Label>
+            <Label htmlFor="delivery-registration-clinical-notes" className="text-xs">
+              Clinical Notes
+            </Label>
             <textarea
+              id="delivery-registration-clinical-notes"
               rows={2}
               value={clinicalNotes}
               onChange={(e) => setClinicalNotes(e.target.value)}
@@ -297,10 +309,14 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
 
           {isEditing && (
             <div className="space-y-1.5 p-3 rounded-lg bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900">
-              <Label className="text-xs text-amber-900 dark:text-amber-300 font-semibold">
+              <Label
+                htmlFor="delivery-registration-amendment-justification-requir"
+                className="text-xs text-amber-900 dark:text-amber-300 font-semibold"
+              >
                 Amendment Justification (Required if record was finalized)
               </Label>
               <Input
+                id="delivery-registration-amendment-justification-requir"
                 type="text"
                 value={amendmentReason}
                 onChange={(e) => setAmendmentReason(e.target.value)}
