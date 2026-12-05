@@ -191,7 +191,6 @@ describe('Admission reference ID', () => {
 
     expect(result.admission.admissionReferenceId).toBe('LR-2701-0042');
   });
-
   it('grows past four digits once the sequence passes 9999', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-05T04:30:00Z'));
@@ -203,14 +202,14 @@ describe('Admission reference ID', () => {
     expect(result.admission.admissionReferenceId).toBe('LR-2612-10000');
   });
 
-  it('takes the month from UTC, not Asia/Colombo time', async () => {
+  it('takes the month from Asia/Colombo time, not UTC', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     // 1 Dec 2026 00:30 in Colombo is still 30 Nov in UTC.
     vi.setSystemTime(new Date('2026-11-30T19:00:00Z'));
 
     const result = await performRapidTriage(nurse, triageInput(), null, null);
 
-    expect(result.admission.admissionReferenceId).toBe('LR-2611-0007');
+    expect(result.admission.admissionReferenceId).toBe('LR-2612-0007');
   });
 
   it('fails when the database sequence returns no usable number', async () => {

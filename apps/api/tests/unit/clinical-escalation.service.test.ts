@@ -105,7 +105,11 @@ function admissionRecord(overrides: Partial<Admission> = {}): Admission {
 let tm: FakeManager;
 let dataSource: ReturnType<typeof createFakeDataSource>;
 let service: ClinicalEscalationService;
-let current: { escalation: ClinicalEscalation | null; admission: Admission | null; count: number };
+let current: {
+  escalation: ClinicalEscalation | null;
+  admission: Admission | null;
+  sequenceValue: number;
+};
 
 /** A freshly saved escalation gets its timestamps from database defaults. */
 function withDatabaseDefaults(saved: ClinicalEscalation): ClinicalEscalation {
@@ -119,7 +123,7 @@ function withDatabaseDefaults(saved: ClinicalEscalation): ClinicalEscalation {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  current = { escalation: escalationRecord(), admission: admissionRecord(), count: 0 };
+  current = { escalation: escalationRecord(), admission: admissionRecord(), sequenceValue: 1 };
 
   tm = createFakeManager()
     .onFindOne(ClinicalEscalation, () => {
@@ -134,8 +138,10 @@ beforeEach(() => {
         newState: CarePlanState.EMERGENCY_CESAREAN,
       }),
     );
+  tm.query.mockImplementation(async (sql: string) =>
+    sql.includes('nextval') ? [{ seq_val: String(current.sequenceValue) }] : [],
+  );
   dataSource = createFakeDataSource(tm);
-  dataSource.getRepository.mockReturnValue({ count: async () => current.count });
   service = new ClinicalEscalationService(asDataSource(dataSource));
   mocks.resolveRecipient.mockResolvedValue(DOCTOR_ID);
 });
@@ -416,10 +422,10 @@ describe('Raising an escalation', () => {
     expect(dataSource.transaction).toHaveBeenCalledTimes(1);
   });
 
-  it('numbers escalations ESC-YYYYMM-NNNN from the count of existing escalations', async () => {
+  it('numbers escalations ESC-YYYYMM-NNNN from the database sequence inside the transaction', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-05T04:30:00Z'));
-    current.count = 4;
+    current.sequenceValue = 5;
 
     const result = await service.createEscalation(
       ADMISSION_ID,
@@ -428,6 +434,25 @@ describe('Raising an escalation', () => {
     );
 
     expect(result.escalationReferenceId).toBe('ESC-202612-0005');
+    expect(tm.query).toHaveBeenCalledWith(
+      expect.stringContaining('seq_escalation_reference_number'),
+    );
+    expect(dataSource.getRepository).not.toHaveBeenCalled();
+  });
+
+  it('takes the month from Colombo time, so 00:30 on the 1st is already the new month', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    // 2027-01-01 00:30 in Colombo is still 2026-12-31 in UTC.
+    vi.setSystemTime(new Date('2026-12-31T19:00:00Z'));
+    current.sequenceValue = 12;
+
+    const result = await service.createEscalation(
+      ADMISSION_ID,
+      { reason: EscalationReason.FETAL_DISTRESS },
+      nurse,
+    );
+
+    expect(result.escalationReferenceId).toBe('ESC-202701-0012');
   });
 
   it('still records the alert when no doctor can be found to receive it', async () => {

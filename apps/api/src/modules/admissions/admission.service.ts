@@ -45,6 +45,7 @@ import {
 } from './admission.repository.js';
 import { assertCanAccessAdmission } from './patient-authorization.service.js';
 import { emitBedUpdated } from '../realtime/realtime.server.js';
+import { getColomboParts } from '../analytics/analytics.date-range.js';
 
 function mapCategoryToInitialCarePlan(category: AdmissionCategory): CarePlanState {
   switch (category) {
@@ -100,8 +101,9 @@ async function generateAdmissionReferenceId(tm: EntityManager, now = new Date())
     throw new Error('Failed to obtain sequential admission reference number');
   }
 
-  const yy = String(now.getUTCFullYear() % 100).padStart(2, '0');
-  const mm = String(now.getUTCMonth() + 1).padStart(2, '0');
+  const { year, month } = getColomboParts(now);
+  const yy = String(year % 100).padStart(2, '0');
+  const mm = String(month).padStart(2, '0');
   const suffix = String(seqNum).padStart(4, '0');
 
   return `LR-${yy}${mm}-${suffix}`;
