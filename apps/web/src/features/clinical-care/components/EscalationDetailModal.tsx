@@ -146,7 +146,7 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-xl overflow-hidden sm:flex">
         <DialogHeader>
           <div className="flex items-center gap-2 text-amber-600">
             <AlertTriangle className="h-5 w-5" />
@@ -164,7 +164,11 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
           </div>
         )}
 
-        <div className="space-y-4 text-left text-xs pt-1">
+        {/* Focusable so arrow and page keys scroll it, and so the dialog opens at the top. */}
+        <div
+          tabIndex={0}
+          className="-mx-1 min-h-0 flex-auto space-y-4 overflow-y-auto overscroll-contain px-1 pb-1 pt-1 text-left text-xs focus-visible:!-outline-offset-2"
+        >
           {/* Status & Priority Overview */}
           <div className="p-3 bg-muted/40 border rounded-md flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -297,7 +301,7 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
           {/* Action Tabs if Not Terminal */}
           {!isTerminal && (
             <div className="border-t pt-3 space-y-3">
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 {escalation.status === EscalationStatus.OPEN &&
                   escalation.assignedRecipientUserId === user?.id && (
                     <Button
