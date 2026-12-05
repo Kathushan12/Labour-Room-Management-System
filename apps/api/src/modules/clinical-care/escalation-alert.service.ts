@@ -25,6 +25,7 @@ import {
   PatientStaffAssignment,
   StaffProfile,
   User,
+  Ward,
 } from '../../database/entities/index.js';
 import { RequestUser } from '../../common/middleware/auth.middleware.js';
 import { ForbiddenError, NotFoundError } from '../../common/errors/auth.errors.js';
@@ -38,10 +39,12 @@ import {
 import { notificationRecipientService } from '../realtime/notification-recipient.service.js';
 import { notificationService } from '../realtime/notification.service.js';
 import { decryptStaffContactNumber } from '../users/user.dto.js';
+import { webPushService } from '../push/web-push.service.js';
 import { toAlertReceiptState } from './clinical-care.dto.js';
 
 export const ALERT_RESEND_INTERVAL_SECONDS = 15;
 const ESCALATION_RESOURCE_TYPE = 'ClinicalEscalation';
+const DEFAULT_ALERT_TIMEOUT_SECONDS = 120;
 const CLOSED_STATUSES = [
   EscalationStatus.RESOLVED,
   EscalationStatus.CLOSED,
@@ -57,6 +60,8 @@ function returningRows<T>(result: unknown): T[] {
 export class EscalationAlertService {
   private timer: NodeJS.Timeout | null = null;
   private inFlight: Promise<void> | null = null;
+  // When each escalation was last pushed, so a phone is woken at most once per resend interval.
+  private lastPushAt = new Map<string, number>();
 
   constructor(private dataSource: DataSource = AppDataSource) {}
 
@@ -226,7 +231,8 @@ export class EscalationAlertService {
             SET "status" = 'DELIVERED', "delivered_at" = now()
            FROM "notifications" n
           WHERE a."notification_id" = n."id" AND n."resource_type" = $1
-            AND n."resource_id" = $2 AND a."recipient_user_id" = $3 AND a."status" = 'DISPATCHED'`,
+            AND n."resource_id" = $2 AND a."recipient_user_id" = $3 AND a."status" = 'DISPATCHED'
+            AND a."delivery_channel" = 'SOCKET_IO'`,
         [ESCALATION_RESOURCE_TYPE, escalationId, actor.id],
       );
 
@@ -248,7 +254,8 @@ export class EscalationAlertService {
 
   /**
    * Re-sends undelivered alerts whose last attempt is older than the resend interval (REQ-7.6).
-   * Only doctors with a connected socket are retried; reconnects are handled by resendForDoctor.
+   * Doctors with a connected socket get alert:new again; offline doctors get a Web Push instead
+   * and the alert itself is re-sent by resendForDoctor when their app reconnects.
    */
   async resendDue(): Promise<number> {
     const due: { id: string; doctorId: string }[] = await this.dataSource.query(
@@ -262,21 +269,119 @@ export class EscalationAlertService {
                   JOIN "notifications" n ON n."id" = a."notification_id"
                  WHERE n."resource_type" = $2 AND n."resource_id" = e."id"
                    AND a."recipient_user_id" = e."assigned_recipient_user_id"
+                   AND a."delivery_channel" = 'SOCKET_IO'
               ), e."dispatched_at")) <= now() - make_interval(secs => $3)
         ORDER BY e."dispatched_at" ASC
         LIMIT 50`,
       [EscalationStatus.OPEN, ESCALATION_RESOURCE_TYPE, ALERT_RESEND_INTERVAL_SECONDS],
     );
 
+    const now = Date.now();
+    for (const [id, at] of this.lastPushAt) {
+      if (now - at >= ALERT_RESEND_INTERVAL_SECONDS * 1000) this.lastPushAt.delete(id);
+    }
+
     let sent = 0;
     for (const row of due) {
-      if (!(await isUserOnline(row.doctorId))) continue;
+      if (!(await isUserOnline(row.doctorId))) {
+        void this.pushAlert(row.id, row.doctorId);
+        continue;
+      }
       if (await this.sendAlert(row.id)) sent++;
     }
     if (sent > 0) {
       logger.info({ service: 'escalation-alert', resent: sent }, 'Re-sent undelivered alerts');
     }
     return sent;
+  }
+
+  /**
+   * Wakes the doctor's subscribed phones for an alert that is still waiting for them. Never
+   * rejects, and callers do not await it, so a slow push service cannot delay the socket alert
+   * or the timeout sweep.
+   */
+  pushAlert(escalationId: string, doctorId: string): Promise<void> {
+    if (!webPushService.isEnabled()) return Promise.resolve();
+    const last = this.lastPushAt.get(escalationId);
+    if (last !== undefined && Date.now() - last < ALERT_RESEND_INTERVAL_SECONDS * 1000) {
+      return Promise.resolve();
+    }
+    this.lastPushAt.set(escalationId, Date.now());
+
+    return this.sendPush(escalationId, doctorId).catch((err) => {
+      logger.error(
+        { service: 'escalation-alert', escalationId, errName: (err as Error)?.name },
+        'Failed sending alert push',
+      );
+    });
+  }
+
+  private async sendPush(escalationId: string, doctorId: string): Promise<void> {
+    const manager = this.dataSource.manager;
+    const escalation = await manager.findOne(ClinicalEscalation, { where: { id: escalationId } });
+    // Acknowledged, resolved and cancelled alerts leave OPEN; timed-out ones stay OPEN.
+    if (
+      !escalation ||
+      escalation.status !== EscalationStatus.OPEN ||
+      escalation.assignedRecipientUserId !== doctorId ||
+      escalation.deliveredAt ||
+      escalation.acknowledgedAt ||
+      escalation.timedOutAt
+    ) {
+      return;
+    }
+
+    const [admission, allocation, notification] = await Promise.all([
+      manager.findOne(Admission, { where: { id: escalation.admissionId } }),
+      manager.findOne(BedAllocationHistory, {
+        where: { admissionId: escalation.admissionId, releasedAt: IsNull() },
+        relations: ['bed'],
+      }),
+      manager.findOne(Notification, {
+        where: {
+          recipientUserId: doctorId,
+          resourceType: ESCALATION_RESOURCE_TYPE,
+          resourceId: escalation.id,
+        },
+        order: { createdAt: 'DESC' },
+      }),
+    ]);
+    if (!notification) return;
+
+    const ward = admission?.wardId
+      ? await manager.findOne(Ward, { where: { id: admission.wardId } })
+      : null;
+    const timeoutSeconds = ward?.alertTimeoutSeconds ?? DEFAULT_ALERT_TIMEOUT_SECONDS;
+    const ttlSeconds = Math.floor(
+      (escalation.dispatchedAt.getTime() + timeoutSeconds * 1000 - Date.now()) / 1000,
+    );
+    if (ttlSeconds <= 0) return;
+
+    const result = await webPushService.sendToUser(
+      doctorId,
+      {
+        type: 'ESCALATION_ALERT',
+        escalationId: escalation.id,
+        escalationRef: escalation.escalationReferenceId,
+        bedCode: allocation?.bed?.bedNumber ?? null,
+        url: '/',
+      },
+      { ttlSeconds, topic: escalation.id.replace(/-/g, '') },
+    );
+    if (result.attempted === 0) return;
+
+    // DELIVERED is reserved for the app's own receipt, so a push is only ever SENT or FAILED.
+    await manager.save(
+      NotificationDeliveryAttempt,
+      manager.create(NotificationDeliveryAttempt, {
+        notificationId: notification.id,
+        recipientUserId: doctorId,
+        deliveryChannel: 'WEB_PUSH',
+        status: result.succeeded > 0 ? 'SENT' : 'FAILED',
+        deliveredAt: null,
+        errorCode: result.succeeded > 0 ? null : result.errorCode,
+      }),
+    );
   }
 
   /**
