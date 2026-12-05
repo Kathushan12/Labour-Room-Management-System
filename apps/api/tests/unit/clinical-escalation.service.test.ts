@@ -551,11 +551,109 @@ describe('Reversing an escalation', () => {
     });
   });
 
+  it('lets a doctor reverse an alert that was cancelled while the care plan stayed escalated', async () => {
+    current.escalation = escalationRecord({ status: EscalationStatus.CANCELLED });
+
+    await service.reverseEscalation(ADMISSION_ID, ESCALATION_ID, { reason: 'CTG normal' }, doctor);
+
+    expect(current.admission?.currentCarePlan).toBe(CarePlanState.NORMAL_DELIVERY);
+  });
+
   it('refuses to reverse the same escalation twice', async () => {
     current.escalation = escalationRecord({ reversedAt: new Date() });
 
     await expect(
       service.reverseEscalation(ADMISSION_ID, ESCALATION_ID, { reason: 'Again' }, doctor),
     ).rejects.toMatchObject({ code: 'ALREADY_REVERSED' });
+  });
+});
+
+describe('Escalating the same admission again', () => {
+  beforeEach(() => {
+    // Acknowledge writes through SQL; apply it to the saved alert so later steps see it.
+    tm.query.mockImplementation(async (sql: string, params?: unknown[]) => {
+      if (sql.includes('nextval')) return [{ seq_val: String(current.sequenceValue++) }];
+      if (sql.includes('"acknowledged_at" = now()')) {
+        const alert = tm.savedOf(ClinicalEscalation).find((e) => e.id === params?.[0]);
+        Object.assign(alert ?? {}, {
+          status: params?.[1],
+          acknowledgedAt: new Date(),
+          acknowledgedByUserId: params?.[2],
+          deliveredAt: alert?.deliveredAt ?? new Date(),
+        });
+      }
+      return [];
+    });
+  });
+
+  async function escalateAndAcknowledge() {
+    const first = await service.createEscalation(
+      ADMISSION_ID,
+      { reason: EscalationReason.FETAL_DISTRESS },
+      nurse,
+    );
+    await service.acknowledgeEscalation(ADMISSION_ID, first.id, {}, doctor);
+    return first;
+  }
+
+  it('allows a new escalation after the doctor reverses an acknowledged one', async () => {
+    const first = await escalateAndAcknowledge();
+    await service.reverseEscalation(ADMISSION_ID, first.id, { reason: 'CTG recovered' }, doctor);
+    expect(current.admission?.currentCarePlan).toBe(CarePlanState.NORMAL_DELIVERY);
+
+    const second = await service.createEscalation(
+      ADMISSION_ID,
+      { reason: EscalationReason.FAILURE_TO_PROGRESS },
+      nurse,
+    );
+
+    expect(second.id).not.toBe(first.id);
+    expect(second.status).toBe(EscalationStatus.OPEN);
+    expect(second.escalationReferenceId).not.toBe(first.escalationReferenceId);
+    expect(current.admission?.currentCarePlan).toBe(CarePlanState.EMERGENCY_CESAREAN);
+    expect(new Set(tm.savedOf(ClinicalEscalation)).size).toBe(2);
+  });
+
+  it('still refuses a new escalation while the acknowledged one is in force', async () => {
+    const first = await escalateAndAcknowledge();
+
+    await expect(
+      service.createEscalation(ADMISSION_ID, { reason: EscalationReason.OTHER }, nurse),
+    ).rejects.toMatchObject({
+      code: 'ALREADY_ESCALATED',
+      details: { escalationId: first.id, alertState: AlertReceiptState.ACKNOWLEDGED },
+    });
+    expect(new Set(tm.savedOf(ClinicalEscalation)).size).toBe(1);
+  });
+
+  it('refuses to cancel the alert while its care plan change is in force', async () => {
+    const first = await escalateAndAcknowledge();
+
+    await expect(
+      service.transitionEscalation(
+        ADMISSION_ID,
+        first.id,
+        { targetStatus: EscalationStatus.CANCELLED },
+        doctor,
+      ),
+    ).rejects.toMatchObject({ statusCode: 409, code: 'ESCALATION_NOT_REVERSED' });
+    expect(current.admission?.currentCarePlan).toBe(CarePlanState.EMERGENCY_CESAREAN);
+    await expect(
+      service.createEscalation(ADMISSION_ID, { reason: EscalationReason.OTHER }, nurse),
+    ).rejects.toMatchObject({ code: 'ALREADY_ESCALATED' });
+  });
+
+  it('allows cancelling the alert once the escalation has been reversed', async () => {
+    const first = await escalateAndAcknowledge();
+    await service.reverseEscalation(ADMISSION_ID, first.id, { reason: 'CTG recovered' }, doctor);
+
+    const cancelled = await service.transitionEscalation(
+      ADMISSION_ID,
+      first.id,
+      { targetStatus: EscalationStatus.CANCELLED },
+      doctor,
+    );
+
+    expect(cancelled.status).toBe(EscalationStatus.CANCELLED);
   });
 });

@@ -13,6 +13,7 @@ build/
 .env.*.local
 !.env.example
 .keys/
+certs/
 *.pem
 
 # Logs

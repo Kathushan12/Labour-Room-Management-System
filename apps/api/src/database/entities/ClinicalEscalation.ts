@@ -136,6 +136,10 @@ export class ClinicalEscalation {
   @JoinColumn({ name: 'resolved_by_user_id' })
   resolvedByUser!: User | null;
 
+  @ManyToOne('User', { nullable: true })
+  @JoinColumn({ name: 'reversed_by_user_id' })
+  reversedByUser!: User | null;
+
   @OneToMany('ClinicalEscalationHistory', 'escalation', { cascade: true })
   history!: ClinicalEscalationHistory[];
 }

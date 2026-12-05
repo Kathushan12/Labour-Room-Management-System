@@ -158,6 +158,7 @@ export interface ClinicalEscalationDto {
   assignedRecipientUser?: UserSummaryDto;
   acknowledgedByUser?: UserSummaryDto;
   resolvedByUser?: UserSummaryDto;
+  reversedByUser?: UserSummaryDto;
   history?: ClinicalEscalationHistoryDto[];
 }
 

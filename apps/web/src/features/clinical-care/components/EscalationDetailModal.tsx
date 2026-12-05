@@ -54,8 +54,8 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
   const [confirmReverse, setConfirmReverse] = useState(false);
 
   // REQ-6.6: only a doctor reverses an emergency escalation, with a reason.
-  const canReverse =
-    user?.role === UserRole.DOCTOR && Boolean(escalation.reason) && !escalation.reversedAt;
+  const carePlanStillEscalated = Boolean(escalation.reason) && !escalation.reversedAt;
+  const canReverse = user?.role === UserRole.DOCTOR && carePlanStillEscalated;
 
   const handleReverse = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -235,8 +235,9 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
 
           {escalation.reversedAt && (
             <div className="p-3 bg-slate-50 border rounded-md text-[11px]">
-              <strong>Escalation reversed</strong> {formatColomboDateTime(escalation.reversedAt)}:{' '}
-              {escalation.reversalReason}
+              <strong>Escalation reversed</strong>
+              {escalation.reversedByUser && ` by ${escalation.reversedByUser.fullName}`}{' '}
+              {formatColomboDateTime(escalation.reversedAt)}: {escalation.reversalReason}
             </div>
           )}
 
@@ -347,8 +348,15 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
                         Action In Progress
                       </option>
                       <option value={EscalationStatus.ESCALATED}>Escalate Further</option>
-                      <option value={EscalationStatus.CANCELLED}>Cancel Escalation</option>
+                      {!carePlanStillEscalated && (
+                        <option value={EscalationStatus.CANCELLED}>Cancel Escalation</option>
+                      )}
                     </select>
+                    {carePlanStillEscalated && (
+                      <p className="text-[11px] text-muted-foreground">
+                        To stand down this emergency, a doctor uses Reverse Escalation above.
+                      </p>
+                    )}
                   </div>
                   <div className="space-y-1">
                     <Label htmlFor="esc-transition-notes">Notes</Label>

@@ -184,9 +184,37 @@ pnpm run dev             # API and web together
 | Readiness | http://localhost:4000/api/v1/health/ready |
 
 To open it on a phone, connect the phone to the same Wi-Fi and go to `http://<your-PC-IP>:5173`.
-Installing it as an app on the phone needs HTTPS, which comes with deployment.
+Installing it as an app on the phone needs HTTPS (see below).
 
 Run only one `pnpm run dev` at a time; the web port is fixed at 5173.
+
+### HTTPS on the LAN (testing only)
+
+1. Install [mkcert](https://github.com/FiloSottile/mkcert) (`winget install FiloSottile.mkcert`),
+   then trust its local CA on the PC: `mkcert -install`.
+2. From the repo root, create a certificate for this PC (`certs/` is git-ignored):
+
+   ```powershell
+   mkcert -cert-file certs/lrms-dev.pem -key-file certs/lrms-dev-key.pem localhost 127.0.0.1 <your-PC-IP>
+   ```
+
+3. In `.env` set:
+
+   ```env
+   WEB_HTTPS_CERT=certs/lrms-dev.pem
+   WEB_HTTPS_KEY=certs/lrms-dev-key.pem
+   WEB_ORIGIN=https://<your-PC-IP>:5173
+   COOKIE_SECURE=true
+   ```
+
+4. Restart `pnpm run dev` and open `https://<your-PC-IP>:5173`.
+5. On Android, copy `rootCA.pem` from the folder shown by `mkcert -CAROOT` to the phone, then
+   **Settings → Security → Encryption & credentials → Install a certificate → CA certificate**.
+   Open the address in Chrome and choose **Install app**.
+
+The mkcert CA is for testing only. Never share `rootCA-key.pem`. When testing is finished,
+remove the CA from the phone (**Trusted credentials → User**) and from the PC (`mkcert -uninstall`).
+Leave `WEB_HTTPS_CERT` and `WEB_HTTPS_KEY` empty to go back to plain HTTP.
 
 ### Troubleshooting
 
@@ -209,7 +237,7 @@ All variables are listed with development values in [`.env.example`](.env.exampl
 | Server               | `NODE_ENV`, `PORT`, `WEB_ORIGIN`, `LOG_LEVEL`                                                                                                                                                                                                                          |
 | Data encryption      | `LRMS_ENCRYPTION_KEY` (64 hex characters), `LRMS_HMAC_KEY` (at least 32 characters)                                                                                                                                                                                    |
 | Sign-in and sessions | `JWT_ACCESS_EXPIRATION_SECONDS`, `SESSION_IDLE_TIMEOUT_MINUTES`, `SESSION_ABSOLUTE_TIMEOUT_HOURS`, `LOGIN_IP_MAX_FAILED_ATTEMPTS`, `TEMP_PASSWORD_EXPIRATION_HOURS`, `JWT_ISSUER`, `JWT_AUDIENCE`, `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`, `CSRF_SECRET`, `COOKIE_SECURE` |
-| Web app              | `VITE_API_BASE_URL` (leave empty to use the built-in proxy)                                                                                                                                                                                                            |
+| Web app              | `VITE_API_BASE_URL` (leave empty to use the built-in proxy), `WEB_HTTPS_CERT`, `WEB_HTTPS_KEY` (optional local HTTPS)                                                                                                                                                  |
 | Browser checks       | `E2E_ADMIN_USER`, `E2E_ADMIN_PASSWORD`, `E2E_NURSE_USER`, `E2E_NURSE_PASSWORD`, `E2E_DOCTOR_USER`, `E2E_DOCTOR_PASSWORD` (set in the shell)                                                                                                                            |
 
 In production the API refuses to start with the development encryption, HMAC or CSRF secrets,

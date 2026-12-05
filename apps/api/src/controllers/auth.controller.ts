@@ -60,9 +60,10 @@ const changePasswordSchema = z
 const REFRESH_COOKIE_NAME = 'refreshToken';
 const CSRF_COOKIE_NAME = 'lrms_csrf';
 
+// env.COOKIE_SECURE is forced to true in production; elsewhere it follows the COOKIE_SECURE
+// setting so plain-http LAN testing still works when it is false or unset.
 function isCookieSecure(): boolean {
-  // Always Secure=true in production; never Secure in development so plain-http LAN testing works
-  return env.NODE_ENV === 'production';
+  return env.COOKIE_SECURE;
 }
 
 function getCookieOptions(maxAgeMs?: number) {

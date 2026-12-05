@@ -12,6 +12,7 @@
     "db:migrate": "tsx src/cli/migrate.ts",
     "db:seed": "tsx src/cli/seed.ts",
     "db:seed:demo": "tsx src/cli/seed-demo.ts",
+    "db:seed:demo-admissions": "tsx src/cli/seed-demo-admissions.ts",
     "auth:bootstrap-admin": "tsx src/cli/bootstrap-admin.ts",
     "test": "vitest run --no-file-parallelism",
     "test:watch": "vitest",
