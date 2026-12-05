@@ -10,6 +10,7 @@ import {
   Permission,
   RiskFlagDefinitionDto,
   RiskFlagKey,
+  UserRole,
 } from '@lrms/shared';
 import {
   fetchAdmissionDetail,
@@ -26,6 +27,7 @@ import {
 import { AdmissionStaffResponsibilityCard } from './components/AdmissionStaffResponsibilityCard.js';
 import { ClinicalObservationPanel } from '../observations/components/ClinicalObservationPanel.js';
 import { ClinicalCarePanel } from '../clinical-care/components/ClinicalCarePanel.js';
+import { EmergencyOverrideDialog } from '../clinical-care/components/EmergencyOverrideDialog.js';
 import { PostpartumDeliveryTab } from '../delivery/components/PostpartumDeliveryTab.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { PermissionGuard } from '../../components/auth/PermissionGuard.js';
@@ -89,6 +91,8 @@ export const AdmissionDetailPage: React.FC = () => {
   const [riskDefinitions, setRiskDefinitions] = useState<RiskFlagDefinitionDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [accessDenied, setAccessDenied] = useState(false);
+  const [emergencyAccessOpen, setEmergencyAccessOpen] = useState(false);
 
   // Risk-flag update dialog state
   const [flagsOpen, setFlagsOpen] = useState(false);
@@ -129,10 +133,12 @@ export const AdmissionDetailPage: React.FC = () => {
     if (!id) return;
     setLoading(true);
     setErrorMsg(null);
+    setAccessDenied(false);
     try {
       const res = await fetchAdmissionDetail(id);
       if (!res.success || !res.data) {
         setErrorMsg(res.error?.message || 'Unable to load admission detail.');
+        setAccessDenied(res.error?.code === 'PATIENT_ACCESS_DENIED');
       } else {
         setAdmission(res.data);
         await loadBedHistory(res.data.id);
@@ -333,6 +339,29 @@ export const AdmissionDetailPage: React.FC = () => {
           title="Admission Record Unavailable"
           description={errorMsg || 'Admission record could not be retrieved.'}
         />
+        {accessDenied && role === UserRole.DOCTOR && id && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 space-y-3 text-sm text-rose-900">
+            <p>
+              In an emergency you can open this record without being assigned. You must give a
+              reason, access lasts for a limited time, and the access is recorded in the audit log.
+            </p>
+            <Button
+              variant="destructive"
+              onClick={() => setEmergencyAccessOpen(true)}
+              data-testid="btn-request-emergency-access"
+            >
+              Request emergency access
+            </Button>
+            {emergencyAccessOpen && (
+              <EmergencyOverrideDialog
+                admissionId={id}
+                isOpen={emergencyAccessOpen}
+                onClose={() => setEmergencyAccessOpen(false)}
+                onOverrideGranted={loadDetail}
+              />
+            )}
+          </div>
+        )}
       </div>
     );
   }
