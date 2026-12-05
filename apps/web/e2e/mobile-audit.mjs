@@ -1,4 +1,4 @@
-// Responsive audit: logs in as each demo user, visits every menu page, every admission tab and
+// Responsive audit: logs in as each role, visits every menu page, every admission tab and
 // the dialogs reachable by buttons, and asserts there is no horizontal overflow or console error.
 // Playwright is not a project dependency. Run with PLAYWRIGHT_DIR pointing at a folder that has it:
 //   PLAYWRIGHT_DIR=<dir> node apps/web/e2e/mobile-audit.mjs [--widths=390,1440] [--users=nurse,doctor,admin]
@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { credentials } from './credentials.mjs';
 
 const require = createRequire(path.join(process.env.PLAYWRIGHT_DIR ?? process.cwd(), 'x.js'));
 const { chromium } = require('playwright');
@@ -19,11 +20,7 @@ const WIDTHS = arg('widths', '360,390,412,1440').split(',').map(Number);
 const ONLY = arg('users', 'nurse,doctor,admin').split(',');
 const SHOTS = arg('shots', 'all');
 
-const USERS = {
-  nurse: { u: 'nurse.fernando', p: 'Fernando@Nurse2026' },
-  doctor: { u: 'dr.perera', p: 'Perera@Doctor2026' },
-  admin: { u: 'admin_csth', p: 'LabourRoom@Admin2026' },
-};
+const USERS = Object.fromEntries(ONLY.map((role) => [role, credentials(role)]));
 const PAGES = {
   nurse: ['/', '/admissions', '/beds', '/shifts', '/observations/maternal', '/observations/fetal', '/alerts', '/analytics', '/change-password'],
   doctor: ['/', '/admissions', '/beds', '/shifts', '/observations/maternal', '/observations/fetal', '/alerts', '/analytics', '/analytics/reports'],

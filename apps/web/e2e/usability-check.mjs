@@ -2,11 +2,13 @@
 // dialog focus handling and the offline lock. Run like mobile-audit.mjs (needs PLAYWRIGHT_DIR).
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { credentials } from './credentials.mjs';
 
 const require = createRequire(path.join(process.env.PLAYWRIGHT_DIR ?? process.cwd(), 'x.js'));
 const { chromium } = require('playwright');
 const BASE = process.env.BASE_URL ?? 'http://localhost:5173';
 
+const nurse = credentials('nurse');
 const results = [];
 const record = (name, ok, note = '') => {
   results.push({ name, ok, note });
@@ -28,7 +30,7 @@ async function session(user, pass, width) {
 }
 
 for (const width of [390, 1440]) {
-  const { ctx, page } = await session('nurse.fernando', 'Fernando@Nurse2026', width);
+  const { ctx, page } = await session(nurse.u, nurse.p, width);
   const tag = '@' + width;
 
   // Ref ID and bed on the observation pages (SAF-5)
