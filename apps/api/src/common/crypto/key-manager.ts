@@ -65,7 +65,12 @@ export function getKeyPair(): RsaKeyPair {
     return cachedKeys;
   }
 
-  // Auto-generate 2048-bit RSA keypair in development/testing
+  if (env.NODE_ENV === 'production') {
+    throw new Error(
+      `JWT signing keys are missing. Production requires JWT_PRIVATE_KEY and JWT_PUBLIC_KEY, or jwt-rsa-private.pem and jwt-rsa-public.pem in ${keysDir}. Keys are only generated in development and test.`,
+    );
+  }
+
   logger.info('Generating new 2048-bit RSA keypair for RS256 JWT signing...');
   if (!fs.existsSync(keysDir)) {
     fs.mkdirSync(keysDir, { recursive: true });

@@ -1,6 +1,7 @@
 import http from 'http';
 import { createApp } from './app.js';
 import { env } from './config/env.js';
+import { getKeyPair } from './common/crypto/key-manager.js';
 import { logger } from './common/logging/logger.js';
 import { initializeDatabase, AppDataSource } from './config/database.js';
 import { initRealtimeServer } from './modules/realtime/realtime.server.js';
@@ -12,6 +13,9 @@ const httpServer = http.createServer(app);
 
 async function startServer() {
   try {
+    // Load keys now so a misconfigured production server fails at boot, not at first login
+    getKeyPair();
+
     // Attempt database initialization (warns but doesn't crash if DB is starting up)
     try {
       await initializeDatabase();
