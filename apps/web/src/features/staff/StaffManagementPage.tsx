@@ -507,14 +507,14 @@ export const StaffManagementPage: React.FC = () => {
                   <div className="overflow-x-auto">
                     <table className="stack-table w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
-                          <th className="pb-3 pr-3">Staff Name & Username</th>
-                          <th className="pb-3 pr-3">Staff ID</th>
-                          <th className="pb-3 pr-3">System Role</th>
-                          <th className="pb-3 pr-3">Registration</th>
-                          <th className="pb-3 pr-3">Account Status</th>
-                          <th className="pb-3 pr-3">Created</th>
-                          <th className="pb-3 text-right">Actions</th>
+                        <tr className="border-b border-slate-200">
+                          <th>Staff Name & Username</th>
+                          <th>Staff ID</th>
+                          <th>System Role</th>
+                          <th>Registration</th>
+                          <th>Account Status</th>
+                          <th>Created</th>
+                          <th className="cell-actions">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -526,7 +526,7 @@ export const StaffManagementPage: React.FC = () => {
 
                           return (
                             <tr key={staff.id} className="hover:bg-slate-50/80 transition-colors">
-                              <td data-label="Staff Name & Username" className="py-3.5 pr-3">
+                              <td data-label="Staff Name & Username">
                                 <div className="font-bold text-slate-900">
                                   {staff.fullName}
                                   {isSelf && (
@@ -543,18 +543,15 @@ export const StaffManagementPage: React.FC = () => {
                                   {staff.email ? ` · ${staff.email}` : ''}
                                 </div>
                               </td>
-                              <td
-                                data-label="Staff ID"
-                                className="py-3.5 pr-3 font-mono text-slate-700"
-                              >
+                              <td data-label="Staff ID" className="font-mono text-slate-700">
                                 {staff.staffProfile?.staffId || (
                                   <span className="text-slate-500 italic">—</span>
                                 )}
                               </td>
-                              <td data-label="System Role" className="py-3.5 pr-3">
+                              <td data-label="System Role">
                                 <RoleBadge role={staff.role} />
                               </td>
-                              <td data-label="Registration" className="py-3.5 pr-3">
+                              <td data-label="Registration">
                                 {regDisplay ? (
                                   <span className="font-mono text-slate-800 font-semibold bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
                                     {regDisplay}
@@ -563,7 +560,7 @@ export const StaffManagementPage: React.FC = () => {
                                   <span className="text-slate-500 italic">Optional / None</span>
                                 )}
                               </td>
-                              <td data-label="Account Status" className="py-3.5 pr-3">
+                              <td data-label="Account Status">
                                 <div className="flex flex-col items-start gap-1">
                                   {staff.isActive ? (
                                     <span className="inline-flex items-center text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
@@ -585,18 +582,14 @@ export const StaffManagementPage: React.FC = () => {
                                   )}
                                 </div>
                               </td>
-                              <td
-                                data-label="Created"
-                                className="py-3.5 pr-3 text-slate-600 whitespace-nowrap"
-                              >
+                              <td data-label="Created" className="cell-nowrap text-slate-600">
                                 {formatColomboDate(staff.createdAt)}
                               </td>
-                              <td data-label="Actions" className="py-3.5 text-right">
-                                <div className="inline-flex items-center gap-1.5 flex-wrap justify-end">
+                              <td data-label="Actions" className="cell-actions">
+                                <div className="min-w-[14rem] flex-wrap">
                                   <Button
                                     variant="outline"
                                     size="sm"
-                                    className="h-7 px-2 text-xs"
                                     onClick={() => navigate(`/staff/${staff.id}`)}
                                     title="View full staff profile and audit trail"
                                   >
@@ -608,7 +601,6 @@ export const StaffManagementPage: React.FC = () => {
                                     <Button
                                       variant="outline"
                                       size="sm"
-                                      className="h-7 px-2 text-xs"
                                       onClick={() => setEditingUser(staff)}
                                       title="Edit profile details"
                                     >
@@ -622,7 +614,6 @@ export const StaffManagementPage: React.FC = () => {
                                       variant="outline"
                                       size="sm"
                                       disabled={isSelf}
-                                      className="h-7 px-2 text-xs"
                                       onClick={() => setRoleTargetUser(staff)}
                                       title={isSelf ? 'Cannot change your own role' : 'Change role'}
                                     >
@@ -636,7 +627,6 @@ export const StaffManagementPage: React.FC = () => {
                                       variant="outline"
                                       size="sm"
                                       disabled={isSelf || !staff.isActive}
-                                      className="h-7 px-2 text-xs"
                                       onClick={() => handleReissueCredential(staff)}
                                       title="Reissue temporary password"
                                     >
@@ -655,7 +645,7 @@ export const StaffManagementPage: React.FC = () => {
                                       variant={staff.isActive ? 'outline' : 'default'}
                                       size="sm"
                                       disabled={isSelf}
-                                      className={`h-7 px-2 text-xs ${
+                                      className={`${
                                         staff.isActive
                                           ? 'text-red-700 border-red-200 hover:bg-red-50'
                                           : 'bg-emerald-700 hover:bg-emerald-800 text-white'
@@ -776,37 +766,34 @@ export const StaffManagementPage: React.FC = () => {
               <div className="overflow-x-auto">
                 <table className="stack-table w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-slate-700 font-semibold">
-                      <th className="py-2.5 px-3">Clinician Name</th>
-                      <th className="py-2.5 px-3">Role</th>
-                      <th className="py-2.5 px-3">Staff ID</th>
-                      <th className="py-2.5 px-3">Assigned At</th>
-                      <th className="py-2.5 px-3">Status</th>
-                      <th className="py-2.5 px-3 text-right">Actions</th>
+                    <tr className="border-b border-slate-200">
+                      <th>Clinician Name</th>
+                      <th>Role</th>
+                      <th>Staff ID</th>
+                      <th>Assigned At</th>
+                      <th>Status</th>
+                      <th className="cell-actions">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {wardRoster.map((item) => (
                       <tr key={item.id} className="hover:bg-slate-50/60">
-                        <td
-                          data-label="Clinician Name"
-                          className="py-2.5 px-3 font-medium text-slate-900"
-                        >
+                        <td data-label="Clinician Name" className="font-medium text-slate-900">
                           {item.user?.fullName}
                           <div className="text-[11px] text-slate-500 font-mono">
                             @{item.user?.username}
                           </div>
                         </td>
-                        <td data-label="Role" className="py-2.5 px-3">
+                        <td data-label="Role">
                           <RoleBadge role={item.user?.role || ''} />
                         </td>
-                        <td data-label="Staff ID" className="py-2.5 px-3 font-mono text-slate-600">
+                        <td data-label="Staff ID" className="font-mono text-slate-600">
                           {item.userId.substring(0, 8)}
                         </td>
-                        <td data-label="Assigned At" className="py-2.5 px-3 text-slate-600">
+                        <td data-label="Assigned At" className="text-slate-600">
                           {formatColomboDate(item.assignedAt)}
                         </td>
-                        <td data-label="Status" className="py-2.5 px-3">
+                        <td data-label="Status">
                           <Badge
                             variant="outline"
                             className={
@@ -818,21 +805,23 @@ export const StaffManagementPage: React.FC = () => {
                             {item.isActive ? 'Active on Ward' : 'Ended'}
                           </Badge>
                         </td>
-                        <td data-label="Actions" className="py-2.5 px-3 text-right">
+                        <td data-label="Actions" className="cell-actions">
                           {item.isActive && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                setWardDialogError(null);
-                                setEndWardTarget(item);
-                                setEndWardReason('');
-                              }}
-                              className="text-red-700 border-red-200 hover:bg-red-50 text-xs h-7 px-2"
-                            >
-                              <UserMinus className="w-3 h-3 mr-1" />
-                              End Assignment
-                            </Button>
+                            <div>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  setWardDialogError(null);
+                                  setEndWardTarget(item);
+                                  setEndWardReason('');
+                                }}
+                                className="text-red-700 border-red-200 hover:bg-red-50"
+                              >
+                                <UserMinus className="w-3 h-3 mr-1" />
+                                End Assignment
+                              </Button>
+                            </div>
                           )}
                         </td>
                       </tr>
