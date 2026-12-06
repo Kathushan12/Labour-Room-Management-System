@@ -6,30 +6,18 @@ import { AppHeader } from './AppHeader.js';
 import { AppFooter } from './AppFooter.js';
 import { BottomNav } from './BottomNav.js';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus.js';
-import { useRolePreview } from '../../hooks/useRolePreview.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useNotifications } from '../../features/notifications/NotificationContext.js';
 import { EmergencyAlertBanner } from '../../features/notifications/EmergencyAlertBanner.js';
 import { LiveState } from '../status/NetworkStatusIndicator.js';
 import { WifiOff } from 'lucide-react';
 
-export interface AppLayoutProps {
-  currentRole?: UserRole;
-  onRoleChange?: (role: UserRole) => void;
-}
-
-export const AppLayout: React.FC<AppLayoutProps> = ({
-  currentRole: propRole,
-  onRoleChange: propOnRoleChange,
-}) => {
+export const AppLayout: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const networkStatus = useNetworkStatus();
-  const roleContext = useRolePreview();
   const auth = useAuth();
-
-  const currentRole =
-    propRole || (auth.isAuthenticated && auth.role ? auth.role : roleContext.currentRole);
-  const onRoleChange = propOnRoleChange || roleContext.setCurrentRole;
+  // AppLayout only renders behind ProtectedRoute, so a signed-in role is always present.
+  const currentRole = auth.role as UserRole;
   const { connectionStatus } = useNotifications();
 
   const offline =
@@ -75,7 +63,6 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
           <EmergencyAlertBanner />
           <AppHeader
             currentRole={currentRole}
-            onRoleChange={onRoleChange}
             onMobileToggle={() => setMobileOpen(!mobileOpen)}
             liveState={liveState}
             networkStatus={networkStatus}
