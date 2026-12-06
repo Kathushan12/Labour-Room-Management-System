@@ -20,6 +20,7 @@
     "test": "pnpm --recursive --filter @lrms/* test",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml,css}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml,css}\"",
+    "tailscale:serve": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tailscale-serve.ps1",
     "clean": "rimraf node_modules apps/*/node_modules packages/*/node_modules apps/*/dist packages/*/dist"
   },
   "devDependencies": {

@@ -1,13 +1,20 @@
 import { describe, expect, it, vi } from 'vitest';
 
-const proxy = vi.hoisted(() => ({ value: undefined as string | undefined }));
+const proxy = vi.hoisted(() => ({
+  value: undefined as string | undefined,
+  nodeEnv: 'test',
+}));
 
 vi.mock('../../src/config/env.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../src/config/env.js')>();
   return {
     ...actual,
     env: new Proxy(actual.env, {
-      get: (target, key) => (key === 'TRUST_PROXY' ? proxy.value : Reflect.get(target, key)),
+      get: (target, key) => {
+        if (key === 'TRUST_PROXY') return proxy.value;
+        if (key === 'NODE_ENV') return proxy.nodeEnv;
+        return Reflect.get(target, key);
+      },
     }),
   };
 });
@@ -15,9 +22,18 @@ vi.mock('../../src/config/env.js', async (importOriginal) => {
 import { createApp } from '../../src/app.js';
 
 describe('trust proxy', () => {
-  it('ignores X-Forwarded-For unless a proxy is configured', () => {
+  it('ignores X-Forwarded-For in production unless a proxy is configured', () => {
     proxy.value = undefined;
+    proxy.nodeEnv = 'production';
     expect(createApp().get('trust proxy')).toBe(false);
+    proxy.nodeEnv = 'test';
+  });
+
+  it('trusts only loopback (the web server proxy) outside production when unset', () => {
+    proxy.value = undefined;
+    const trust = createApp().get('trust proxy fn') as (addr: string, hop: number) => boolean;
+    expect(trust('127.0.0.1', 0)).toBe(true);
+    expect(trust('192.168.1.40', 0)).toBe(false);
   });
 
   it('accepts a hop count or an address list', () => {

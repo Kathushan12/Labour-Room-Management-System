@@ -67,26 +67,27 @@ function getDummyHash(): Promise<string> {
   return dummyHash;
 }
 
-// env.COOKIE_SECURE is forced to true in production; elsewhere it follows the COOKIE_SECURE
-// setting so plain-http LAN testing still works when it is false or unset.
-function isCookieSecure(): boolean {
-  return env.COOKIE_SECURE;
+// env.COOKIE_SECURE is forced to true in production. Elsewhere cookies are secure when that is set
+// or the page was loaded over https (directly or through a trusted proxy such as Tailscale Serve),
+// so plain-http LAN testing still works.
+function isCookieSecure(req: Request): boolean {
+  return env.COOKIE_SECURE || req.secure;
 }
 
-function getCookieOptions(maxAgeMs?: number) {
+function getCookieOptions(req: Request, maxAgeMs?: number) {
   return {
     httpOnly: true,
-    secure: isCookieSecure(),
+    secure: isCookieSecure(req),
     sameSite: 'lax' as const,
     path: '/api/v1/auth',
     ...(maxAgeMs ? { maxAge: maxAgeMs } : {}),
   };
 }
 
-function getCsrfCookieOptions(maxAgeMs: number) {
+function getCsrfCookieOptions(req: Request, maxAgeMs: number) {
   return {
     httpOnly: false,
-    secure: isCookieSecure(),
+    secure: isCookieSecure(req),
     sameSite: 'lax' as const,
     path: '/',
     maxAge: maxAgeMs,
@@ -249,8 +250,8 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
     const csrfToken = generateCsrfToken();
 
     const refreshMaxAgeMs = getRefreshCookieMaxAgeMs(session);
-    res.cookie(REFRESH_COOKIE_NAME, rawRefreshToken, getCookieOptions(refreshMaxAgeMs));
-    res.cookie(CSRF_COOKIE_NAME, csrfToken, getCsrfCookieOptions(refreshMaxAgeMs));
+    res.cookie(REFRESH_COOKIE_NAME, rawRefreshToken, getCookieOptions(req, refreshMaxAgeMs));
+    res.cookie(CSRF_COOKIE_NAME, csrfToken, getCsrfCookieOptions(req, refreshMaxAgeMs));
 
     // Audit log
     await auditRepo.save(
@@ -319,9 +320,9 @@ export async function refresh(req: Request, res: Response, next: NextFunction): 
 
     const refreshMaxAgeMs = getRefreshCookieMaxAgeMs(newSession);
     if (newRawToken) {
-      res.cookie(REFRESH_COOKIE_NAME, newRawToken, getCookieOptions(refreshMaxAgeMs));
+      res.cookie(REFRESH_COOKIE_NAME, newRawToken, getCookieOptions(req, refreshMaxAgeMs));
     }
-    res.cookie(CSRF_COOKIE_NAME, csrfToken, getCsrfCookieOptions(refreshMaxAgeMs));
+    res.cookie(CSRF_COOKIE_NAME, csrfToken, getCsrfCookieOptions(req, refreshMaxAgeMs));
 
     await auditRepo.save(
       auditRepo.create({
@@ -379,14 +380,14 @@ export async function logout(req: Request, res: Response, next: NextFunction): P
 
     res.clearCookie(REFRESH_COOKIE_NAME, {
       httpOnly: true,
-      secure: isCookieSecure(),
+      secure: isCookieSecure(req),
       sameSite: 'lax',
       path: '/api/v1/auth',
     });
 
     res.clearCookie(CSRF_COOKIE_NAME, {
       httpOnly: false,
-      secure: isCookieSecure(),
+      secure: isCookieSecure(req),
       sameSite: 'lax',
       path: '/',
     });
@@ -557,8 +558,12 @@ export async function changePassword(
     const csrfToken = generateCsrfToken();
 
     const refreshMaxAgeMs = getRefreshCookieMaxAgeMs(result.newSession);
-    res.cookie(REFRESH_COOKIE_NAME, result.newRawRefreshToken, getCookieOptions(refreshMaxAgeMs));
-    res.cookie(CSRF_COOKIE_NAME, csrfToken, getCsrfCookieOptions(refreshMaxAgeMs));
+    res.cookie(
+      REFRESH_COOKIE_NAME,
+      result.newRawRefreshToken,
+      getCookieOptions(req, refreshMaxAgeMs),
+    );
+    res.cookie(CSRF_COOKIE_NAME, csrfToken, getCsrfCookieOptions(req, refreshMaxAgeMs));
 
     res.status(200).json({
       success: true,
