@@ -17,6 +17,7 @@
     "push:vapid": "tsx src/cli/generate-vapid-keys.ts",
     "test": "vitest run --no-file-parallelism",
     "test:watch": "vitest",
+    "test:integration": "vitest run tests/integration",
     "test:coverage": "vitest run --no-file-parallelism --coverage",
     "clean": "rimraf dist"
   },
