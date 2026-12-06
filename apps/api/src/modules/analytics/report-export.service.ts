@@ -484,15 +484,7 @@ export class ReportExportService {
     const { headers, rows } = await this.generateReportTable(reportType, range, wardId);
     const cell = (value: ReportCell) => escapeHtml(value == null ? '' : String(value));
     const tableRowsHtml = rows
-      .map(
-        (row) =>
-          `<tr>${row
-            .map(
-              (c) =>
-                `<td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${cell(c)}</td>`,
-            )
-            .join('')}</tr>`,
-      )
+      .map((row) => `<tr>${row.map((c) => `<td>${cell(c)}</td>`).join('')}</tr>`)
       .join('\n');
 
     return `<!DOCTYPE html>
@@ -508,9 +500,20 @@ export class ReportExportService {
     .meta { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 12px; color: #64748b; background: #f8fafc; padding: 12px; border-radius: 6px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 16px; }
     th { background: #0f766e; color: #ffffff; text-align: left; padding: 10px 12px; font-weight: 600; }
+    td { padding: 8px 12px; border-bottom: 1px solid #e2e8f0; overflow-wrap: anywhere; }
     tr:nth-child(even) { background: #f8fafc; }
     .footer { margin-top: 40px; border-top: 1px solid #e2e8f0; padding-top: 12px; font-size: 11px; color: #94a3b8; text-align: center; }
-    @media print { body { margin: 20px; } .meta { background: none; border: 1px solid #cbd5e1; } th { -webkit-print-color-adjust: exact; color-adjust: exact; } }
+    /* A4 portrait: the widest report (9 alert columns) fits at 10px; header repeats, rows never split. */
+    @page { size: A4 portrait; margin: 12mm; }
+    @media print {
+      body { margin: 0; }
+      .meta { background: none; border: 1px solid #cbd5e1; }
+      table { font-size: 10px; }
+      th, td { padding: 4px 5px; }
+      th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      thead { display: table-header-group; }
+      tr { break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
