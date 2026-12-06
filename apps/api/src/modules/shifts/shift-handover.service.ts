@@ -82,6 +82,16 @@ export class ShiftHandoverService {
     if (!incomingUser.isActive) {
       throw new BadRequestError('Incoming staff user is inactive', 'INCOMING_STAFF_INACTIVE');
     }
+    if (incomingUser.id === actor.id) {
+      throw new BadRequestError('Hand over to another staff member', 'HANDOVER_TO_SELF');
+    }
+    const incomingRole = incomingUser.role?.name;
+    if (incomingRole !== UserRole.DOCTOR && incomingRole !== UserRole.NURSE_STAFF) {
+      throw new BadRequestError(
+        'A handover can only go to a doctor or nurse',
+        'INVALID_INCOMING_ROLE',
+      );
+    }
 
     const handoverRepo = AppDataSource.getRepository(ShiftHandover);
     const handover = handoverRepo.create({
@@ -135,8 +145,7 @@ export class ShiftHandoverService {
       throw new NotFoundError('Handover record not found', 'HANDOVER_NOT_FOUND');
     }
 
-    // Only the assigned incoming user (or admin) can acknowledge
-    if (handover.incomingUserId !== actor.id && actor.role !== UserRole.ADMIN) {
+    if (handover.incomingUserId !== actor.id) {
       throw new ForbiddenError(
         'Only the nominated incoming staff member can acknowledge this handover',
         'NOT_HANDOVER_RECIPIENT',

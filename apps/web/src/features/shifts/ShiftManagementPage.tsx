@@ -978,19 +978,18 @@ export const ShiftManagementPage: React.FC = () => {
                     </div>
 
                     {/* Acknowledge Button for incoming staff */}
-                    {ho.status === 'PENDING' &&
-                      (user?.id === ho.incomingUserId || user?.role === UserRole.ADMIN) && (
-                        <div className="pt-2 flex justify-end">
-                          <Button
-                            size="sm"
-                            onClick={() => handleAcknowledgeHandover(ho.id)}
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-7"
-                          >
-                            <CheckCircle2 className="w-3 h-3 mr-1" />
-                            Acknowledge Handover
-                          </Button>
-                        </div>
-                      )}
+                    {ho.status === 'PENDING' && user?.id === ho.incomingUserId && (
+                      <div className="pt-2 flex justify-end">
+                        <Button
+                          size="sm"
+                          onClick={() => handleAcknowledgeHandover(ho.id)}
+                          className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-7"
+                        >
+                          <CheckCircle2 className="w-3 h-3 mr-1" />
+                          Acknowledge Handover
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
