@@ -113,7 +113,7 @@ export const PartographView: React.FC<PartographViewProps> = ({
         </div>
 
         <div className="flex items-center space-x-2">
-          <label className="flex items-center space-x-1.5 cursor-pointer text-slate-700">
+          <label className="flex min-h-[44px] items-center space-x-1.5 cursor-pointer text-slate-700 sm:min-h-0">
             <input
               type="checkbox"
               checked={showReferenceLines}
