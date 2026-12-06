@@ -895,9 +895,9 @@ export class DeliveryService {
         );
       }
 
-      if (admission.status === AdmissionStatus.DISCHARGED) {
+      if (admission.status !== AdmissionStatus.ADMITTED) {
         throw new ConflictError(
-          'This maternal admission is already marked as DISCHARGED.',
+          `This admission is already closed (${admission.status}).`,
           'ADMISSION_ALREADY_DISCHARGED',
         );
       }
@@ -943,7 +943,7 @@ export class DeliveryService {
                 requestId,
                 admissionId,
                 bedId: activeAllocation.bedId,
-                bedNumber: activeAllocation.bed?.bedNumber,
+                bedNumber: lockedBed?.bedNumber ?? null,
                 reason: 'MATERNAL_DISCHARGE',
               },
             }),
@@ -1048,6 +1048,12 @@ export class DeliveryService {
 
       if (!newborn) {
         throw new NotFoundError(`Newborn not found with ID ${newbornId}`, 'NEWBORN_NOT_FOUND');
+      }
+      if (newborn.dischargedAt) {
+        throw new ConflictError(
+          'This baby has already been discharged or transferred.',
+          'NEWBORN_ALREADY_DISCHARGED',
+        );
       }
 
       const now = input.dischargedAt ? new Date(input.dischargedAt) : new Date();

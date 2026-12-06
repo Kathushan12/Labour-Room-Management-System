@@ -2,11 +2,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AdmissionStatus,
   ApgarMinute,
+  BedCleaningStatus,
+  BedOccupancyStatus,
   BirthOutcome,
   CarePlanState,
   CreateDeliveryInput,
   DeliveryMode,
   DeliveryStatus,
+  DischargeDestination,
+  NewbornDischargeStatus,
   NewbornSex,
   RecordApgarInput,
   RegisterNewbornInput,
@@ -16,8 +20,11 @@ import {
   Admission,
   ApgarAssessment,
   AuditLog,
+  Bed,
+  BedAllocationHistory,
   Delivery,
   Newborn,
+  PostpartumDischargeAuthorization,
 } from '../../src/database/entities/index.js';
 import type { RequestUser } from '../../src/common/middleware/auth.middleware.js';
 import { DeliveryService } from '../../src/modules/postpartum-delivery/delivery.service.js';
@@ -394,5 +401,98 @@ describe('closed admission (read-only)', () => {
     ).rejects.toMatchObject({ code: 'ADMISSION_NOT_ACTIVE' });
     await service.recordApgarAssessment(NEWBORN_ID, correction, doctor, null, null);
     expect(auditActions()).toEqual(['APGAR_CORRECTED']);
+  });
+});
+
+describe('discharge', () => {
+  const maternalDischarge = {
+    dischargeDestination: DischargeDestination.POSTNATAL,
+    maternalCondition: 'Stable',
+    dischargeSummary: 'Normal delivery, no complications',
+    followUpInstructions: 'Postnatal clinic in 6 weeks',
+  };
+  const babyDischarge = {
+    dischargeDestination: 'With mother',
+    newbornCondition: 'Well',
+    dischargeStatus: NewbornDischargeStatus.DISCHARGED_WITH_MOTHER,
+    dischargeSummary: 'Feeding well',
+    followUpInstructions: 'BCG at clinic',
+  };
+
+  let allocation: BedAllocationHistory;
+  let bed: Bed;
+
+  beforeEach(() => {
+    allocation = makeEntity(BedAllocationHistory, {
+      id: 'allocation-1',
+      admissionId: ADMISSION_ID,
+      bedId: 'bed-1',
+      releasedAt: null,
+    });
+    bed = makeEntity(Bed, {
+      id: 'bed-1',
+      wardId: 'ward-1',
+      bedNumber: 'BED-01',
+      occupancyStatus: BedOccupancyStatus.OCCUPIED,
+      cleaningStatus: BedCleaningStatus.CLEAN,
+    });
+    tm.onFindOne(BedAllocationHistory, () => allocation).onFindOne(Bed, () => bed);
+  });
+
+  it('closes the admission, frees the bed for cleaning and tells the bed board', async () => {
+    await service.authorizeMaternalDischarge(ADMISSION_ID, maternalDischarge, nurse, null, null);
+
+    expect(admission.status).toBe(AdmissionStatus.DISCHARGED);
+    expect(admission.dischargedAt).toBeInstanceOf(Date);
+    expect(allocation).toMatchObject({
+      releasedByUserId: nurse.id,
+      releaseReason: 'MATERNAL_DISCHARGE',
+    });
+    expect(bed).toMatchObject({
+      occupancyStatus: BedOccupancyStatus.AVAILABLE,
+      cleaningStatus: BedCleaningStatus.CLEANING_REQUIRED,
+    });
+    expect(mocks.changeCarePlanState).toHaveBeenCalledWith(
+      tm,
+      admission,
+      CarePlanState.DISCHARGED,
+      nurse.id,
+      'Discharged to POSTNATAL',
+      expect.anything(),
+    );
+    expect(auditActions()).toEqual(['BED_RELEASED', 'MATERNAL_DISCHARGE_AUTHORIZED']);
+    expect(tm.savedOf(AuditLog)[0].details).toMatchObject({ bedNumber: 'BED-01' });
+    expect(tm.savedOf(PostpartumDischargeAuthorization)[0]).toMatchObject({
+      bedReleasedId: 'allocation-1',
+    });
+    expect(mocks.emitBedUpdated).toHaveBeenCalledWith('ward-1', 'bed-1');
+  });
+
+  it('refuses to discharge a closed admission again', async () => {
+    for (const status of [AdmissionStatus.DISCHARGED, AdmissionStatus.TRANSFERRED]) {
+      admission.status = status;
+      await expect(
+        service.authorizeMaternalDischarge(ADMISSION_ID, maternalDischarge, nurse, null, null),
+      ).rejects.toMatchObject({ code: 'ADMISSION_ALREADY_DISCHARGED' });
+    }
+    expect(tm.save).not.toHaveBeenCalled();
+  });
+
+  it('lets only a doctor discharge a baby, and only once', async () => {
+    await expect(
+      service.authorizeNewbornDischarge(NEWBORN_ID, babyDischarge, nurse, null, null),
+    ).rejects.toMatchObject({ code: 'DOCTOR_AUTHORIZATION_REQUIRED' });
+
+    await service.authorizeNewbornDischarge(NEWBORN_ID, babyDischarge, doctor, null, null);
+    expect(newborns[0]).toMatchObject({
+      dischargeStatus: NewbornDischargeStatus.DISCHARGED_WITH_MOTHER,
+      dischargedByUserId: doctor.id,
+    });
+    expect(auditActions()).toContain('NEWBORN_DISCHARGE_AUTHORIZED');
+
+    await expect(
+      service.authorizeNewbornDischarge(NEWBORN_ID, babyDischarge, doctor, null, null),
+    ).rejects.toMatchObject({ code: 'NEWBORN_ALREADY_DISCHARGED' });
+    expect(tm.savedOf(PostpartumDischargeAuthorization)).toHaveLength(1);
   });
 });
