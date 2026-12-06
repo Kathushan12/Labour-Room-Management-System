@@ -425,9 +425,11 @@ export class DeliveryService {
         );
       }
 
-      const admissionRef = delivery.admission?.admissionReferenceId || 'ADM';
+      const admission = await tm.findOneOrFail(Admission, {
+        where: { id: delivery.admissionId },
+      });
       const newbornReferenceId = await this.generateNewbornReferenceId(
-        admissionRef,
+        admission.admissionReferenceId,
         input.birthOrder,
       );
 
