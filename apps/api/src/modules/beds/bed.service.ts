@@ -247,6 +247,10 @@ export async function startBedCleaning(
       );
     }
 
+    if (lockedBed.cleaningStatus === BedCleaningStatus.IN_PROGRESS) {
+      throw new ConflictError('Cleaning has already started on this bed.', 'CLEANING_IN_PROGRESS');
+    }
+
     lockedBed.cleaningStatus = BedCleaningStatus.IN_PROGRESS;
     lockedBed.occupancyStatus = BedOccupancyStatus.CLEANING;
     lockedBed.updatedAt = new Date();
