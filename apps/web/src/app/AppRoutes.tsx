@@ -82,8 +82,10 @@ export const AppRoutes: React.FC = () => {
           </Route>
 
           {/* Clinical Observations */}
-          <Route path="/observations/maternal" element={<MaternalObservationsPage />} />
-          <Route path="/observations/fetal" element={<FetalObservationsPage />} />
+          <Route element={<ProtectedRoute requiredPermission={Permission.OBSERVATIONS_VIEW} />}>
+            <Route path="/observations/maternal" element={<MaternalObservationsPage />} />
+            <Route path="/observations/fetal" element={<FetalObservationsPage />} />
+          </Route>
 
           {/* Emergency Escalations & Notifications */}
           <Route path="/alerts" element={<EmergencyAlertsPage />} />
