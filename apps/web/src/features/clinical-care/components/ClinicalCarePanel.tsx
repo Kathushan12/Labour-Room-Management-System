@@ -29,6 +29,7 @@ import { ClinicalEscalationPanel } from './ClinicalEscalationPanel.js';
 import { SurgicalReviewCard } from './SurgicalReviewCard.js';
 import { useAlertStateRefresh } from '../../../hooks/useRealtimeNotifications.js';
 import { useAuth } from '../../../hooks/useAuth.js';
+import { errorMessage, errorStatus } from '../../../services/api.js';
 
 interface ClinicalCarePanelProps {
   admissionId: string;
@@ -86,10 +87,7 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({
 
       if (pRes.status === 'fulfilled') {
         setPlans(pRes.value);
-      } else if (
-        (pRes.reason as any)?.response?.status === 403 ||
-        (pRes.reason as any)?.status === 403
-      ) {
+      } else if (errorStatus(pRes.reason) === 403) {
         setIsAccessDenied(true);
       }
 
@@ -97,8 +95,8 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({
       if (emRes.status === 'fulfilled') setEmergencies(emRes.value);
       if (sRes.status === 'fulfilled') setSurgicalReviews(sRes.value);
       if (oRes.status === 'fulfilled') setOverrides(oRes.value);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to load clinical care data');
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Failed to load clinical care data'));
     } finally {
       setLoading(false);
     }
