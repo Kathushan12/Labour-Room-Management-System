@@ -25,6 +25,7 @@ import {
   NotFoundError,
 } from '../../common/errors/auth.errors.js';
 import { toSurgicalReviewDto } from './clinical-care.dto.js';
+import { colomboYearMonth, nextReferenceNumber } from '../../common/reference-number.js';
 
 const ALLOWED_SURGICAL_TRANSITIONS: Record<SurgicalReviewStatus, SurgicalReviewStatus[]> = {
   [SurgicalReviewStatus.REVIEW_REQUESTED]: [
@@ -59,11 +60,9 @@ const ALLOWED_SURGICAL_TRANSITIONS: Record<SurgicalReviewStatus, SurgicalReviewS
 export class SurgicalReviewService {
   constructor(private dataSource: DataSource = AppDataSource) {}
 
-  private async generateReviewReferenceId(): Promise<string> {
-    const yearMonth = new Date().toISOString().slice(0, 7).replace('-', '');
-    const count = await this.dataSource.getRepository(SurgicalReview).count();
-    const seq = String(count + 1).padStart(4, '0');
-    return `SR-${yearMonth}-${seq}`;
+  private async generateReviewReferenceId(manager: EntityManager): Promise<string> {
+    const seq = await nextReferenceNumber(manager, 'seq_surgical_review_reference_number');
+    return `SR-${colomboYearMonth()}-${seq}`;
   }
 
   private async assertAdmissionOpen(manager: EntityManager, admissionId: string): Promise<void> {
@@ -104,7 +103,7 @@ export class SurgicalReviewService {
         }
       }
 
-      const referenceId = await this.generateReviewReferenceId();
+      const referenceId = await this.generateReviewReferenceId(manager);
 
       const review = manager.create(SurgicalReview, {
         admissionId,

@@ -71,6 +71,7 @@ import { Phase16SrsConformance1732800000000 } from '../database/migrations/17328
 import { Phase17OptionalFetalHeartRate1732900000000 } from '../database/migrations/1732900000000-Phase17OptionalFetalHeartRate.js';
 import { Phase18EscalationReferenceSequence1796457631362 } from '../database/migrations/1796457631362-Phase18EscalationReferenceSequence.js';
 import { Phase19PushSubscriptions1796474438679 } from '../database/migrations/1796474438679-Phase19PushSubscriptions.js';
+import { Phase20ClinicalReferenceSequences1796526075311 } from '../database/migrations/1796526075311-Phase20ClinicalReferenceSequences.js';
 
 export const entities = [
   Role,
@@ -143,6 +144,7 @@ export const migrations = [
   Phase17OptionalFetalHeartRate1732900000000,
   Phase18EscalationReferenceSequence1796457631362,
   Phase19PushSubscriptions1796474438679,
+  Phase20ClinicalReferenceSequences1796526075311,
 ];
 
 export const AppDataSource = new DataSource({

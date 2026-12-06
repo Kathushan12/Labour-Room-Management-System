@@ -26,15 +26,14 @@ import {
 import { RequestUser } from '../../common/middleware/auth.middleware.js';
 import { NotFoundError, ConflictError, ForbiddenError } from '../../common/errors/auth.errors.js';
 import { toCarePlanDto, toCarePlanReviewDto } from './clinical-care.dto.js';
+import { colomboYearMonth, nextReferenceNumber } from '../../common/reference-number.js';
 
 export class ClinicalCarePlanService {
   constructor(private dataSource: DataSource = AppDataSource) {}
 
-  private async generateCarePlanReferenceId(_admissionId: string): Promise<string> {
-    const yearMonth = new Date().toISOString().slice(0, 7).replace('-', '');
-    const count = await this.dataSource.getRepository(ClinicalCarePlan).count();
-    const seq = String(count + 1).padStart(4, '0');
-    return `CP-${yearMonth}-${seq}`;
+  private async generateCarePlanReferenceId(manager: EntityManager): Promise<string> {
+    const seq = await nextReferenceNumber(manager, 'seq_care_plan_reference_number');
+    return `CP-${colomboYearMonth()}-${seq}`;
   }
 
   private async assertAdmissionOpen(manager: EntityManager, admissionId: string): Promise<void> {
@@ -66,7 +65,7 @@ export class ClinicalCarePlanService {
         );
       }
 
-      const referenceId = await this.generateCarePlanReferenceId(admissionId);
+      const referenceId = await this.generateCarePlanReferenceId(manager);
       const initialState = payload.submitForApproval
         ? CarePlanLifecycleState.PENDING_APPROVAL
         : CarePlanLifecycleState.DRAFT;

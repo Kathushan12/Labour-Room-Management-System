@@ -21,6 +21,7 @@ export function createFakeManager() {
   const findHandlers = new Map<EntityClass, Lookup>();
   const countHandlers = new Map<EntityClass, Lookup>();
   let nextId = 1;
+  let nextSequenceValue = 1;
 
   const findOne = async (target: EntityClass, options?: unknown) =>
     findOneHandlers.get(target)?.(options) ?? null;
@@ -48,7 +49,10 @@ export function createFakeManager() {
     count: vi.fn(async (target: EntityClass, options?: unknown) => {
       return countHandlers.get(target)?.(options) ?? 0;
     }),
-    query: vi.fn(async (_sql: string, _params?: unknown[]): Promise<unknown> => []),
+    // Sequences start at 1 for each fake manager.
+    query: vi.fn(async (sql: string, _params?: unknown[]): Promise<unknown> =>
+      sql.includes('nextval(') ? [{ seq_val: nextSequenceValue++ }] : [],
+    ),
     createQueryBuilder: vi.fn(),
 
     onFindOne(target: EntityClass, handler: Lookup) {

@@ -70,7 +70,6 @@ beforeEach(() => {
   vi.clearAllMocks();
   tm = createFakeManager();
   const dataSource = createFakeDataSource(tm);
-  dataSource.getRepository.mockImplementation(() => ({ count: async () => 2 }));
   service = new SurgicalReviewService(asDataSource(dataSource));
 
   admission = makeEntity(Admission, { id: ADMISSION_ID, status: AdmissionStatus.ADMITTED });
@@ -100,7 +99,7 @@ describe('requestSurgicalReview', () => {
       theatreReadinessStatus: TheatreReadinessStatus.NOT_INITIATED,
       requestedByUserId: 'nurse-1',
     });
-    expect(saved.reviewReferenceId).toMatch(/^SR-\d{6}-0003$/);
+    expect(saved.reviewReferenceId).toMatch(/^SR-\d{6}-0001$/);
     expect(tm.savedOf(AuditLog)[0].action).toBe('SURGICAL_REVIEW_REQUESTED');
     expect(eventOf(NotificationType.SURGICAL_REVIEW_REQUESTED)?.payload).toMatchObject({
       priority: NotificationPriority.URGENT,

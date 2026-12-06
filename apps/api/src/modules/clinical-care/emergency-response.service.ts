@@ -1,4 +1,4 @@
-import { DataSource } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
 import {
   AdmissionStatus,
   EmergencyResponseDto,
@@ -16,6 +16,7 @@ import { Admission, AuditLog, EmergencyResponse, User } from '../../database/ent
 import { RequestUser } from '../../common/middleware/auth.middleware.js';
 import { NotFoundError, ConflictError, BadRequestError } from '../../common/errors/auth.errors.js';
 import { toEmergencyResponseDto } from './clinical-care.dto.js';
+import { colomboYearMonth, nextReferenceNumber } from '../../common/reference-number.js';
 
 const ALLOWED_EMERGENCY_TRANSITIONS: Record<EmergencyResponseStatus, EmergencyResponseStatus[]> = {
   [EmergencyResponseStatus.INITIATED]: [
@@ -38,11 +39,9 @@ const ALLOWED_EMERGENCY_TRANSITIONS: Record<EmergencyResponseStatus, EmergencyRe
 export class EmergencyResponseService {
   constructor(private dataSource: DataSource = AppDataSource) {}
 
-  private async generateResponseReferenceId(): Promise<string> {
-    const yearMonth = new Date().toISOString().slice(0, 7).replace('-', '');
-    const count = await this.dataSource.getRepository(EmergencyResponse).count();
-    const seq = String(count + 1).padStart(4, '0');
-    return `ER-${yearMonth}-${seq}`;
+  private async generateResponseReferenceId(manager: EntityManager): Promise<string> {
+    const seq = await nextReferenceNumber(manager, 'seq_emergency_response_reference_number');
+    return `ER-${colomboYearMonth()}-${seq}`;
   }
 
   async initiateEmergencyResponse(
@@ -73,7 +72,7 @@ export class EmergencyResponseService {
         }
       }
 
-      const referenceId = await this.generateResponseReferenceId();
+      const referenceId = await this.generateResponseReferenceId(manager);
 
       const response = manager.create(EmergencyResponse, {
         admissionId,

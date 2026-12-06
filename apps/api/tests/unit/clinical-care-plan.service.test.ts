@@ -55,7 +55,6 @@ let tm: FakeManager;
 let service: ClinicalCarePlanService;
 let admission: Admission | null;
 let plan: ClinicalCarePlan | null;
-let existingPlans: number;
 
 function audits(): string[] {
   return tm.savedOf(AuditLog).map((a) => a.action);
@@ -75,12 +74,11 @@ beforeEach(() => {
   vi.clearAllMocks();
   tm = createFakeManager();
   const dataSource = createFakeDataSource(tm);
-  dataSource.getRepository.mockImplementation(() => ({ count: async () => existingPlans }));
+
   service = new ClinicalCarePlanService(asDataSource(dataSource));
 
   admission = makeEntity(Admission, { id: ADMISSION_ID, status: AdmissionStatus.ADMITTED });
   plan = makePlan(CarePlanLifecycleState.ACTIVE);
-  existingPlans = 6;
 
   tm.onFindOne(Admission, () => admission);
   tm.onFindOne(ClinicalCarePlan, (opts) => {
@@ -107,7 +105,7 @@ describe('createCarePlan', () => {
 
     const [saved] = tm.savedOf(ClinicalCarePlan);
     expect(saved.currentState).toBe(CarePlanLifecycleState.DRAFT);
-    expect(saved.carePlanReferenceId).toMatch(/^CP-\d{6}-0007$/);
+    expect(saved.carePlanReferenceId).toMatch(/^CP-\d{6}-0001$/);
     expect(tm.savedOf(ClinicalCarePlanVersion)[0]).toMatchObject({
       versionNumber: 1,
       title: 'Induction of labour',

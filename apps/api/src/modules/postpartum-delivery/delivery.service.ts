@@ -57,15 +57,14 @@ import { outboxService } from '../realtime/outbox.service.js';
 import { notificationDispatcherService } from '../realtime/notification-dispatcher.service.js';
 import { emitBedUpdated } from '../realtime/realtime.server.js';
 import { changeCarePlanState } from '../admissions/care-plan-state.service.js';
+import { colomboYearMonthDay, nextReferenceNumber } from '../../common/reference-number.js';
 
 export class DeliveryService {
   constructor(private dataSource: DataSource = AppDataSource) {}
 
-  private async generateDeliveryReferenceId(): Promise<string> {
-    const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-    const count = await this.dataSource.getRepository(Delivery).count();
-    const seq = String(count + 1).padStart(4, '0');
-    return `DEL-${dateStr}-${seq}`;
+  private async generateDeliveryReferenceId(manager: EntityManager): Promise<string> {
+    const seq = await nextReferenceNumber(manager, 'seq_delivery_reference_number');
+    return `DEL-${colomboYearMonthDay()}-${seq}`;
   }
 
   private async generateNewbornReferenceId(admissionRef: string, order: number): Promise<string> {
@@ -133,7 +132,7 @@ export class DeliveryService {
         );
       }
 
-      const deliveryReferenceId = await this.generateDeliveryReferenceId();
+      const deliveryReferenceId = await this.generateDeliveryReferenceId(tm);
 
       const newDelivery = tm.create(Delivery, {
         admissionId,
