@@ -13,6 +13,8 @@ import {
 } from '@lrms/shared';
 import {
   Admission,
+  Bed,
+  BedAllocationHistory,
   CarePlanTransition,
   ClinicalEscalation,
   ClinicalEscalationHistory,
@@ -399,6 +401,28 @@ describe('Acknowledging an alert', () => {
 });
 
 describe('Raising an escalation', () => {
+  it('names the patient by Ref ID, bed and reason in the alert, never by name', async () => {
+    tm.onFindOne(BedAllocationHistory, () =>
+      makeEntity(BedAllocationHistory, { bed: makeEntity(Bed, { bedNumber: 'B-03' }) }),
+    );
+
+    await service.createEscalation(
+      ADMISSION_ID,
+      { reason: EscalationReason.FETAL_DISTRESS },
+      nurse,
+    );
+
+    expect(mocks.recordEvent).toHaveBeenCalledWith(
+      tm,
+      expect.objectContaining({
+        payload: expect.objectContaining({
+          title: 'Emergency escalation: Fetal distress',
+          safeMessage: 'LR-2612-0007 · Bed B-03',
+        }),
+      }),
+    );
+  });
+
   it('moves the care plan to EMERGENCY_CESAREAN and saves an OPEN alert for the recipient', async () => {
     const result = await service.createEscalation(
       ADMISSION_ID,
