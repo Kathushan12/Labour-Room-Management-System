@@ -30,7 +30,7 @@ export const createBedSchema = z
 export const updateMaintenanceSchema = z
   .object({
     functioningStatus: z.nativeEnum(BedFunctioningStatus, {
-      errorMap: () => ({ message: 'functioningStatus must be FUNCTIONING or OUT_OF_SERVICE' }),
+      error: 'functioningStatus must be FUNCTIONING or OUT_OF_SERVICE',
     }),
     reason: z.string().trim().max(255).optional(),
   })

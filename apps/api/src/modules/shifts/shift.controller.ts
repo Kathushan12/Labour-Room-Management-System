@@ -43,7 +43,7 @@ export class ShiftController {
       const parsedResult = createShiftSchema.safeParse(req.body);
       if (!parsedResult.success) {
         throw new BadRequestError(
-          parsedResult.error.errors.map((e) => e.message).join(', '),
+          parsedResult.error.issues.map((e) => e.message).join(', '),
           'VALIDATION_ERROR',
         );
       }
@@ -66,7 +66,7 @@ export class ShiftController {
       const parsedResult = updateShiftSchema.safeParse(req.body);
       if (!parsedResult.success) {
         throw new BadRequestError(
-          parsedResult.error.errors.map((e) => e.message).join(', '),
+          parsedResult.error.issues.map((e) => e.message).join(', '),
           'VALIDATION_ERROR',
         );
       }
@@ -90,7 +90,7 @@ export class ShiftController {
       const parsedResult = assignStaffToShiftSchema.safeParse(req.body);
       if (!parsedResult.success) {
         throw new BadRequestError(
-          parsedResult.error.errors.map((e) => e.message).join(', '),
+          parsedResult.error.issues.map((e) => e.message).join(', '),
           'VALIDATION_ERROR',
         );
       }
@@ -114,7 +114,7 @@ export class ShiftController {
       const parsedResult = cancelShiftStaffAssignmentSchema.safeParse(req.body);
       if (!parsedResult.success) {
         throw new BadRequestError(
-          parsedResult.error.errors.map((e) => e.message).join(', '),
+          parsedResult.error.issues.map((e) => e.message).join(', '),
           'VALIDATION_ERROR',
         );
       }

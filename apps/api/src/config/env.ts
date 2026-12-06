@@ -251,7 +251,7 @@ export type EnvConfig = z.infer<typeof envSchema>;
 export function validateEnv(rawEnv: NodeJS.ProcessEnv = process.env): EnvConfig {
   const result = envSchema.safeParse(rawEnv);
   if (!result.success) {
-    const errorDetails = result.error.errors
+    const errorDetails = result.error.issues
       .map((err) => `  - ${err.path.join('.')}: ${err.message}`)
       .join('\n');
     console.error(`\n[FATAL] Invalid environment configuration:\n${errorDetails}\n`);

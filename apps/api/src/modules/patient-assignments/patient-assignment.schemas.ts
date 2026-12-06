@@ -4,7 +4,7 @@ import { StaffAssignmentRole } from '@lrms/shared';
 export const assignPatientStaffSchema = z.object({
   staffId: z.string().uuid('Invalid staff UUID format'),
   assignmentRole: z.nativeEnum(StaffAssignmentRole, {
-    errorMap: () => ({ message: 'Invalid staff assignment role' }),
+    error: 'Invalid staff assignment role',
   }),
 });
 
@@ -13,9 +13,7 @@ export const transferPatientStaffSchema = z.object({
   assignmentRole: z.enum(
     [StaffAssignmentRole.ATTENDING_DOCTOR, StaffAssignmentRole.PRIMARY_NURSE],
     {
-      errorMap: () => ({
-        message: 'Responsibility transfer applies to ATTENDING_DOCTOR or PRIMARY_NURSE roles only',
-      }),
+      error: 'Responsibility transfer applies to ATTENDING_DOCTOR or PRIMARY_NURSE roles only',
     },
   ),
   reason: z.string().max(500).optional(),
