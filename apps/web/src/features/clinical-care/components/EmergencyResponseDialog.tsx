@@ -12,9 +12,11 @@ import { Label } from '../../../components/ui/label.js';
 import { AlertCircle, Siren } from 'lucide-react';
 import { EmergencyResponseCategory } from '@lrms/shared';
 import { clinicalCareApi } from '../../../services/clinical-care.api.js';
+import { errorMessage } from '../../../services/api.js';
 
 interface EmergencyResponseDialogProps {
   admissionId: string;
+  patientLabel?: string;
   isOpen: boolean;
   onClose: () => void;
   onInitiated: () => void;
@@ -25,6 +27,7 @@ export const EmergencyResponseDialog: React.FC<EmergencyResponseDialogProps> = (
   isOpen,
   onClose,
   onInitiated,
+  patientLabel,
 }) => {
   const [category, setCategory] = useState<EmergencyResponseCategory>(
     EmergencyResponseCategory.OBSTETRIC_EMERGENCY,
@@ -52,12 +55,8 @@ export const EmergencyResponseDialog: React.FC<EmergencyResponseDialogProps> = (
       });
       onInitiated();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(
-        err.response?.data?.error?.message ||
-          err.message ||
-          'Failed to initiate emergency response',
-      );
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Failed to initiate emergency response'));
     } finally {
       setLoading(false);
     }
@@ -65,11 +64,14 @@ export const EmergencyResponseDialog: React.FC<EmergencyResponseDialogProps> = (
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent size="md">
         <DialogHeader>
           <div className="flex items-center gap-2 text-red-600">
             <Siren className="h-6 w-6 animate-pulse" />
             <DialogTitle>Mobilize Emergency Clinical Response Team</DialogTitle>
+            {patientLabel && (
+              <p className="font-mono text-xs font-semibold text-slate-700">{patientLabel}</p>
+            )}
           </div>
           <DialogDescription className="text-left text-xs">
             Initiate high-priority emergency protocol for acute maternal collapse, cord prolapse,

@@ -1,20 +1,8 @@
 import React from 'react';
-import { BirthOutcome, NewbornDischargeStatus, NewbornDto, NewbornSex } from '@lrms/shared';
+import { BirthOutcome, NewbornDischargeStatus, NewbornDto } from '@lrms/shared';
 import { Badge } from '../../../components/ui/badge.js';
 import { Button } from '../../../components/ui/button.js';
-import {
-  Activity,
-  Award,
-  Baby,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  Heart,
-  Plus,
-  Scale,
-  ShieldAlert,
-  UserCheck,
-} from 'lucide-react';
+import { Activity, Award, Baby, CheckCircle2, Plus } from 'lucide-react';
 import { ApgarScoreCard } from './ApgarScoreCard.js';
 import { formatColomboDateTime } from '../../../lib/datetime.js';
 import { humanizeEnum } from '../../../lib/labels.js';

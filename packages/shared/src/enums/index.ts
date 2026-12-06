@@ -4,24 +4,7 @@ export enum UserRole {
   NURSE_STAFF = 'NURSE_STAFF',
 }
 
-export enum BedFunctioningStatus {
-  FUNCTIONING = 'FUNCTIONING',
-  OUT_OF_SERVICE = 'OUT_OF_SERVICE',
-}
-
-export enum BedOccupancyStatus {
-  AVAILABLE = 'AVAILABLE',
-  OCCUPIED = 'OCCUPIED',
-  CLEANING = 'CLEANING',
-}
-
-export enum BedCleaningStatus {
-  CLEAN = 'CLEAN',
-  CLEANING_REQUIRED = 'CLEANING_REQUIRED',
-  IN_PROGRESS = 'IN_PROGRESS',
-}
-
-export enum BedDisplayStatus {
+export enum BedStatus {
   AVAILABLE = 'AVAILABLE',
   OCCUPIED = 'OCCUPIED',
   CLEANING = 'CLEANING',
@@ -128,12 +111,13 @@ export enum AlertReceiptState {
 }
 
 // Values carried by the alert:state socket event. TIMED_OUT is a warning on top of the
-// receipt state, not a fourth receipt state.
+// receipt state, not a fourth receipt state. REVERSED means a doctor undid the care plan change.
 export enum AlertStateChange {
   DISPATCHED = 'DISPATCHED',
   DELIVERED = 'DELIVERED',
   ACKNOWLEDGED = 'ACKNOWLEDGED',
   TIMED_OUT = 'TIMED_OUT',
+  REVERSED = 'REVERSED',
 }
 
 export enum AlertSeverity {
@@ -542,6 +526,12 @@ export enum LochiaType {
   RUBRA = 'RUBRA',
   SEROSA = 'SEROSA',
   ALBA = 'ALBA',
+}
+
+export enum BladderStatus {
+  VOIDED_NORMAL = 'VOIDED_NORMAL',
+  CATHETER_IN_SITU = 'CATHETER_IN_SITU',
+  DISTENDED_UNABLE_TO_VOID = 'DISTENDED_UNABLE_TO_VOID',
 }
 
 export enum NewbornGeneralCondition {

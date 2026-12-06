@@ -44,6 +44,16 @@ export function getColomboParts(date: Date = new Date()): {
   };
 }
 
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+// A plain date picked in the UI is a whole Colombo calendar day, and the end day is included.
+function parseCustomBoundary(value: string, isEnd: boolean): Date {
+  const match = DATE_ONLY.exec(value);
+  if (!match) return new Date(value);
+  const start = colomboDateToUtc(Number(match[1]), Number(match[2]), Number(match[3]));
+  return isEnd ? new Date(start.getTime() + 24 * 60 * 60 * 1000) : start;
+}
+
 /**
  * Resolves date range boundaries according to Asia/Colombo calendar days.
  * Start is inclusive, End is exclusive.
@@ -125,8 +135,8 @@ export function resolveDateRange(
     }
     case AnalyticsDateRangePreset.CUSTOM: {
       if (customStart && customEnd) {
-        currentStart = new Date(customStart);
-        currentEnd = new Date(customEnd);
+        currentStart = parseCustomBoundary(customStart, false);
+        currentEnd = parseCustomBoundary(customEnd, true);
       } else {
         currentStart = colomboDateToUtc(year, month, 1);
         currentEnd = new Date(now.getTime());

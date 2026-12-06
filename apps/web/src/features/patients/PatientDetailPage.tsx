@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { PatientDto, PatientPiiDto, Permission } from '@lrms/shared';
 import {
   fetchPatientMasterRecord,
@@ -10,7 +10,7 @@ import { PermissionGuard } from '../../components/auth/PermissionGuard.js';
 import { PageHeader, SectionCard } from '../../components/shared/HeadersAndCards.js';
 import { EmptyState } from '../../components/shared/FeedbackStates.js';
 import { AdmissionCategoryBadge } from '../../components/status/Badges.js';
-import { Button } from '../../components/ui/button.js';
+import { Button, LinkButton } from '../../components/ui/button.js';
 import { Badge } from '../../components/ui/badge.js';
 import { Input } from '../../components/ui/input.js';
 import { Label } from '../../components/ui/label.js';
@@ -157,12 +157,10 @@ export const PatientDetailPage: React.FC = () => {
   if (errorMsg || !patient) {
     return (
       <div className="p-4 sm:p-6 lg:p-8 space-y-4">
-        <Link to="/admissions">
-          <Button variant="outline" size="sm" className="text-xs">
-            <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
-            Back to Admissions
-          </Button>
-        </Link>
+        <LinkButton to="/admissions" variant="outline" size="sm" className="text-xs">
+          <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
+          Back to Admissions
+        </LinkButton>
         <EmptyState
           title="Patient Master Record Unavailable"
           description={
@@ -190,17 +188,15 @@ export const PatientDetailPage: React.FC = () => {
           </span>
         }
         action={
-          <Link to="/admissions">
-            <Button variant="outline" size="sm" className="text-xs">
-              <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
-              Back to Admissions
-            </Button>
-          </Link>
+          <LinkButton to="/admissions" variant="outline" size="sm" className="text-xs">
+            <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
+            Back to Admissions
+          </LinkButton>
         }
       />
 
       {/* Audited PII Disclosure Control */}
-      <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-4 shadow-xs">
+      <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-4 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start space-x-3">
             <Lock className="w-5 h-5 text-teal-800 shrink-0 mt-0.5" />
@@ -361,11 +357,14 @@ export const PatientDetailPage: React.FC = () => {
                     </div>
 
                     <div className="flex justify-end">
-                      <Link to={`/admissions/${adm.id}`}>
-                        <Button size="sm" variant="outline" className="h-7 text-xs">
-                          Open Admission Detail →
-                        </Button>
-                      </Link>
+                      <LinkButton
+                        to={`/admissions/${adm.id}`}
+                        size="sm"
+                        variant="outline"
+                        className="h-7 text-xs"
+                      >
+                        Open Admission Detail →
+                      </LinkButton>
                     </div>
                   </div>
                 ))}
@@ -409,7 +408,7 @@ export const PatientDetailPage: React.FC = () => {
 
       {/* Edit Optional PII Modal */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Update Optional Patient Identity

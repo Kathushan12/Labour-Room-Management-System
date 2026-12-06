@@ -1,14 +1,10 @@
 import React from 'react';
 import { PageHeader, StatCard, SectionCard } from '../../components/shared/HeadersAndCards.js';
 import { Stethoscope, BellRing, HeartPulse, Baby, AlertTriangle } from 'lucide-react';
-import {
-  AdmissionCategoryBadge,
-  AlertReceiptBadge,
-  RiskFlagChip,
-} from '../../components/status/Badges.js';
+import { CarePlanBadge, AlertReceiptBadge, RiskFlagChip } from '../../components/status/Badges.js';
 import { WardDutyStatusBanner } from './components/WardDutyStatusBanner.js';
 import { LockScreenAlertsBanner } from './components/LockScreenAlertsBanner.js';
-import { Button } from '../../components/ui/button.js';
+import { Button, LinkButton } from '../../components/ui/button.js';
 import { Link } from 'react-router-dom';
 import { useClinicalDashboardData } from './useClinicalDashboardData.js';
 import { categoryLabel, isPendingAlert, receiptStateOf } from '../alerts/alert-feed.js';
@@ -46,7 +42,7 @@ export const DoctorDashboard: React.FC = () => {
       )}
 
       {pendingAlerts.length > 0 && (
-        <div className="rounded-xl border border-red-300 bg-red-50/70 p-4 shadow-sm animate-in fade-in-50">
+        <div className="rounded-xl border border-red-300 bg-red-50/70 p-4 shadow-sm">
           <div className="flex flex-wrap items-start gap-3">
             <div className="rounded-full bg-red-100 p-2 text-red-600 shrink-0">
               <AlertTriangle className="h-5 w-5" />
@@ -115,11 +111,9 @@ export const DoctorDashboard: React.FC = () => {
             title="My Assigned Patient Admissions"
             description="Active admissions where you are the responsible doctor"
             action={
-              <Link to="/admissions">
-                <Button variant="outline" size="sm" className="text-xs">
-                  All Admissions
-                </Button>
-              </Link>
+              <LinkButton to="/admissions" variant="outline" size="sm" className="text-xs">
+                All Admissions
+              </LinkButton>
             }
           >
             <div className="space-y-3">
@@ -129,7 +123,7 @@ export const DoctorDashboard: React.FC = () => {
               {admissions.map((admission) => (
                 <div
                   key={admission.id}
-                  className="p-4 rounded-lg border border-slate-200 bg-white hover:border-teal-300 transition-colors shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="p-4 rounded-lg border border-slate-200 bg-white hover:border-teal-300 transition-colors shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -139,11 +133,12 @@ export const DoctorDashboard: React.FC = () => {
                       <span className="text-xs bg-slate-100 text-slate-700 font-medium px-2 py-0.5 rounded">
                         {admission.bedNumber || 'No Bed Assigned'}
                       </span>
-                      <AdmissionCategoryBadge category={admission.admissionCategory} />
+                      <CarePlanBadge carePlan={admission.currentCarePlan} />
                     </div>
                     <p className="text-xs text-slate-600">
-                      Admitted {formatColomboTime(admission.admittedAt)} &bull;{' '}
-                      {humanizeEnum(admission.currentCarePlan)}
+                      Admitted {formatColomboTime(admission.admittedAt)}
+                      {(admission.currentCarePlan as string) !== admission.admissionCategory &&
+                        ` • Admitted as ${humanizeEnum(admission.admissionCategory)}`}
                     </p>
                     <div className="flex flex-wrap gap-1 mt-1">
                       {admission.riskFlags
@@ -155,11 +150,14 @@ export const DoctorDashboard: React.FC = () => {
                   </div>
 
                   <div className="flex items-center space-x-2 shrink-0">
-                    <Link to={`/admissions/${admission.id}`}>
-                      <Button variant="default" size="sm" className="text-xs">
-                        Open Admission
-                      </Button>
-                    </Link>
+                    <LinkButton
+                      to={`/admissions/${admission.id}`}
+                      variant="default"
+                      size="sm"
+                      className="text-xs"
+                    >
+                      Open Admission
+                    </LinkButton>
                   </div>
                 </div>
               ))}

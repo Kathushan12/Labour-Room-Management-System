@@ -3,7 +3,7 @@ import {
   AdmissionCategory,
   AdmissionStatus,
   AmnioticFluid,
-  BedFunctioningStatus,
+  BedStatus,
   ContractionIntensity,
   FetalPosition,
   GlucoseUnit,
@@ -396,14 +396,11 @@ async function ensureBeds(ward: Ward, adminReq: RequestUser): Promise<Map<string
       await createBed(ward.id, { bedNumber }, adminReq, null, null);
       bed = await bedRepo.findOneOrFail({ where: { wardId: ward.id, bedNumber } });
     }
-    if (
-      OUT_OF_SERVICE_BEDS.has(bedNumber) &&
-      bed.functioningStatus !== BedFunctioningStatus.OUT_OF_SERVICE
-    ) {
+    if (OUT_OF_SERVICE_BEDS.has(bedNumber) && bed.status !== BedStatus.OUT_OF_SERVICE) {
       await updateBedMaintenance(
         bed.id,
         {
-          functioningStatus: BedFunctioningStatus.OUT_OF_SERVICE,
+          outOfService: true,
           reason: 'Scheduled maintenance (demo data)',
         },
         adminReq,

@@ -21,6 +21,7 @@ import { PermissionGuard } from '../../../components/auth/PermissionGuard.js';
 import { ReportExportDialog } from '../components/ReportExportDialog.js';
 import { Clock, Baby, HeartPulse, Info, Download } from 'lucide-react';
 import { humanizeEnum } from '../../../lib/labels.js';
+import { errorMessage } from '../../../services/api.js';
 
 export const AlosAnalyticsPage: React.FC = () => {
   const [filters, setFilters] = useState<AnalyticsFilterState>({
@@ -37,8 +38,8 @@ export const AlosAnalyticsPage: React.FC = () => {
     try {
       const res = await analyticsApi.getAlosAnalytics(filters);
       setData(res);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load ALOS analytics');
+    } catch (err) {
+      setError(errorMessage(err, 'Failed to load ALOS analytics'));
     } finally {
       setIsLoading(false);
     }
@@ -48,7 +49,7 @@ export const AlosAnalyticsPage: React.FC = () => {
     loadData();
   }, [loadData]);
 
-  const monthlyColumns: ColumnDef<any>[] = [
+  const monthlyColumns: ColumnDef<AlosAnalyticsDto['monthlyAlosTrends'][number]>[] = [
     { key: 'month', header: 'Reporting Month' },
     {
       key: 'maternalAlos',
@@ -97,7 +98,7 @@ export const AlosAnalyticsPage: React.FC = () => {
       />
 
       {/* Clinical Guidance Notice: Separate Maternal & Newborn Calculation */}
-      <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-4 text-xs text-teal-900 flex items-start space-x-3 shadow-xs">
+      <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-4 text-xs text-teal-900 flex items-start space-x-3 shadow-sm">
         <Info className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" />
         <div>
           <h4 className="font-bold text-teal-950">

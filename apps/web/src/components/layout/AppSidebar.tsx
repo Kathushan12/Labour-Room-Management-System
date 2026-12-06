@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { UserRole, Permission, ROLE_PERMISSIONS } from '@lrms/shared';
 import { useAuth } from '../../hooks/useAuth.js';
@@ -17,8 +17,8 @@ import {
   Stethoscope,
   Clock,
   Baby,
-  FileSpreadsheet,
   KeyRound,
+  X,
 } from 'lucide-react';
 import { Badge } from '../ui/badge.js';
 
@@ -46,6 +46,21 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   className,
 }) => {
   const [collapsed, setCollapsed] = useState(false);
+
+  // The open drawer behaves like a dialog: Esc closes it and the page behind does not scroll.
+  useEffect(() => {
+    if (!isMobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onMobileClose();
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [isMobileOpen, onMobileClose]);
   const { isAuthenticated, permissions } = useAuth();
 
   const effectivePermissions = isAuthenticated
@@ -220,7 +235,21 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             onClick={onMobileClose}
             aria-hidden="true"
           />
-          <div className="relative z-50 flex h-full w-72 max-w-[85vw] flex-col bg-slate-900 pt-safe shadow-xl">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Main menu"
+            className="relative z-50 flex h-full w-72 max-w-[85vw] flex-col bg-slate-900 pt-safe shadow-xl"
+          >
+            <button
+              type="button"
+              onClick={onMobileClose}
+              aria-label="Close menu"
+              autoFocus
+              className="absolute right-2 top-[calc(0.5rem+env(safe-area-inset-top))] z-10 flex h-11 w-11 items-center justify-center rounded-md text-slate-300 hover:bg-slate-800 hover:text-white"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
             {sidebarContent}
           </div>
         </div>

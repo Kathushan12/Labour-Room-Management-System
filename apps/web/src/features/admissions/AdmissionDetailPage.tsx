@@ -1,15 +1,15 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { useParams, Link, useSearchParams } from 'react-router-dom';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
 import {
   AdmissionDto,
   AdmissionStatus,
   BedAllocationHistoryDto,
-  BedDisplayStatus,
   BedDto,
-  BedFunctioningStatus,
+  BedStatus,
   Permission,
   RiskFlagDefinitionDto,
   RiskFlagKey,
+  UserRole,
 } from '@lrms/shared';
 import {
   fetchAdmissionDetail,
@@ -26,14 +26,15 @@ import {
 import { AdmissionStaffResponsibilityCard } from './components/AdmissionStaffResponsibilityCard.js';
 import { ClinicalObservationPanel } from '../observations/components/ClinicalObservationPanel.js';
 import { ClinicalCarePanel } from '../clinical-care/components/ClinicalCarePanel.js';
+import { EmergencyOverrideDialog } from '../clinical-care/components/EmergencyOverrideDialog.js';
 import { PostpartumDeliveryTab } from '../delivery/components/PostpartumDeliveryTab.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { PermissionGuard } from '../../components/auth/PermissionGuard.js';
 import { PageHeader, SectionCard, StatCard } from '../../components/shared/HeadersAndCards.js';
 import { PatientHeader } from '../../components/shared/PatientHeader.js';
 import { EmptyState } from '../../components/shared/FeedbackStates.js';
-import { AdmissionCategoryBadge, BedStatusBadge } from '../../components/status/Badges.js';
-import { Button } from '../../components/ui/button.js';
+import { BedStatusBadge, CarePlanBadge } from '../../components/status/Badges.js';
+import { Button, LinkButton } from '../../components/ui/button.js';
 import { Badge } from '../../components/ui/badge.js';
 import { Input } from '../../components/ui/input.js';
 import { Label } from '../../components/ui/label.js';
@@ -89,6 +90,19 @@ export const AdmissionDetailPage: React.FC = () => {
   const [riskDefinitions, setRiskDefinitions] = useState<RiskFlagDefinitionDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [accessDenied, setAccessDenied] = useState(false);
+  const [emergencyAccessOpen, setEmergencyAccessOpen] = useState(false);
+  const tabBarRef = useRef<HTMLDivElement>(null);
+  const [moreTabsRight, setMoreTabsRight] = useState(false);
+  const updateTabCue = useCallback(() => {
+    const el = tabBarRef.current;
+    if (el) setMoreTabsRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+  useEffect(() => {
+    updateTabCue();
+    window.addEventListener('resize', updateTabCue);
+    return () => window.removeEventListener('resize', updateTabCue);
+  }, [admission, loading, updateTabCue]);
 
   // Risk-flag update dialog state
   const [flagsOpen, setFlagsOpen] = useState(false);
@@ -129,10 +143,12 @@ export const AdmissionDetailPage: React.FC = () => {
     if (!id) return;
     setLoading(true);
     setErrorMsg(null);
+    setAccessDenied(false);
     try {
       const res = await fetchAdmissionDetail(id);
       if (!res.success || !res.data) {
         setErrorMsg(res.error?.message || 'Unable to load admission detail.');
+        setAccessDenied(res.error?.code === 'PATIENT_ACCESS_DENIED');
       } else {
         setAdmission(res.data);
         await loadBedHistory(res.data.id);
@@ -163,13 +179,7 @@ export const AdmissionDetailPage: React.FC = () => {
     try {
       const res = await fetchBedsByWard(admission.wardId);
       if (res.success && res.data) {
-        setAvailableBeds(
-          res.data.items.filter(
-            (b) =>
-              b.functioningStatus === BedFunctioningStatus.FUNCTIONING &&
-              b.displayStatus === BedDisplayStatus.AVAILABLE,
-          ),
-        );
+        setAvailableBeds(res.data.items.filter((b) => b.status === BedStatus.AVAILABLE));
       }
     } catch {
       // Fallback
@@ -323,16 +333,37 @@ export const AdmissionDetailPage: React.FC = () => {
   if (errorMsg || !admission) {
     return (
       <div className="p-4 sm:p-6 lg:p-8 space-y-4">
-        <Link to="/admissions">
-          <Button variant="outline" size="sm" className="text-xs">
-            <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
-            Back to Admissions
-          </Button>
-        </Link>
+        <LinkButton to="/admissions" variant="outline" size="sm" className="text-xs">
+          <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
+          Back to Admissions
+        </LinkButton>
         <EmptyState
           title="Admission Record Unavailable"
           description={errorMsg || 'Admission record could not be retrieved.'}
         />
+        {accessDenied && role === UserRole.DOCTOR && id && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 space-y-3 text-sm text-rose-900">
+            <p>
+              In an emergency you can open this record without being assigned. You must give a
+              reason, access lasts for a limited time, and the access is recorded in the audit log.
+            </p>
+            <Button
+              variant="destructive"
+              onClick={() => setEmergencyAccessOpen(true)}
+              data-testid="btn-request-emergency-access"
+            >
+              Request emergency access
+            </Button>
+            {emergencyAccessOpen && (
+              <EmergencyOverrideDialog
+                admissionId={id}
+                isOpen={emergencyAccessOpen}
+                onClose={() => setEmergencyAccessOpen(false)}
+                onOverrideGranted={loadDetail}
+              />
+            )}
+          </div>
+        )}
       </div>
     );
   }
@@ -343,7 +374,12 @@ export const AdmissionDetailPage: React.FC = () => {
         refId={admission.admissionReferenceId}
         bedNumber={activeBedAllocation?.bedNumber}
       >
-        <AdmissionCategoryBadge category={admission.admissionCategory} />
+        <CarePlanBadge carePlan={admission.currentCarePlan} />
+        {(admission.currentCarePlan as string) !== admission.admissionCategory && (
+          <span className="text-xs text-muted-foreground">
+            Admitted as {humanizeEnum(admission.admissionCategory)}
+          </span>
+        )}
       </PatientHeader>
       <PageHeader
         title={`Admission Record: ${admission.admissionReferenceId}`}
@@ -353,25 +389,22 @@ export const AdmissionDetailPage: React.FC = () => {
           { label: 'Admissions', href: '/admissions' },
           { label: admission.admissionReferenceId, active: true },
         ]}
-        badge={<AdmissionCategoryBadge category={admission.admissionCategory} />}
+        badge={<CarePlanBadge carePlan={admission.currentCarePlan} />}
         action={
           <div className="flex flex-wrap items-center gap-2">
-            <Link to="/admissions">
-              <Button size="sm" variant="outline" className="text-xs">
-                <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
-                Register
-              </Button>
-            </Link>
+            <LinkButton to="/admissions" size="sm" variant="outline" className="text-xs">
+              <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
+              Register
+            </LinkButton>
             <PermissionGuard permission={Permission.PATIENTS_VIEW}>
               {admission.patientId && (
-                <Link to={`/patients/${admission.patientId}`}>
-                  <Button
-                    size="sm"
-                    className="bg-teal-700 hover:bg-teal-800 text-white text-xs font-medium"
-                  >
-                    Open Patient Master Record
-                  </Button>
-                </Link>
+                <LinkButton
+                  to={`/patients/${admission.patientId}`}
+                  size="sm"
+                  className="bg-teal-700 hover:bg-teal-800 text-white text-xs font-medium"
+                >
+                  Open Patient Master Record
+                </LinkButton>
               )}
             </PermissionGuard>
           </div>
@@ -379,7 +412,7 @@ export const AdmissionDetailPage: React.FC = () => {
       />
 
       {/* Core Metadata Summary */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           title="Reference ID"
           value={admission.admissionReferenceId}
@@ -405,7 +438,13 @@ export const AdmissionDetailPage: React.FC = () => {
         <StatCard
           title="Bed Allocation"
           value={activeBedAllocation ? activeBedAllocation.bedNumber : 'None'}
-          subtitle={activeBedAllocation ? 'Currently occupied' : 'Awaiting physical bed'}
+          subtitle={
+            activeBedAllocation
+              ? 'Currently occupied'
+              : admission.status === AdmissionStatus.ADMITTED
+                ? 'Awaiting physical bed'
+                : 'Bed released'
+          }
           icon={<BedDouble className="w-5 h-5 text-teal-600" />}
         />
       </div>
@@ -475,7 +514,7 @@ export const AdmissionDetailPage: React.FC = () => {
                         </span>
                       </div>
                     </div>
-                    <BedStatusBadge displayStatus={BedDisplayStatus.OCCUPIED} />
+                    <BedStatusBadge status={BedStatus.OCCUPIED} />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] pt-1 border-t border-teal-100 text-teal-900">
@@ -491,7 +530,7 @@ export const AdmissionDetailPage: React.FC = () => {
                     </div>
                   </div>
                 </div>
-              ) : (
+              ) : admission.status === AdmissionStatus.ADMITTED ? (
                 <div className="p-3.5 rounded-lg border border-amber-200 bg-amber-50 text-amber-900 flex items-start space-x-3">
                   <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <div>
@@ -502,6 +541,10 @@ export const AdmissionDetailPage: React.FC = () => {
                     </p>
                   </div>
                 </div>
+              ) : (
+                <p className="text-xs text-slate-600">
+                  Admission closed; the bed was released. See the bed stay history below.
+                </p>
               )}
 
               {/* Bed Allocation History for this Admission */}
@@ -655,62 +698,82 @@ export const AdmissionDetailPage: React.FC = () => {
             </div>
           </SectionCard>
 
-          <AdmissionStaffResponsibilityCard admissionId={admission.id} wardId={admission.wardId} />
+          <AdmissionStaffResponsibilityCard
+            admissionId={admission.id}
+            wardId={admission.wardId}
+            patientLabel={`${admission.admissionReferenceId} · ${activeBedAllocation?.bedNumber ? `Bed ${activeBedAllocation.bedNumber}` : 'No bed'}`}
+          />
         </div>
       </div>
 
       {/* Clinical Subsystems: Surveillance, Partograph, Care Plans & Escalations */}
       <div className="mt-8 space-y-6">
-        <div
-          role="tablist"
-          className="-mx-4 flex gap-5 overflow-x-auto border-b border-slate-200 px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={clinicalTab === 'care-plan'}
-            onClick={() => setClinicalTab('care-plan')}
-            className={`min-h-[44px] shrink-0 whitespace-nowrap pb-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-colors ${
-              clinicalTab === 'care-plan'
-                ? 'border-primary text-primary'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
+        <div className="relative">
+          <div
+            ref={tabBarRef}
+            onScroll={updateTabCue}
+            role="tablist"
+            className="-mx-4 flex gap-5 overflow-x-auto border-b border-slate-200 px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
           >
-            <Sparkles className="h-4 w-4" />
-            Care Plan, Escalation & Emergency Response
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={clinicalTab === 'observations'}
-            onClick={() => setClinicalTab('observations')}
-            className={`min-h-[44px] shrink-0 whitespace-nowrap pb-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-colors ${
-              clinicalTab === 'observations'
-                ? 'border-primary text-primary'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            <Activity className="h-4 w-4" />
-            Observations & Partograph
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={clinicalTab === 'delivery'}
-            onClick={() => setClinicalTab('delivery')}
-            className={`min-h-[44px] shrink-0 whitespace-nowrap pb-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-colors ${
-              clinicalTab === 'delivery'
-                ? 'border-primary text-primary'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            <Baby className="h-4 w-4" />
-            Delivery, Newborn & Postpartum
-          </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={clinicalTab === 'care-plan'}
+              onClick={() => setClinicalTab('care-plan')}
+              className={`min-h-[44px] shrink-0 whitespace-nowrap pb-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-colors ${
+                clinicalTab === 'care-plan'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Sparkles className="h-4 w-4" />
+              Care Plan, Escalation & Emergency Response
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={clinicalTab === 'observations'}
+              onClick={() => setClinicalTab('observations')}
+              className={`min-h-[44px] shrink-0 whitespace-nowrap pb-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-colors ${
+                clinicalTab === 'observations'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Activity className="h-4 w-4" />
+              Observations & Partograph
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={clinicalTab === 'delivery'}
+              onClick={() => setClinicalTab('delivery')}
+              className={`min-h-[44px] shrink-0 whitespace-nowrap pb-3 text-sm font-bold flex items-center gap-2 border-b-2 transition-colors ${
+                clinicalTab === 'delivery'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Baby className="h-4 w-4" />
+              Delivery, Newborn & Postpartum
+            </button>
+          </div>
+          {moreTabsRight && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 -right-4 w-12 bg-gradient-to-l from-slate-50 to-transparent sm:right-0"
+            />
+          )}
         </div>
 
         {clinicalTab === 'care-plan' && (
-          <ClinicalCarePanel admissionId={admission.id} userRole={role || undefined} />
+          <ClinicalCarePanel
+            admissionId={admission.id}
+            userRole={role || undefined}
+            admissionReferenceId={admission.admissionReferenceId}
+            bedNumber={activeBedAllocation?.bedNumber}
+            isActive={admission.status === AdmissionStatus.ADMITTED}
+          />
         )}
 
         {clinicalTab === 'observations' && <ClinicalObservationPanel admissionId={admission.id} />}
@@ -722,13 +785,14 @@ export const AdmissionDetailPage: React.FC = () => {
             admissionReferenceId={admission.admissionReferenceId}
             bedNumber={activeBedAllocation?.bedNumber}
             userRole={role || undefined}
+            isActive={admission.status === AdmissionStatus.ADMITTED}
           />
         )}
       </div>
 
       {/* Allocate Bed Dialog */}
       <Dialog open={allocateOpen} onOpenChange={setAllocateOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Allocate Bed — {admission.admissionReferenceId}
@@ -756,7 +820,7 @@ export const AdmissionDetailPage: React.FC = () => {
               <select
                 id="allocate-bed-select"
                 aria-label="Available Functioning Bed"
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-xs focus:border-teal-500 focus:outline-none"
+                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-sm focus:border-teal-500 focus:outline-none"
                 value={selectedBedId}
                 onChange={(e) => setSelectedBedId(e.target.value)}
                 required
@@ -814,7 +878,7 @@ export const AdmissionDetailPage: React.FC = () => {
 
       {/* Transfer Bed Dialog */}
       <Dialog open={transferOpen} onOpenChange={setTransferOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Transfer Bed — {admission.admissionReferenceId}
@@ -852,7 +916,7 @@ export const AdmissionDetailPage: React.FC = () => {
               <select
                 id="transfer-target-select"
                 aria-label="Target Available Bed"
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-xs focus:border-teal-500 focus:outline-none"
+                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-sm focus:border-teal-500 focus:outline-none"
                 value={targetBedId}
                 onChange={(e) => setTargetBedId(e.target.value)}
                 required
@@ -909,7 +973,7 @@ export const AdmissionDetailPage: React.FC = () => {
 
       {/* Release Bed Dialog */}
       <Dialog open={releaseOpen} onOpenChange={setReleaseOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Release Bed {activeBedAllocation?.bedNumber}
@@ -974,10 +1038,11 @@ export const AdmissionDetailPage: React.FC = () => {
 
       {/* Risk Flag Update Dialog */}
       <Dialog open={flagsOpen} onOpenChange={setFlagsOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent size="lg">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Update Clinical Risk Flags — {admission.admissionReferenceId}
+              {activeBedAllocation?.bedNumber ? ` · Bed ${activeBedAllocation.bedNumber}` : ''}
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-600">
               All additions and removals are preserved chronologically in admission audit history.

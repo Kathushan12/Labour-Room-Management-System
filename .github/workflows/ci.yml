@@ -2,7 +2,7 @@ name: CI Pipeline
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
     branches: [main]
 
@@ -30,6 +30,7 @@ jobs:
       NODE_ENV: test
       PORT: 4000
       DATABASE_URL: postgresql://postgres:postgres_dev_password@localhost:5432/lrms_test
+      INTEGRATION_DATABASE_URL: postgresql://postgres:postgres_dev_password@localhost:5432/lrms_test
       WEB_ORIGIN: http://localhost:5173
       LOG_LEVEL: fatal
       VITE_API_BASE_URL: http://localhost:4000/api/v1

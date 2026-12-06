@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import {
   OnDutyStaffSummaryDto,
   StaffOnDutyStatus,
@@ -11,7 +10,7 @@ import { staffAssignmentsApi } from '../../../services/staff-assignments.api.js'
 import { fetchWards } from '../../../services/wards.api.js';
 import { useAuth } from '../../../hooks/useAuth.js';
 import { OnDutyStatusBadge } from '../../../components/status/Badges.js';
-import { Button } from '../../../components/ui/button.js';
+import { LinkButton } from '../../../components/ui/button.js';
 import { AlertCircle, Calendar, HeartPulse, Stethoscope, Users, ArrowRight } from 'lucide-react';
 import { humanizeEnum } from '../../../lib/labels.js';
 
@@ -101,17 +100,16 @@ export const WardDutyStatusBanner: React.FC = () => {
         </div>
 
         <div className="flex items-center space-x-2">
-          <Link to="/shifts">
-            <Button
-              variant="outline"
-              size="sm"
-              className="text-xs text-slate-700 border-slate-300 hover:bg-slate-50 font-medium"
-            >
-              <Calendar className="w-3.5 h-3.5 mr-1 text-teal-700" />
-              Duty Roster & Shifts
-              <ArrowRight className="w-3 h-3 ml-1" />
-            </Button>
-          </Link>
+          <LinkButton
+            to="/shifts"
+            variant="outline"
+            size="sm"
+            className="text-xs text-slate-700 border-slate-300 hover:bg-slate-50 font-medium"
+          >
+            <Calendar className="w-3.5 h-3.5 mr-1 text-teal-700" />
+            Duty Roster & Shifts
+            <ArrowRight className="w-3 h-3 ml-1" />
+          </LinkButton>
         </div>
       </div>
 
@@ -127,15 +125,14 @@ export const WardDutyStatusBanner: React.FC = () => {
               primary nurse.
             </div>
           </div>
-          <Link to="/admissions">
-            <Button
-              size="sm"
-              variant="outline"
-              className="text-xs bg-white text-amber-900 border-amber-300 hover:bg-amber-100 h-7 px-2.5"
-            >
-              Review Admissions
-            </Button>
-          </Link>
+          <LinkButton
+            to="/admissions"
+            size="sm"
+            variant="outline"
+            className="text-xs bg-white text-amber-900 border-amber-300 hover:bg-amber-100 h-7 px-2.5"
+          >
+            Review Admissions
+          </LinkButton>
         </div>
       )}
     </div>

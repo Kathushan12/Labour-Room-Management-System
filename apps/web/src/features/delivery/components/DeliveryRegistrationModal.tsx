@@ -25,6 +25,7 @@ interface DeliveryRegistrationModalProps {
   nurses: StaffOption[];
   defaultDoctorId: string;
   defaultMidwifeId: string;
+  patientLabel?: string;
 }
 
 export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps> = ({
@@ -36,17 +37,18 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
   nurses,
   defaultDoctorId,
   defaultMidwifeId,
+  patientLabel,
 }) => {
   const isEditing = Boolean(existingDelivery);
 
   const [deliveryTimestamp, setDeliveryTimestamp] = useState('');
-  const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>(DeliveryMode.NORMAL);
+  const [deliveryMode, setDeliveryMode] = useState<DeliveryMode | ''>('');
   const [deliveryLocation, setDeliveryLocation] = useState('Ward 18 - Labour Room');
   const [attendingDoctorId, setAttendingDoctorId] = useState('');
   const [responsibleMidwifeId, setResponsibleMidwifeId] = useState('');
-  const [estimatedBloodLossMl, setEstimatedBloodLossMl] = useState<string>('250');
-  const [perinealTraumaStatus, setPerinealTraumaStatus] = useState('Intact');
-  const [placentaStatus, setPlacentaStatus] = useState('Complete');
+  const [estimatedBloodLossMl, setEstimatedBloodLossMl] = useState<string>('');
+  const [perinealTraumaStatus, setPerinealTraumaStatus] = useState('');
+  const [placentaStatus, setPlacentaStatus] = useState('');
   const [clinicalNotes, setClinicalNotes] = useState('');
   const [amendmentReason, setAmendmentReason] = useState('');
 
@@ -55,6 +57,7 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
   const [timeError, setTimeError] = useState<string | null>(null);
   const [doctorError, setDoctorError] = useState<string | null>(null);
   const [lossError, setLossError] = useState<string | null>(null);
+  const [modeError, setModeError] = useState<string | null>(null);
 
   useEffect(() => {
     if (existingDelivery) {
@@ -72,19 +75,19 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
           ? String(existingDelivery.estimatedBloodLossMl)
           : '',
       );
-      setPerinealTraumaStatus(existingDelivery.perinealTraumaStatus || 'Intact');
-      setPlacentaStatus(existingDelivery.placentaStatus || 'Complete');
+      setPerinealTraumaStatus(existingDelivery.perinealTraumaStatus || '');
+      setPlacentaStatus(existingDelivery.placentaStatus || '');
       setClinicalNotes(existingDelivery.clinicalNotes || '');
       setAmendmentReason('');
     } else {
       setDeliveryTimestamp(toColomboInput());
-      setDeliveryMode(DeliveryMode.NORMAL);
+      setDeliveryMode('');
       setDeliveryLocation('Ward 18 - Labour Room');
       setAttendingDoctorId(defaultDoctorId);
       setResponsibleMidwifeId(defaultMidwifeId);
-      setEstimatedBloodLossMl('250');
-      setPerinealTraumaStatus('Intact');
-      setPlacentaStatus('Complete');
+      setEstimatedBloodLossMl('');
+      setPerinealTraumaStatus('');
+      setPlacentaStatus('');
       setClinicalNotes('');
       setAmendmentReason('');
     }
@@ -92,6 +95,7 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
     setTimeError(null);
     setDoctorError(null);
     setLossError(null);
+    setModeError(null);
   }, [existingDelivery, open, defaultDoctorId, defaultMidwifeId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -106,6 +110,7 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
         ? 'The delivery time cannot be in the future.'
         : null;
     const doctorProblem = attendingDoctorId ? null : 'Select the attending doctor.';
+    const modeProblem = deliveryMode ? null : 'Select the delivery mode.';
     const lossProblem =
       bloodLoss !== undefined && (isNaN(bloodLoss) || bloodLoss < 0 || bloodLoss > 10000)
         ? 'Enter blood loss as a whole number from 0 to 10,000 mL.'
@@ -113,7 +118,8 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
     setTimeError(timeProblem);
     setDoctorError(doctorProblem);
     setLossError(lossProblem);
-    if (timeProblem || doctorProblem || lossProblem) return;
+    setModeError(modeProblem);
+    if (timeProblem || doctorProblem || lossProblem || !deliveryMode) return;
 
     try {
       setSubmitting(true);
@@ -125,8 +131,8 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
           attendingDoctorId,
           responsibleMidwifeId: responsibleMidwifeId || null,
           estimatedBloodLossMl: bloodLoss,
-          perinealTraumaStatus,
-          placentaStatus,
+          perinealTraumaStatus: perinealTraumaStatus || null,
+          placentaStatus: placentaStatus || null,
           clinicalNotes: clinicalNotes || null,
           amendmentReason: amendmentReason || undefined,
         });
@@ -138,8 +144,8 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
           attendingDoctorId,
           responsibleMidwifeId: responsibleMidwifeId || null,
           estimatedBloodLossMl: bloodLoss,
-          perinealTraumaStatus,
-          placentaStatus,
+          perinealTraumaStatus: perinealTraumaStatus || null,
+          placentaStatus: placentaStatus || null,
           clinicalNotes: clinicalNotes || null,
         });
       }
@@ -154,11 +160,14 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+      <DialogContent size="xl">
         <DialogHeader>
           <DialogTitle className="text-base font-bold text-slate-900 dark:text-slate-100">
             {isEditing ? 'Amend Delivery Record' : 'Record Delivery Event'}
           </DialogTitle>
+          {patientLabel && (
+            <p className="font-mono text-xs font-semibold text-slate-700">{patientLabel}</p>
+          )}
           <DialogDescription className="text-xs text-muted-foreground">
             Labour Room Ward 18 delivery event details, obstetric team attribution, and blood loss.
           </DialogDescription>
@@ -189,14 +198,20 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
             <div className="space-y-1.5">
               <Label className="text-xs">Delivery Mode *</Label>
               <select
+                id="delivery-mode"
                 value={deliveryMode}
-                onChange={(e) => setDeliveryMode(e.target.value as DeliveryMode)}
+                onChange={(e) => setDeliveryMode(e.target.value as DeliveryMode | '')}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
+                {...errorProps('delivery-mode', modeError)}
               >
+                <option value="" disabled>
+                  Select delivery mode
+                </option>
                 <option value={DeliveryMode.NORMAL}>Normal</option>
                 <option value={DeliveryMode.ASSISTED}>Assisted</option>
                 <option value={DeliveryMode.CESAREAN}>Cesarean</option>
               </select>
+              <FieldError id="delivery-mode-error" message={modeError} />
             </div>
           </div>
 
@@ -234,7 +249,7 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
                 max="10000"
                 value={estimatedBloodLossMl}
                 onChange={(e) => setEstimatedBloodLossMl(e.target.value)}
-                placeholder="250"
+                placeholder="mL"
                 className="text-xs"
                 {...errorProps('delivery-blood-loss', lossError)}
               />
@@ -242,8 +257,11 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Perineal Trauma</Label>
+              <Label htmlFor="delivery-registration-perineal-trauma" className="text-xs">
+                Perineal Trauma
+              </Label>
               <Input
+                id="delivery-registration-perineal-trauma"
                 type="text"
                 value={perinealTraumaStatus}
                 onChange={(e) => setPerinealTraumaStatus(e.target.value)}
@@ -253,8 +271,11 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Placenta Status</Label>
+              <Label htmlFor="delivery-registration-placenta-status" className="text-xs">
+                Placenta Status
+              </Label>
               <Input
+                id="delivery-registration-placenta-status"
                 type="text"
                 value={placentaStatus}
                 onChange={(e) => setPlacentaStatus(e.target.value)}
@@ -265,8 +286,11 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Delivery Location</Label>
+            <Label htmlFor="delivery-registration-delivery-location" className="text-xs">
+              Delivery Location
+            </Label>
             <Input
+              id="delivery-registration-delivery-location"
               type="text"
               value={deliveryLocation}
               onChange={(e) => setDeliveryLocation(e.target.value)}
@@ -275,8 +299,11 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Clinical Notes</Label>
+            <Label htmlFor="delivery-registration-clinical-notes" className="text-xs">
+              Clinical Notes
+            </Label>
             <textarea
+              id="delivery-registration-clinical-notes"
               rows={2}
               value={clinicalNotes}
               onChange={(e) => setClinicalNotes(e.target.value)}
@@ -287,10 +314,14 @@ export const DeliveryRegistrationModal: React.FC<DeliveryRegistrationModalProps>
 
           {isEditing && (
             <div className="space-y-1.5 p-3 rounded-lg bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900">
-              <Label className="text-xs text-amber-900 dark:text-amber-300 font-semibold">
+              <Label
+                htmlFor="delivery-registration-amendment-justification-requir"
+                className="text-xs text-amber-900 dark:text-amber-300 font-semibold"
+              >
                 Amendment Justification (Required if record was finalized)
               </Label>
               <Input
+                id="delivery-registration-amendment-justification-requir"
                 type="text"
                 value={amendmentReason}
                 onChange={(e) => setAmendmentReason(e.target.value)}

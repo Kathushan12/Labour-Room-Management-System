@@ -59,7 +59,7 @@ Each feature maps to a user requirement (UR) in the Software Requirements Specif
 | UR-8 | Delivery, discharge and bed turnover | Delivery mode and time, newborn record and APGAR score, postpartum checks, discharge or transfer with a destination. On discharge the bed moves to Cleaning, then back to Available.                                                                                                          |
 | UR-9 | Reports and audit log                | Admissions, bed use, average length of stay, cleaning time and alert response times, without patient identities. Export as CSV or a printable page. Important actions are written to an audit log that cannot be edited.                                                                      |
 
-The ward's alert timeout (default 120 seconds, adjustable by the administrator) and observation
+The ward's alert timeout (default 180 seconds, adjustable by the administrator) and observation
 intervals are still to be confirmed with Ward 18 staff (SRS Appendix C). Clinical thresholds used
 for highlighting come from SRS REQ-5.4 and must be confirmed with ward staff before clinical use.
 
@@ -70,6 +70,8 @@ for highlighting come from SRS REQ-5.4 and must be confirmed with ward staff bef
 | Nurse / Midwife    | Phone or tablet at the bedside | Admission, bed allocation, observations, escalation, discharge, bed cleaning                                         |
 | Doctor             | Phone (often off-site) or PC   | Assigned patients, observations, escalation, acknowledging alerts                                                    |
 | Ward administrator | Desktop                        | Beds, staff accounts, shifts, alert settings, reports, audit log. No access to patient personal or clinical details. |
+
+Step-by-step instructions for each role are in the [user guide](USER_GUIDE.md).
 
 ## Architecture
 
@@ -280,19 +282,31 @@ pnpm run test
 pnpm run build
 ```
 
-API unit tests use Vitest and live in `apps/api/tests/unit/`. So far they cover the admission and
-escalation services. For a coverage report of the service layer (text summary, plus HTML and lcov
-in `apps/api/coverage/`):
+API unit tests use Vitest and live in `apps/api/tests/unit/` (494 tests in 40 files). They cover the
+services for admission and triage, risk flags, beds and bed allocation, observations and the
+partograph, escalation and doctor alerts, emergency access and emergency response, care plans,
+surgical review, delivery, newborns and discharge, care teams, ward rosters, shifts and handover,
+staff accounts, patient identity, notifications, reports and the audit log, plus patient access
+rules, role permissions, account lockout, request validation and web push. For a
+coverage report of the service layer (text summary, plus HTML and lcov in `apps/api/coverage/`):
 
 ```powershell
 pnpm --filter @lrms/api test:coverage
 ```
 
+API integration tests (`apps/api/tests/integration/`, 13 tests) run the real API against an empty
+PostgreSQL database that they rebuild from the migrations on every run. They are skipped unless
+`INTEGRATION_DATABASE_URL` names a database ending in `_it` or `_test`; CI sets it.
+
+```powershell
+$env:INTEGRATION_DATABASE_URL = "postgresql://<user>:<password>@127.0.0.1:5433/lrms_it"
+pnpm --filter @lrms/api test:integration
+```
+
 The browser checks in `apps/web/e2e/` (phone layout and usability) need Playwright installed
 separately; see the comment at the top of each script.
 
-Tests for the other services are still being added. The SRS target is at least 70% coverage of the
-service layer.
+Service-layer line coverage is about 82% (6 December 2026), above the SRS target of 70%.
 
 ## Security and privacy
 
@@ -319,14 +333,18 @@ Report a security problem directly to a team member, not in a public issue.
 
 ## Project status and known gaps
 
-All nine SRS feature groups are implemented. Work in progress before any pilot:
+All nine SRS feature groups are implemented and tested; see the
+[test report](documentation/test-report.md) and [traceability matrix](documentation/traceability.md).
+Delivery documents (installation, runbook, downtime procedure, hazard log, handover and more) are in
+[`documentation/`](documentation/README.md); the REST API is listed in [API_REFERENCE.md](API_REFERENCE.md).
 
-- More automated tests (other services, API integration, browser flows) toward the SRS coverage
-  target.
-- Bed status stored as one value (SRS REQ-2.2) and remaining status columns as PostgreSQL enums.
-- Remaining dependency security updates (SRS SEC-9).
-- API collection for the REST endpoints.
-- Hosting with HTTPS, daily backups and a tested restore.
+Before any pilot:
+
+- Hosting with HTTPS (also needed for alerts on locked phones), daily backups and a tested restore.
+- Load and soak testing of alerts; checks on the ward's own PCs and doctors' phones.
+- Remaining dependency security updates (SRS SEC-9). `pnpm audit` reports no high or critical
+  issues; the remaining moderate ones are in the test runner and in file-matching libraries
+  that run at start-up, not in request handling.
 - Hospital approval, clinical safety review and user acceptance testing with Ward 18 staff.
 
 ## Team

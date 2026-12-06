@@ -38,16 +38,10 @@ export const MaternalDischargeModal: React.FC<MaternalDischargeModalProps> = ({
   hasActiveBed,
   onSubmit,
 }) => {
-  const [dischargeDestination, setDischargeDestination] = useState<DischargeDestination>(
-    DischargeDestination.POSTNATAL,
-  );
-  const [maternalCondition, setMaternalCondition] = useState('Stable, afebrile, lochia normal');
-  const [dischargeSummary, setDischargeSummary] = useState(
-    'Uncomplicated delivery and satisfactory postpartum recovery. Vitals stable.',
-  );
-  const [followUpInstructions, setFollowUpInstructions] = useState(
-    'Postnatal clinic review in 2 weeks at MOH. Return immediately if fever or heavy bleeding.',
-  );
+  const [dischargeDestination, setDischargeDestination] = useState<DischargeDestination | ''>('');
+  const [maternalCondition, setMaternalCondition] = useState('');
+  const [dischargeSummary, setDischargeSummary] = useState('');
+  const [followUpInstructions, setFollowUpInstructions] = useState('');
   const [confirming, setConfirming] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
@@ -72,6 +66,11 @@ export const MaternalDischargeModal: React.FC<MaternalDischargeModalProps> = ({
       }
       if (!followUpInstructions || followUpInstructions.trim().length < 5) {
         setErrorMsg('Follow-up instructions must be at least 5 characters.');
+        return;
+      }
+
+      if (!dischargeDestination) {
+        setErrorMsg('Select the discharge or transfer destination.');
         return;
       }
 
@@ -101,7 +100,7 @@ export const MaternalDischargeModal: React.FC<MaternalDischargeModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent size="lg">
         <DialogHeader>
           <DialogTitle className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
@@ -134,7 +133,11 @@ export const MaternalDischargeModal: React.FC<MaternalDischargeModalProps> = ({
                 setConfirming(false);
               }}
               className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
+              required
             >
+              <option value="" disabled>
+                Select
+              </option>
               {Object.values(DischargeDestination).map((d) => (
                 <option key={d} value={d}>
                   {DESTINATION_LABELS[d]}
@@ -144,8 +147,11 @@ export const MaternalDischargeModal: React.FC<MaternalDischargeModalProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Maternal Condition at Discharge (Max 50 chars) *</Label>
+            <Label htmlFor="maternal-discharge-maternal-condition-at-discharg" className="text-xs">
+              Maternal Condition at Discharge (Max 50 chars) *
+            </Label>
             <Input
+              id="maternal-discharge-maternal-condition-at-discharg"
               type="text"
               maxLength={50}
               value={maternalCondition}
@@ -157,8 +163,11 @@ export const MaternalDischargeModal: React.FC<MaternalDischargeModalProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Clinical Discharge Summary *</Label>
+            <Label htmlFor="maternal-discharge-clinical-discharge-summary" className="text-xs">
+              Clinical Discharge Summary *
+            </Label>
             <textarea
+              id="maternal-discharge-clinical-discharge-summary"
               rows={3}
               value={dischargeSummary}
               onChange={(e) => setDischargeSummary(e.target.value)}
@@ -169,8 +178,11 @@ export const MaternalDischargeModal: React.FC<MaternalDischargeModalProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Follow-Up & Emergency Instructions *</Label>
+            <Label htmlFor="maternal-discharge-follow-up-emergency-instructio" className="text-xs">
+              Follow-Up & Emergency Instructions *
+            </Label>
             <textarea
+              id="maternal-discharge-follow-up-emergency-instructio"
               rows={2}
               value={followUpInstructions}
               onChange={(e) => setFollowUpInstructions(e.target.value)}
@@ -193,7 +205,8 @@ export const MaternalDischargeModal: React.FC<MaternalDischargeModalProps> = ({
               className="p-3 bg-red-50 border border-red-300 rounded-lg text-xs text-red-900"
             >
               <strong>Confirm discharge of {admissionReferenceId}</strong> to{' '}
-              {DESTINATION_LABELS[dischargeDestination]}? The admission becomes read-only.
+              {dischargeDestination && DESTINATION_LABELS[dischargeDestination]}? The admission
+              becomes read-only.
             </div>
           )}
 

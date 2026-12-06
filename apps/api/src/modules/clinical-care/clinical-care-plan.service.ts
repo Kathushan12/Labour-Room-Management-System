@@ -1,5 +1,6 @@
-import { DataSource } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
 import {
+  AdmissionStatus,
   CarePlanLifecycleState,
   CarePlanReviewOutcome,
   ClinicalCarePlanDto,
@@ -25,15 +26,24 @@ import {
 import { RequestUser } from '../../common/middleware/auth.middleware.js';
 import { NotFoundError, ConflictError, ForbiddenError } from '../../common/errors/auth.errors.js';
 import { toCarePlanDto, toCarePlanReviewDto } from './clinical-care.dto.js';
+import { colomboYearMonth, nextReferenceNumber } from '../../common/reference-number.js';
 
 export class ClinicalCarePlanService {
   constructor(private dataSource: DataSource = AppDataSource) {}
 
-  private async generateCarePlanReferenceId(_admissionId: string): Promise<string> {
-    const yearMonth = new Date().toISOString().slice(0, 7).replace('-', '');
-    const count = await this.dataSource.getRepository(ClinicalCarePlan).count();
-    const seq = String(count + 1).padStart(4, '0');
-    return `CP-${yearMonth}-${seq}`;
+  private async generateCarePlanReferenceId(manager: EntityManager): Promise<string> {
+    const seq = await nextReferenceNumber(manager, 'seq_care_plan_reference_number');
+    return `CP-${colomboYearMonth()}-${seq}`;
+  }
+
+  private async assertAdmissionOpen(manager: EntityManager, admissionId: string): Promise<void> {
+    const admission = await manager.findOne(Admission, { where: { id: admissionId } });
+    if (admission?.status !== AdmissionStatus.ADMITTED) {
+      throw new ConflictError(
+        'The admission is closed. The care plan can only be completed or cancelled.',
+        'ADMISSION_NOT_ACTIVE',
+      );
+    }
   }
 
   async createCarePlan(
@@ -48,8 +58,14 @@ export class ClinicalCarePlanService {
       if (!admission) {
         throw new NotFoundError('Admission episode not found');
       }
+      if (admission.status !== AdmissionStatus.ADMITTED) {
+        throw new ConflictError(
+          'A care plan can only be started for an active admission',
+          'ADMISSION_NOT_ACTIVE',
+        );
+      }
 
-      const referenceId = await this.generateCarePlanReferenceId(admissionId);
+      const referenceId = await this.generateCarePlanReferenceId(manager);
       const initialState = payload.submitForApproval
         ? CarePlanLifecycleState.PENDING_APPROVAL
         : CarePlanLifecycleState.DRAFT;
@@ -223,6 +239,13 @@ export class ClinicalCarePlanService {
       const current = plan.currentState;
       const target = payload.targetState;
 
+      if (
+        target !== CarePlanLifecycleState.COMPLETED &&
+        target !== CarePlanLifecycleState.CANCELLED
+      ) {
+        await this.assertAdmissionOpen(manager, admissionId);
+      }
+
       // Validate permitted state machine transitions
       const validTransitions: Record<CarePlanLifecycleState, CarePlanLifecycleState[]> = {
         [CarePlanLifecycleState.DRAFT]: [
@@ -377,6 +400,7 @@ export class ClinicalCarePlanService {
           'CARE_PLAN_STATE_CONFLICT',
         );
       }
+      await this.assertAdmissionOpen(manager, admissionId);
 
       const nextVersionNumber = plan.currentVersionNumber + 1;
 
@@ -455,6 +479,7 @@ export class ClinicalCarePlanService {
       if (!plan) {
         throw new NotFoundError('Clinical care plan not found');
       }
+      await this.assertAdmissionOpen(manager, admissionId);
 
       const review = manager.create(ClinicalCarePlanReview, {
         carePlanId: plan.id,

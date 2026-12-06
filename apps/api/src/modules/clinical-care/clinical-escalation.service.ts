@@ -58,6 +58,12 @@ const REASON_CATEGORY: Record<EscalationReason, EscalationCategory> = {
   [EscalationReason.OTHER]: EscalationCategory.OBSTETRIC_EMERGENCY,
 };
 
+const PRIORITY_LABEL: Record<EscalationPriority, string> = {
+  [EscalationPriority.EMERGENCY]: 'Emergency',
+  [EscalationPriority.URGENT]: 'Urgent',
+  [EscalationPriority.ROUTINE]: 'Routine',
+};
+
 const REASON_LABEL: Record<EscalationReason, string> = {
   [EscalationReason.FETAL_DISTRESS]: 'Fetal distress',
   [EscalationReason.FAILURE_TO_PROGRESS]: 'Failure to progress',
@@ -260,6 +266,13 @@ export class ClinicalEscalationService {
         }),
       );
 
+      // SAF-4/5: the alert names the patient by Ref ID and bed, never by name.
+      const activeBed = await manager.findOne(BedAllocationHistory, {
+        where: { admissionId, releasedAt: IsNull() },
+        relations: ['bed'],
+      });
+      const bedLabel = activeBed?.bed?.bedNumber ? `Bed ${activeBed.bed.bedNumber}` : 'No bed';
+
       // Outbox Event for real-time notification
       await outboxService.recordEvent(manager, {
         eventType: NotificationType.CLINICAL_ESCALATION_CREATED,
@@ -271,6 +284,8 @@ export class ClinicalEscalationService {
           priority: priority as unknown as NotificationPriority,
           referenceId,
           clinicalReason,
+          title: `${PRIORITY_LABEL[priority]} escalation: ${REASON_LABEL[payload.reason]}`,
+          safeMessage: `${admission.admissionReferenceId} · ${bedLabel}`,
           assignedRecipientUserId: recipientUserId,
           initiatedByUserId: actor.id,
           sourceObservationType: payload.sourceObservationType || null,
@@ -785,7 +800,7 @@ export class ClinicalEscalationService {
       throw new ForbiddenError('Only a doctor can reverse an escalation', 'ROLE_NOT_AUTHORIZED');
     }
 
-    return this.dataSource.transaction(async (manager) => {
+    const result = await this.dataSource.transaction(async (manager) => {
       const admission = await manager.findOne(Admission, {
         where: { id: admissionId },
         lock: { mode: 'pessimistic_write' },
@@ -861,6 +876,9 @@ export class ClinicalEscalationService {
 
       return this.getEscalationById(escalation.id, manager);
     });
+
+    await escalationAlertService.emitState(escalationId, AlertStateChange.REVERSED);
+    return result;
   }
 
   private async alreadyEscalatedError(

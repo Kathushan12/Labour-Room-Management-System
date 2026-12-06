@@ -7,6 +7,7 @@ import {
   JoinColumn,
   Index,
 } from 'typeorm';
+import { BedStatus } from '@lrms/shared';
 import type { Bed } from './Bed.js';
 import type { User } from './User.js';
 
@@ -19,17 +20,11 @@ export class BedStatusHistory {
   @Index('idx_bed_status_history_bed_id')
   bedId!: string;
 
-  @Column({ name: 'previous_functioning_status', type: 'varchar', length: 30, nullable: true })
-  previousFunctioningStatus!: string | null;
+  @Column({ name: 'previous_status', type: 'varchar', length: 30, nullable: true })
+  previousStatus!: BedStatus | null;
 
-  @Column({ name: 'new_functioning_status', type: 'varchar', length: 30 })
-  newFunctioningStatus!: string;
-
-  @Column({ name: 'previous_occupancy_status', type: 'varchar', length: 30, nullable: true })
-  previousOccupancyStatus!: string | null;
-
-  @Column({ name: 'new_occupancy_status', type: 'varchar', length: 30 })
-  newOccupancyStatus!: string;
+  @Column({ name: 'new_status', type: 'varchar', length: 30 })
+  newStatus!: BedStatus;
 
   @Column({ name: 'changed_by_user_id', type: 'uuid' })
   changedByUserId!: string;

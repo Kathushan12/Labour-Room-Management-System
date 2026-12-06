@@ -3,9 +3,8 @@ import { Badge } from '../ui/badge.js';
 import {
   UserRole,
   AdmissionCategory,
-  BedFunctioningStatus,
-  BedOccupancyStatus,
-  BedDisplayStatus,
+  CarePlanState,
+  BedStatus,
   AlertReceiptState,
   AlertSeverity,
   ShiftStatus,
@@ -25,6 +24,9 @@ import {
   Baby,
   CalendarClock,
   Eye,
+  Siren,
+  CheckCircle2,
+  LogOut,
 } from 'lucide-react';
 import { humanizeEnum } from '../../lib/labels.js';
 
@@ -109,30 +111,44 @@ export const AdmissionCategoryBadge: React.FC<{
   }
 };
 
+export const CarePlanBadge: React.FC<{
+  carePlan: CarePlanState | string;
+  className?: string;
+}> = ({ carePlan, className }) => {
+  switch (carePlan) {
+    case CarePlanState.EMERGENCY_CESAREAN:
+      return (
+        <Badge variant="destructive" className={className}>
+          <Siren className="w-3 h-3 mr-1" aria-hidden="true" />
+          Emergency Cesarean
+        </Badge>
+      );
+    case CarePlanState.DELIVERED:
+      return (
+        <Badge variant="muted" className={className}>
+          <CheckCircle2 className="w-3 h-3 mr-1" aria-hidden="true" />
+          Delivered
+        </Badge>
+      );
+    case CarePlanState.DISCHARGED:
+      return (
+        <Badge variant="muted" className={className}>
+          <LogOut className="w-3 h-3 mr-1" aria-hidden="true" />
+          Discharged
+        </Badge>
+      );
+    default:
+      return <AdmissionCategoryBadge category={carePlan} className={className} />;
+  }
+};
+
 export interface BedStatusBadgeProps {
-  functioningStatus?: BedFunctioningStatus | string;
-  functioning?: BedFunctioningStatus | string;
-  occupancyStatus?: BedOccupancyStatus | string;
-  occupancy?: BedOccupancyStatus | string;
-  displayStatus?: BedDisplayStatus | string;
+  status: BedStatus | string;
   className?: string;
 }
 
-export const BedStatusBadge: React.FC<BedStatusBadgeProps> = ({
-  functioningStatus,
-  functioning,
-  occupancyStatus,
-  occupancy,
-  displayStatus,
-  className,
-}) => {
-  const fStatus = functioningStatus || functioning;
-  const oStatus = occupancyStatus || occupancy;
-
-  if (
-    displayStatus === BedDisplayStatus.OUT_OF_SERVICE ||
-    fStatus === BedFunctioningStatus.OUT_OF_SERVICE
-  ) {
+export const BedStatusBadge: React.FC<BedStatusBadgeProps> = ({ status, className }) => {
+  if (status === BedStatus.OUT_OF_SERVICE) {
     return (
       <Badge variant="destructive" className={className}>
         <AlertTriangle className="w-3 h-3 mr-1" />
@@ -141,7 +157,7 @@ export const BedStatusBadge: React.FC<BedStatusBadgeProps> = ({
     );
   }
 
-  if (displayStatus === BedDisplayStatus.OCCUPIED || oStatus === BedOccupancyStatus.OCCUPIED) {
+  if (status === BedStatus.OCCUPIED) {
     return (
       <Badge variant="default" className={`bg-slate-800 text-white ${className || ''}`}>
         <BedDouble className="w-3 h-3 mr-1 text-slate-300" />
@@ -150,7 +166,7 @@ export const BedStatusBadge: React.FC<BedStatusBadgeProps> = ({
     );
   }
 
-  if (displayStatus === BedDisplayStatus.CLEANING || oStatus === BedOccupancyStatus.CLEANING) {
+  if (status === BedStatus.CLEANING) {
     return (
       <Badge variant="warning" className={className}>
         <Sparkles className="w-3 h-3 mr-1" />

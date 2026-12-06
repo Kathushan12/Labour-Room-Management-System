@@ -2,14 +2,12 @@ import React, { useState } from 'react';
 import { CarePlanLifecycleState, ClinicalCarePlanDto, UserRole } from '@lrms/shared';
 import {
   AlertCircle,
-  Calendar,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
   Edit3,
   FileCheck2,
-  FileText,
   History,
   ShieldCheck,
   Stethoscope,
@@ -27,6 +25,7 @@ interface ClinicalCarePlanCardProps {
   admissionId: string;
   plan: ClinicalCarePlanDto;
   userRole?: UserRole;
+  admissionActive?: boolean;
   onRefresh: () => void;
 }
 
@@ -34,6 +33,7 @@ export const ClinicalCarePlanCard: React.FC<ClinicalCarePlanCardProps> = ({
   admissionId,
   plan,
   userRole,
+  admissionActive = true,
   onRefresh,
 }) => {
   const [transitionOpen, setTransitionOpen] = useState(false);
@@ -43,7 +43,6 @@ export const ClinicalCarePlanCard: React.FC<ClinicalCarePlanCardProps> = ({
   const [showReviews, setShowReviews] = useState(false);
 
   const currentVer = plan.currentVersion;
-  const isDraft = plan.currentState === CarePlanLifecycleState.DRAFT;
   const isPending = plan.currentState === CarePlanLifecycleState.PENDING_APPROVAL;
   const isActive = plan.currentState === CarePlanLifecycleState.ACTIVE;
   const isReviewReq = plan.currentState === CarePlanLifecycleState.REVIEW_REQUIRED;
@@ -96,7 +95,7 @@ export const ClinicalCarePlanCard: React.FC<ClinicalCarePlanCardProps> = ({
 
         {/* Action Controls */}
         <div className="flex flex-wrap gap-2">
-          {(isActive || isReviewReq) && (
+          {admissionActive && (isActive || isReviewReq) && (
             <>
               <Button
                 size="sm"
@@ -126,7 +125,9 @@ export const ClinicalCarePlanCard: React.FC<ClinicalCarePlanCardProps> = ({
               onClick={() => setTransitionOpen(true)}
               data-testid="btn-transition-plan"
             >
-              {isPending && userRole === UserRole.DOCTOR ? (
+              {!admissionActive ? (
+                'Close Plan'
+              ) : isPending && userRole === UserRole.DOCTOR ? (
                 <>
                   <ShieldCheck className="h-4 w-4 mr-1 text-white" />
                   Approve Plan
@@ -300,6 +301,7 @@ export const ClinicalCarePlanCard: React.FC<ClinicalCarePlanCardProps> = ({
           carePlanId={plan.id}
           currentState={plan.currentState}
           userRole={userRole}
+          closingOnly={!admissionActive}
           isOpen={transitionOpen}
           onClose={() => setTransitionOpen(false)}
           onTransitioned={onRefresh}

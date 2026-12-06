@@ -20,24 +20,24 @@ export const EmergencyAlertBanner: React.FC = () => {
     <div
       role="alert"
       aria-live="assertive"
-      className="bg-rose-700 text-white px-4 py-3 shadow-lg flex items-center justify-between gap-4 border-b-2 border-rose-900 animate-in slide-in-from-top duration-200 sticky top-0 z-50"
+      className="bg-rose-700 text-white px-4 py-3 shadow-lg flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b-2 border-rose-900 duration-200"
     >
-      <div className="flex items-center gap-3 min-w-0">
+      <div className="flex min-w-0 flex-1 basis-60 items-center gap-3">
         <div className="p-1.5 bg-rose-800 rounded-lg shrink-0 animate-pulse">
           <AlertTriangle className="w-5 h-5 text-white" />
         </div>
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-black uppercase tracking-wider bg-rose-900 px-2 py-0.5 rounded text-rose-100 border border-rose-600">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="whitespace-nowrap text-xs font-black uppercase tracking-wider bg-rose-900 px-2 py-0.5 rounded text-rose-100 border border-rose-600">
               ACUTE EMERGENCY
             </span>
-            <span className="text-sm font-bold truncate">{activeEmergency.title}</span>
+            <span className="text-sm font-bold line-clamp-2">{activeEmergency.title}</span>
           </div>
-          <p className="text-xs text-rose-100 truncate mt-0.5">{activeEmergency.safeMessage}</p>
+          <p className="text-xs text-rose-100 line-clamp-2 mt-0.5">{activeEmergency.safeMessage}</p>
         </div>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="ml-auto flex shrink-0 items-center gap-2">
         {activeEmergency.admissionId && (
           <button
             onClick={handleAction}

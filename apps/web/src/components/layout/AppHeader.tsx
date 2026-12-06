@@ -12,31 +12,16 @@ import { roleLabel, shortName } from '../../lib/labels.js';
 
 interface AppHeaderProps {
   currentRole: UserRole;
-  onRoleChange: (role: UserRole) => void;
   onMobileToggle: () => void;
   liveState: LiveState;
-  networkStatus: {
-    browserOnline: boolean;
-    apiConnected: boolean;
-    dbReady: boolean;
-    dbLatencyMs: number | null;
-    loading: boolean;
-    refresh: () => void;
-  };
 }
 
-export const AppHeader: React.FC<AppHeaderProps> = ({
-  currentRole,
-  onRoleChange,
-  onMobileToggle,
-  liveState,
-  networkStatus,
-}) => {
+export const AppHeader: React.FC<AppHeaderProps> = ({ currentRole, onMobileToggle, liveState }) => {
   const { user, isAuthenticated, logout } = useAuth();
   const inRouter = useInRouterContext();
 
   return (
-    <header className="pt-safe min-h-16 border-b border-slate-200 bg-white px-2 sm:px-6 flex items-center justify-between gap-1 sticky top-0 z-30 shadow-xs">
+    <header className="min-h-16 border-b border-slate-200 bg-white px-2 sm:px-6 flex items-center justify-between gap-1 shadow-sm">
       {/* Left: Mobile Toggle & Ward Context */}
       <div className="flex min-w-0 items-center gap-1 sm:gap-3">
         <button
@@ -62,29 +47,10 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         </div>
       </div>
 
-      {/* Right: Network, Health, Role Switcher & Profile */}
+      {/* Right: Network, Health & Profile */}
       <div className="flex shrink-0 items-center gap-0.5 sm:gap-3">
         {/* Real Network Status */}
         <NetworkStatusIndicator state={liveState} />
-
-        {/* Development-Only Role Preview Switcher (hidden when genuinely signed in) */}
-        {import.meta.env.VITE_SHOW_DEV_TOOLS === 'true' && !isAuthenticated && (
-          <div className="flex items-center space-x-1 bg-slate-100 p-1 rounded-lg border border-slate-200">
-            <span className="text-[10px] font-semibold text-slate-500 uppercase px-1.5 hidden md:inline">
-              Preview Role:
-            </span>
-            <select
-              value={currentRole}
-              onChange={(e) => onRoleChange(e.target.value as UserRole)}
-              className="text-xs bg-white border border-slate-200 rounded px-2 py-0.5 font-medium text-slate-800 focus:outline-none focus:ring-1 focus:ring-teal-600"
-              aria-label="Development Role Preview Switcher"
-            >
-              <option value={UserRole.NURSE_STAFF}>Nurse / Midwife</option>
-              <option value={UserRole.DOCTOR}>Doctor (Obstetrician)</option>
-              <option value={UserRole.ADMIN}>Administrator</option>
-            </select>
-          </div>
-        )}
 
         {inRouter && <HelpButton />}
 

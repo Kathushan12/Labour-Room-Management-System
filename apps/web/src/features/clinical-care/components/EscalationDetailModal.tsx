@@ -11,24 +11,19 @@ import { Button } from '../../../components/ui/button.js';
 import { Badge } from '../../../components/ui/badge.js';
 import { Input } from '../../../components/ui/input.js';
 import { Label } from '../../../components/ui/label.js';
-import {
-  AlertCircle,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  History,
-  ShieldCheck,
-  User,
-} from 'lucide-react';
+import { FieldError, errorProps } from '../../../components/ui/field-error.js';
+import { AlertCircle, AlertTriangle, CheckCircle2, History } from 'lucide-react';
 import { ClinicalEscalationDto, EscalationStatus, UserRole } from '@lrms/shared';
 import { clinicalCareApi } from '../../../services/clinical-care.api.js';
 import { useAuth } from '../../../hooks/useAuth.js';
 import { AlertReceiptStepper } from '../../alerts/components/AlertReceiptStepper.js';
 import { formatColomboDateTime, formatColomboTime } from '../../../lib/datetime.js';
 import { humanizeEnum } from '../../../lib/labels.js';
+import { errorMessage } from '../../../services/api.js';
 
 interface EscalationDetailModalProps {
   admissionId: string;
+  patientLabel?: string;
   escalation: ClinicalEscalationDto;
   isOpen: boolean;
   onClose: () => void;
@@ -41,6 +36,7 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
   isOpen,
   onClose,
   onUpdated,
+  patientLabel,
 }) => {
   const { user } = useAuth();
   const [actionTab, setActionTab] = useState<'view' | 'resolve' | 'transition'>('view');
@@ -51,6 +47,7 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [reverseReason, setReverseReason] = useState('');
+  const [reverseError, setReverseError] = useState<string | null>(null);
   const [confirmReverse, setConfirmReverse] = useState(false);
 
   // REQ-6.6: only a doctor reverses an emergency escalation, with a reason.
@@ -60,7 +57,7 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
   const handleReverse = async (e: React.FormEvent) => {
     e.preventDefault();
     if (reverseReason.trim().length < 5) {
-      setErrorMsg('Give a reason of at least 5 characters for the reversal.');
+      setReverseError('Give a reason of at least 5 characters for the reversal.');
       return;
     }
     if (!confirmReverse) {
@@ -75,8 +72,8 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
       });
       onUpdated();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.error?.message || err.message);
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Action failed. Please try again.'));
       setConfirmReverse(false);
     } finally {
       setLoading(false);
@@ -97,8 +94,8 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
       });
       onUpdated();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.error?.message || err.message);
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Action failed. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -115,8 +112,8 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
       });
       onUpdated();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.error?.message || err.message);
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Action failed. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -137,8 +134,8 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
       });
       onUpdated();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.error?.message || err.message);
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Action failed. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -146,11 +143,14 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-xl overflow-hidden sm:flex">
+      <DialogContent size="xl">
         <DialogHeader>
           <div className="flex items-center gap-2 text-amber-600">
             <AlertTriangle className="h-5 w-5" />
             <DialogTitle>Clinical Escalation #{escalation.escalationReferenceId}</DialogTitle>
+            {patientLabel && (
+              <p className="font-mono text-xs font-semibold text-slate-700">{patientLabel}</p>
+            )}
           </div>
           <DialogDescription className="text-left text-xs">
             Review detailed timeline, assigned clinical responder, and manage escalation lifecycle.
@@ -250,14 +250,17 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
               <Label htmlFor="esc-reverse-reason">Reverse escalation (doctor)</Label>
               <Input
                 id="esc-reverse-reason"
+                {...errorProps('esc-reverse-reason', reverseError)}
                 value={reverseReason}
                 onChange={(e) => {
                   setReverseReason(e.target.value);
                   setConfirmReverse(false);
+                  setReverseError(null);
                 }}
                 placeholder="Reason, e.g. CTG recovered after repositioning"
                 className="text-xs"
               />
+              <FieldError id="esc-reverse-reason-error" message={reverseError} />
               {confirmReverse && (
                 <p role="alert" className="text-[11px] text-red-800">
                   Confirm: return this patient to the previous care plan?

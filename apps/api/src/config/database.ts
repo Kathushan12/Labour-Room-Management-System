@@ -71,6 +71,11 @@ import { Phase16SrsConformance1732800000000 } from '../database/migrations/17328
 import { Phase17OptionalFetalHeartRate1732900000000 } from '../database/migrations/1732900000000-Phase17OptionalFetalHeartRate.js';
 import { Phase18EscalationReferenceSequence1796457631362 } from '../database/migrations/1796457631362-Phase18EscalationReferenceSequence.js';
 import { Phase19PushSubscriptions1796474438679 } from '../database/migrations/1796474438679-Phase19PushSubscriptions.js';
+import { Phase20ClinicalReferenceSequences1796526075311 } from '../database/migrations/1796526075311-Phase20ClinicalReferenceSequences.js';
+import { Phase21AlertTimeout1801796600000 } from '../database/migrations/1796600000000-Phase21AlertTimeout180.js';
+import { Phase22SingleBedStatus1801796700000 } from '../database/migrations/1801796700000-Phase22SingleBedStatus.js';
+import { Phase23WardGlucoseHighlight1801796800000 } from '../database/migrations/1801796800000-Phase23WardGlucoseHighlight.js';
+import { Phase24WardObservationIntervals1801796900000 } from '../database/migrations/1801796900000-Phase24WardObservationIntervals.js';
 
 export const entities = [
   Role,
@@ -143,6 +148,11 @@ export const migrations = [
   Phase17OptionalFetalHeartRate1732900000000,
   Phase18EscalationReferenceSequence1796457631362,
   Phase19PushSubscriptions1796474438679,
+  Phase20ClinicalReferenceSequences1796526075311,
+  Phase21AlertTimeout1801796600000,
+  Phase22SingleBedStatus1801796700000,
+  Phase23WardGlucoseHighlight1801796800000,
+  Phase24WardObservationIntervals1801796900000,
 ];
 
 export const AppDataSource = new DataSource({

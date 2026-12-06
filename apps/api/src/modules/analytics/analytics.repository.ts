@@ -1,26 +1,5 @@
 import { DataSource } from 'typeorm';
 import {
-  Admission,
-  Bed,
-  BedAllocationHistory,
-  BedCleaningRecord,
-  Delivery,
-  Newborn,
-  ApgarAssessment,
-  AlertRecipient,
-  EmergencyAlert,
-  ClinicalEscalation,
-  EmergencyResponse,
-  SurgicalReview,
-  NotificationOutbox,
-  User,
-  Role,
-  Shift,
-  ShiftStaffAssignment,
-  StaffWardAssignment,
-  PatientStaffAssignment,
-} from '../../database/entities/index.js';
-import {
   AdmissionAnalyticsDto,
   AlosAnalyticsDto,
   BedUtilizationAnalyticsDto,
@@ -127,11 +106,11 @@ export class AnalyticsRepository {
       const bedSnapshot = await qRunner.query(
         `SELECT 
            COUNT(id)::int as total_beds,
-           COUNT(id) FILTER (WHERE functioning_status = 'FUNCTIONING')::int as functioning_beds,
-           COUNT(id) FILTER (WHERE functioning_status = 'OUT_OF_SERVICE')::int as maintenance_beds,
-           COUNT(id) FILTER (WHERE functioning_status = 'FUNCTIONING' AND occupancy_status = 'OCCUPIED')::int as occupied_beds,
-           COUNT(id) FILTER (WHERE functioning_status = 'FUNCTIONING' AND occupancy_status = 'AVAILABLE')::int as available_beds,
-           COUNT(id) FILTER (WHERE functioning_status = 'FUNCTIONING' AND (occupancy_status = 'CLEANING' OR cleaning_status != 'CLEAN'))::int as cleaning_beds
+           COUNT(id) FILTER (WHERE status <> 'OUT_OF_SERVICE')::int as functioning_beds,
+           COUNT(id) FILTER (WHERE status = 'OUT_OF_SERVICE')::int as maintenance_beds,
+           COUNT(id) FILTER (WHERE status = 'OCCUPIED')::int as occupied_beds,
+           COUNT(id) FILTER (WHERE status = 'AVAILABLE')::int as available_beds,
+           COUNT(id) FILTER (WHERE status = 'CLEANING')::int as cleaning_beds
          FROM beds ${wardId ? 'WHERE ward_id = $1' : ''}`,
         wardId ? [wardId] : [],
       );
@@ -158,7 +137,7 @@ export class AnalyticsRepository {
            JOIN beds b ON bah.bed_id = b.id
            WHERE bah.assigned_at < $2 
              AND (bah.released_at IS NULL OR bah.released_at > $1)
-             AND b.functioning_status = 'FUNCTIONING'
+             AND b.status <> 'OUT_OF_SERVICE'
              ${wardId ? 'AND b.ward_id = $3' : ''}`,
           wardId
             ? [current.startDate, current.endDate, wardId]
@@ -775,12 +754,16 @@ export class AnalyticsRepository {
       const bedSnapshot = await qRunner.query(
         `SELECT 
            COUNT(id)::int as total_installed_beds,
-           COUNT(id) FILTER (WHERE functioning_status = 'FUNCTIONING')::int as functioning_beds,
-           COUNT(id) FILTER (WHERE functioning_status = 'OUT_OF_SERVICE')::int as out_of_service_beds,
-           COUNT(id) FILTER (WHERE functioning_status = 'FUNCTIONING' AND occupancy_status = 'OCCUPIED')::int as occupied_beds,
-           COUNT(id) FILTER (WHERE functioning_status = 'FUNCTIONING' AND occupancy_status = 'AVAILABLE')::int as available_beds,
-           COUNT(id) FILTER (WHERE functioning_status = 'FUNCTIONING' AND cleaning_status = 'DIRTY')::int as cleaning_req_beds,
-           COUNT(id) FILTER (WHERE functioning_status = 'FUNCTIONING' AND (cleaning_status = 'IN_PROGRESS' OR occupancy_status = 'CLEANING'))::int as cleaning_prog_beds
+           COUNT(id) FILTER (WHERE status <> 'OUT_OF_SERVICE')::int as functioning_beds,
+           COUNT(id) FILTER (WHERE status = 'OUT_OF_SERVICE')::int as out_of_service_beds,
+           COUNT(id) FILTER (WHERE status = 'OCCUPIED')::int as occupied_beds,
+           COUNT(id) FILTER (WHERE status = 'AVAILABLE')::int as available_beds,
+           COUNT(id) FILTER (WHERE status = 'CLEANING' AND NOT EXISTS (
+             SELECT 1 FROM bed_cleaning_records c WHERE c.bed_id = beds.id AND c.status = 'IN_PROGRESS'
+           ))::int as cleaning_req_beds,
+           COUNT(id) FILTER (WHERE status = 'CLEANING' AND EXISTS (
+             SELECT 1 FROM bed_cleaning_records c WHERE c.bed_id = beds.id AND c.status = 'IN_PROGRESS'
+           ))::int as cleaning_prog_beds
          FROM beds ${wardId ? 'WHERE ward_id = $1' : ''}`,
         wardId ? [wardId] : [],
       );
@@ -810,7 +793,7 @@ export class AnalyticsRepository {
            JOIN beds b ON bah.bed_id = b.id
            WHERE bah.assigned_at < $2 
              AND (bah.released_at IS NULL OR bah.released_at > $1)
-             AND b.functioning_status = 'FUNCTIONING'
+             AND b.status <> 'OUT_OF_SERVICE'
              ${wardId ? 'AND b.ward_id = $3' : ''}`,
           wardId
             ? [current.startDate, current.endDate, wardId]
@@ -857,8 +840,8 @@ export class AnalyticsRepository {
         `SELECT 
            b.id as bed_id,
            b.bed_number,
-           (b.functioning_status = 'FUNCTIONING') as is_active,
-           b.occupancy_status as current_status,
+           (b.status <> 'OUT_OF_SERVICE') as is_active,
+           b.status as current_status,
            COUNT(bah.id)::int as allocations_count,
            COALESCE(SUM(
              EXTRACT(EPOCH FROM (
@@ -870,7 +853,7 @@ export class AnalyticsRepository {
            AND bah.assigned_at < $2 
            AND (bah.released_at IS NULL OR bah.released_at > $1)
          ${wardId ? 'WHERE b.ward_id = $3' : ''}
-         GROUP BY b.id, b.bed_number, b.functioning_status, b.occupancy_status
+         GROUP BY b.id, b.bed_number, b.status
          ORDER BY b.bed_number ASC`,
         wardId
           ? [current.startDate, current.endDate, wardId]

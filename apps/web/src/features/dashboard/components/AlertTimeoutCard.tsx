@@ -82,7 +82,7 @@ export const AlertTimeoutCard: React.FC<{ ward: WardDto }> = ({ ward }) => {
             </Button>
           </div>
           <p id="alert-timeout-help" className="mt-1 text-[11px] text-slate-600">
-            Current: {saved} s. Default is 120 s.
+            Current: {saved} s. Default is 180 s.
             {!valid && ` Enter a whole number from ${MIN_SECONDS} to ${MAX_SECONDS}.`}
           </p>
         </div>

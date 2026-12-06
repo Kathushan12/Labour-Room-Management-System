@@ -45,7 +45,7 @@ export const DeliveryFinalizeModal: React.FC<DeliveryFinalizeModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent size="md">
         <DialogHeader>
           <DialogTitle className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <Lock className="w-4 h-4 text-emerald-600" />
@@ -66,8 +66,11 @@ export const DeliveryFinalizeModal: React.FC<DeliveryFinalizeModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div className="space-y-1.5">
-            <Label className="text-xs">Clinical Summary / Debriefing Note (Optional)</Label>
+            <Label htmlFor="delivery-finalize-clinical-summary-debriefing-no" className="text-xs">
+              Clinical Summary / Debriefing Note (Optional)
+            </Label>
             <textarea
+              id="delivery-finalize-clinical-summary-debriefing-no"
               rows={3}
               value={summary}
               onChange={(e) => setSummary(e.target.value)}

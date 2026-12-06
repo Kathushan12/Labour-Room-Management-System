@@ -71,7 +71,7 @@ export const TemporaryCredentialDialog: React.FC<TemporaryCredentialDialogProps>
 
   return (
     <Dialog open={Boolean(credential)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
+      <DialogContent size="md">
         <DialogHeader>
           <DialogTitle className="text-base font-bold text-slate-900 flex items-center space-x-2">
             <KeyRound className="w-5 h-5 text-teal-700" />
@@ -227,7 +227,7 @@ export const ProvisionStaffDialog: React.FC<ProvisionStaffDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent size="lg">
         <DialogHeader>
           <DialogTitle className="text-base font-bold text-slate-900 flex items-center space-x-2">
             <UserPlus className="w-5 h-5 text-teal-700" />
@@ -480,7 +480,7 @@ export const EditStaffProfileDialog: React.FC<EditStaffProfileDialogProps> = ({
 
   return (
     <Dialog open={Boolean(user)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-lg">
+      <DialogContent size="lg">
         <DialogHeader>
           <DialogTitle className="text-base font-bold text-slate-900">
             Edit Staff Profile — {user.username}
@@ -654,7 +654,7 @@ export const ChangeRoleDialog: React.FC<ChangeRoleDialogProps> = ({ user, onClos
 
   return (
     <Dialog open={Boolean(user)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
+      <DialogContent size="md">
         <DialogHeader>
           <DialogTitle className="text-base font-bold text-slate-900 flex items-center space-x-2">
             <UserCog className="w-5 h-5 text-teal-700" />
@@ -780,7 +780,7 @@ export const ToggleStatusDialog: React.FC<ToggleStatusDialogProps> = ({
 
   return (
     <Dialog open={Boolean(user)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
+      <DialogContent size="md">
         <DialogHeader>
           <DialogTitle className="text-base font-bold text-slate-900 flex items-center space-x-2">
             {isDeactivating ? (

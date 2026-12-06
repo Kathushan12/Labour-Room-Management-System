@@ -27,13 +27,13 @@ export const createCarePlanSchema = z.object({
   plannedActions: z.string().min(5, 'Planned actions must be at least 5 characters'),
   responsibleDoctorId: z.string().uuid('Invalid doctor ID').nullable().optional(),
   plannedReviewAt: z.string().datetime().nullable().optional(),
-  assignedStaffRoles: z.record(z.string()).nullable().optional(),
+  assignedStaffRoles: z.record(z.string(), z.string()).nullable().optional(),
   submitForApproval: z.boolean().optional(),
 });
 
 export const transitionCarePlanSchema = z.object({
   targetState: z.nativeEnum(CarePlanLifecycleState, {
-    errorMap: () => ({ message: 'Invalid target care plan state' }),
+    error: 'Invalid target care plan state',
   }),
   reason: z.string().nullable().optional(),
 });
@@ -48,12 +48,12 @@ export const amendCarePlanSchema = z.object({
     .string()
     .min(10, 'Mandatory care plan amendment reason must be at least 10 characters'),
   plannedReviewAt: z.string().datetime().nullable().optional(),
-  assignedStaffRoles: z.record(z.string()).nullable().optional(),
+  assignedStaffRoles: z.record(z.string(), z.string()).nullable().optional(),
 });
 
 export const recordCarePlanReviewSchema = z.object({
   reviewOutcome: z.nativeEnum(CarePlanReviewOutcome, {
-    errorMap: () => ({ message: 'Invalid review outcome' }),
+    error: 'Invalid review outcome',
   }),
   reviewNotes: z.string().min(10, 'Review notes must be at least 10 characters'),
   nextReviewAt: z.string().datetime().nullable().optional(),
@@ -65,18 +65,16 @@ export const recordCarePlanReviewSchema = z.object({
 
 export const createEscalationSchema = z.object({
   reason: z.nativeEnum(EscalationReason, {
-    errorMap: () => ({
-      message: 'Reason must be FETAL_DISTRESS, FAILURE_TO_PROGRESS, MATERNAL_COMPLICATION or OTHER',
-    }),
+    error: 'Reason must be FETAL_DISTRESS, FAILURE_TO_PROGRESS, MATERNAL_COMPLICATION or OTHER',
   }),
   category: z
     .nativeEnum(EscalationCategory, {
-      errorMap: () => ({ message: 'Invalid escalation category' }),
+      error: 'Invalid escalation category',
     })
     .optional(),
   priority: z
     .nativeEnum(EscalationPriority, {
-      errorMap: () => ({ message: 'Invalid escalation priority' }),
+      error: 'Invalid escalation priority',
     })
     .optional(),
   clinicalReason: z.string().trim().max(2000).nullable().optional(),
@@ -96,7 +94,7 @@ export const assignEscalationSchema = z.object({
 
 export const transitionEscalationSchema = z.object({
   targetStatus: z.nativeEnum(EscalationStatus, {
-    errorMap: () => ({ message: 'Invalid target escalation status' }),
+    error: 'Invalid target escalation status',
   }),
   notes: z.string().nullable().optional(),
   reason: z.string().nullable().optional(),
@@ -115,7 +113,7 @@ export const resolveEscalationSchema = z.object({
 
 export const createEmergencyResponseSchema = z.object({
   category: z.nativeEnum(EmergencyResponseCategory, {
-    errorMap: () => ({ message: 'Invalid emergency response category' }),
+    error: 'Invalid emergency response category',
   }),
   clinicalReason: z.string().min(10, 'Clinical reason must be at least 10 characters'),
   assignedTeam: z.string().max(100).nullable().optional(),
@@ -128,7 +126,7 @@ export const acknowledgeEmergencyResponseSchema = z.object({
 
 export const transitionEmergencyResponseSchema = z.object({
   targetStatus: z.nativeEnum(EmergencyResponseStatus, {
-    errorMap: () => ({ message: 'Invalid target emergency response status' }),
+    error: 'Invalid target emergency response status',
   }),
   actionNotes: z.string().nullable().optional(),
   resolutionNotes: z.string().nullable().optional(),
@@ -145,7 +143,7 @@ export const createSurgicalReviewSchema = z.object({
 
 export const recordSurgicalDecisionSchema = z.object({
   caesareanDecision: z.nativeEnum(CaesareanDecision, {
-    errorMap: () => ({ message: 'Invalid caesarean decision' }),
+    error: 'Invalid caesarean decision',
   }),
   decisionRationale: z.string().min(10, 'Decision rationale must be at least 10 characters'),
   consultantUserId: z.string().uuid('Invalid consultant user ID').nullable().optional(),

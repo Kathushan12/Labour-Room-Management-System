@@ -44,7 +44,7 @@ import { toAlertReceiptState } from './clinical-care.dto.js';
 
 export const ALERT_RESEND_INTERVAL_SECONDS = 15;
 const ESCALATION_RESOURCE_TYPE = 'ClinicalEscalation';
-const DEFAULT_ALERT_TIMEOUT_SECONDS = 120;
+const DEFAULT_ALERT_TIMEOUT_SECONDS = 180;
 const CLOSED_STATUSES = [
   EscalationStatus.RESOLVED,
   EscalationStatus.CLOSED,
@@ -413,9 +413,9 @@ export class EscalationAlertService {
                     SELECT w."alert_timeout_seconds"
                       FROM "admissions" a JOIN "wards" w ON w."id" = a."ward_id"
                      WHERE a."id" = e."admission_id"
-                  ), 120)) <= now()
+                  ), $2)) <= now()
           RETURNING e."id", e."escalation_reference_id"`,
-          [EscalationStatus.OPEN],
+          [EscalationStatus.OPEN, DEFAULT_ALERT_TIMEOUT_SECONDS],
         ),
       );
 

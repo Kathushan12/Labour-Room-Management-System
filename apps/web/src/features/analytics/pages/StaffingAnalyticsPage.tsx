@@ -18,8 +18,9 @@ import { AnalyticsDataTable, ColumnDef } from '../components/AnalyticsDataTable.
 import { AnalyticsLoadingSkeleton, AnalyticsErrorAlert } from '../components/AnalyticsStates.js';
 import { PermissionGuard } from '../../../components/auth/PermissionGuard.js';
 import { ReportExportDialog } from '../components/ReportExportDialog.js';
-import { Users, Stethoscope, Clock, ShieldCheck, Download, CalendarCheck } from 'lucide-react';
+import { Users, Stethoscope, Download, CalendarCheck } from 'lucide-react';
 import { humanizeEnum } from '../../../lib/labels.js';
+import { errorMessage } from '../../../services/api.js';
 
 export const StaffingAnalyticsPage: React.FC = () => {
   const [filters, setFilters] = useState<AnalyticsFilterState>({
@@ -36,8 +37,8 @@ export const StaffingAnalyticsPage: React.FC = () => {
     try {
       const res = await analyticsApi.getStaffingAnalytics(filters);
       setData(res);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load staffing analytics');
+    } catch (err) {
+      setError(errorMessage(err, 'Failed to load staffing analytics'));
     } finally {
       setIsLoading(false);
     }
@@ -47,7 +48,7 @@ export const StaffingAnalyticsPage: React.FC = () => {
     loadData();
   }, [loadData]);
 
-  const workloadColumns: ColumnDef<any>[] = [
+  const workloadColumns: ColumnDef<StaffingAnalyticsDto['doctorWorkload'][number]>[] = [
     {
       key: 'staffName',
       header: 'Staff Member',

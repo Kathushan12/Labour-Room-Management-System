@@ -10,9 +10,17 @@ import {
   UserRole,
 } from '../enums/index.js';
 
-// REQ-5.4 out-of-range markers, computed by the API from OBSERVATION_HIGHLIGHT.
+// REQ-5.4 out-of-range markers, computed by the API from OBSERVATION_HIGHLIGHT. The glucose
+// markers appear only when the ward has set a glucose range.
 export type ObservationHighlight =
-  'SYSTOLIC_HIGH' | 'DIASTOLIC_HIGH' | 'PULSE_LOW' | 'PULSE_HIGH' | 'FHR_LOW' | 'FHR_HIGH';
+  | 'SYSTOLIC_HIGH'
+  | 'DIASTOLIC_HIGH'
+  | 'PULSE_LOW'
+  | 'PULSE_HIGH'
+  | 'FHR_LOW'
+  | 'FHR_HIGH'
+  | 'GLUCOSE_LOW'
+  | 'GLUCOSE_HIGH';
 
 export interface UserSummaryDto {
   id: string;
@@ -197,6 +205,12 @@ export interface AdmissionObservationsSummaryDto {
   latestObservationTimestamp: string | null;
   lastFetalHeartRateAt: string | null;
   fhrObservationDue: boolean;
+  // Interval in force for the current care plan; null when no FHR reminder applies.
+  fhrObservationDueAfterMinutes: number | null;
+  lastMaternalVitalsAt: string | null;
+  maternalVitalsDue: boolean;
+  // Only set when the ward has chosen an interval for the current care plan.
+  maternalVitalsDueAfterMinutes: number | null;
   maternalObservations: MaternalObservationDto[];
   fetalObservations: FetalObservationDto[];
   labourAssessments: LabourAssessmentDto[];

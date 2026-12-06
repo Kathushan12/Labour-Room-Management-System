@@ -14,6 +14,7 @@ import { AlertCircle, CheckSquare, Stethoscope } from 'lucide-react';
 import { CarePlanReviewOutcome } from '@lrms/shared';
 import { clinicalCareApi } from '../../../services/clinical-care.api.js';
 import { colomboInputToIso } from '../../../lib/datetime.js';
+import { errorMessage } from '../../../services/api.js';
 
 interface CarePlanReviewDialogProps {
   admissionId: string;
@@ -30,9 +31,7 @@ export const CarePlanReviewDialog: React.FC<CarePlanReviewDialogProps> = ({
   onClose,
   onReviewed,
 }) => {
-  const [reviewOutcome, setReviewOutcome] = useState<CarePlanReviewOutcome>(
-    CarePlanReviewOutcome.APPROPRIATE_CONTINUE,
-  );
+  const [reviewOutcome, setReviewOutcome] = useState<CarePlanReviewOutcome | ''>('');
   const [reviewNotes, setReviewNotes] = useState('');
   const [nextReviewAt, setNextReviewAt] = useState('');
   const [loading, setLoading] = useState(false);
@@ -42,6 +41,10 @@ export const CarePlanReviewDialog: React.FC<CarePlanReviewDialogProps> = ({
     e.preventDefault();
     setErrorMsg(null);
 
+    if (!reviewOutcome) {
+      setErrorMsg('Select the review outcome.');
+      return;
+    }
     if (reviewNotes.trim().length < 10) {
       setErrorMsg('Review notes must be at least 10 characters.');
       return;
@@ -56,12 +59,8 @@ export const CarePlanReviewDialog: React.FC<CarePlanReviewDialogProps> = ({
       });
       onReviewed();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(
-        err.response?.data?.error?.message ||
-          err.message ||
-          'Failed to record clinical care plan review',
-      );
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Failed to record clinical care plan review'));
     } finally {
       setLoading(false);
     }
@@ -69,7 +68,7 @@ export const CarePlanReviewDialog: React.FC<CarePlanReviewDialogProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent size="md">
         <DialogHeader>
           <div className="flex items-center gap-2 text-primary">
             <Stethoscope className="h-5 w-5" />
@@ -99,6 +98,9 @@ export const CarePlanReviewDialog: React.FC<CarePlanReviewDialogProps> = ({
               className="w-full text-xs p-2.5 border rounded-md bg-background"
               required
             >
+              <option value="" disabled>
+                Select
+              </option>
               <option value={CarePlanReviewOutcome.APPROPRIATE_CONTINUE}>
                 Appropriate - Continue Current Plan
               </option>

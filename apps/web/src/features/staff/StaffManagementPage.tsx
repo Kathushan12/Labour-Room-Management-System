@@ -29,6 +29,7 @@ import { Button } from '../../components/ui/button.js';
 import { Badge } from '../../components/ui/badge.js';
 import { Input } from '../../components/ui/input.js';
 import { Label } from '../../components/ui/label.js';
+import { FieldError } from '../../components/ui/field-error.js';
 import {
   Dialog,
   DialogContent,
@@ -86,6 +87,7 @@ export const StaffManagementPage: React.FC = () => {
 
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [wardDialogError, setWardDialogError] = useState<string | null>(null);
   const [actionBanner, setActionBanner] = useState<string | null>(null);
 
   // Dialog states
@@ -159,7 +161,7 @@ export const StaffManagementPage: React.FC = () => {
       await loadWardRoster(wardId);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to assign staff to ward';
-      setErrorMsg(msg);
+      setWardDialogError(msg);
     } finally {
       setWardSubmitting(false);
     }
@@ -179,7 +181,7 @@ export const StaffManagementPage: React.FC = () => {
       await loadWardRoster(wardId);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to end ward assignment';
-      setErrorMsg(msg);
+      setWardDialogError(msg);
     } finally {
       setWardSubmitting(false);
     }
@@ -745,6 +747,7 @@ export const StaffManagementPage: React.FC = () => {
                 onClick={() => {
                   setAssignWardUserId('');
                   setAssignWardNotes('');
+                  setWardDialogError(null);
                   setAssignWardModalOpen(true);
                 }}
                 className="bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs shadow-sm"
@@ -764,7 +767,10 @@ export const StaffManagementPage: React.FC = () => {
                 title="No Staff Assigned to Ward 18"
                 description="Assign doctors and nurses to activate them for shifts and patient care."
                 actionLabel="Assign First Clinician"
-                onAction={() => setAssignWardModalOpen(true)}
+                onAction={() => {
+                  setWardDialogError(null);
+                  setAssignWardModalOpen(true);
+                }}
               />
             ) : (
               <div className="overflow-x-auto">
@@ -818,6 +824,7 @@ export const StaffManagementPage: React.FC = () => {
                               variant="outline"
                               size="sm"
                               onClick={() => {
+                                setWardDialogError(null);
                                 setEndWardTarget(item);
                                 setEndWardReason('');
                               }}
@@ -870,7 +877,7 @@ export const StaffManagementPage: React.FC = () => {
 
       {/* Assign Clinician to Ward 18 Modal */}
       <Dialog open={assignWardModalOpen} onOpenChange={setAssignWardModalOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Assign Clinician to Ward 18
@@ -915,6 +922,7 @@ export const StaffManagementPage: React.FC = () => {
               />
             </div>
 
+            <FieldError id="ward-assign-error" message={wardDialogError} />
             <DialogFooter>
               <Button
                 type="button"
@@ -947,7 +955,7 @@ export const StaffManagementPage: React.FC = () => {
 
       {/* End Ward 18 Assignment Modal */}
       <Dialog open={!!endWardTarget} onOpenChange={(open) => !open && setEndWardTarget(null)}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               End Ward Assignment
@@ -970,6 +978,7 @@ export const StaffManagementPage: React.FC = () => {
               />
             </div>
 
+            <FieldError id="ward-end-error" message={wardDialogError} />
             <DialogFooter>
               <Button
                 type="button"

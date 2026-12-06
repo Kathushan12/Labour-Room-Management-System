@@ -1,11 +1,4 @@
-import {
-  BedCleaningRecordDto,
-  BedCleaningStatus,
-  BedDisplayStatus,
-  BedDto,
-  BedFunctioningStatus,
-  BedOccupancyStatus,
-} from '@lrms/shared';
+import { BedCleaningRecordDto, BedDto, BedStatus } from '@lrms/shared';
 import { Bed } from '../../database/entities/Bed.js';
 import { BedCleaningRecord } from '../../database/entities/BedCleaningRecord.js';
 import { BedAllocationHistory } from '../../database/entities/BedAllocationHistory.js';
@@ -33,20 +26,8 @@ export function toBedDto(
   activeAllocation: BedAllocationHistory | null = null,
   lastCleaning: BedCleaningRecord | null = null,
 ): BedDto {
-  // Compute display status priority: OUT_OF_SERVICE > OCCUPIED > CLEANING > AVAILABLE
-  let displayStatus: BedDisplayStatus;
-  if (bed.functioningStatus === BedFunctioningStatus.OUT_OF_SERVICE) {
-    displayStatus = BedDisplayStatus.OUT_OF_SERVICE;
-  } else if (activeAllocation) {
-    displayStatus = BedDisplayStatus.OCCUPIED;
-  } else if (
-    bed.cleaningStatus === BedCleaningStatus.CLEANING_REQUIRED ||
-    bed.cleaningStatus === BedCleaningStatus.IN_PROGRESS
-  ) {
-    displayStatus = BedDisplayStatus.CLEANING;
-  } else {
-    displayStatus = BedDisplayStatus.AVAILABLE;
-  }
+  // An open allocation always wins, so the board never shows an occupied bed as free.
+  const status = activeAllocation ? BedStatus.OCCUPIED : bed.status;
 
   let activeAllocationDto = null;
   if (activeAllocation) {
@@ -79,10 +60,7 @@ export function toBedDto(
     wardCode: bed.ward?.code,
     wardName: bed.ward?.name,
     bedNumber: bed.bedNumber,
-    functioningStatus: bed.functioningStatus,
-    occupancyStatus: activeAllocation ? BedOccupancyStatus.OCCUPIED : bed.occupancyStatus,
-    cleaningStatus: bed.cleaningStatus,
-    displayStatus,
+    status,
     currentAllocation: activeAllocationDto,
     lastCleaning: lastCleaning ? toBedCleaningRecordDto(lastCleaning) : null,
     createdAt: bed.createdAt.toISOString(),

@@ -1,20 +1,6 @@
 import React, { useState } from 'react';
-import {
-  ClinicalEscalationDto,
-  EscalationCategory,
-  EscalationPriority,
-  EscalationStatus,
-} from '@lrms/shared';
-import {
-  AlertCircle,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  Eye,
-  Plus,
-  ShieldAlert,
-  UserCheck,
-} from 'lucide-react';
+import { ClinicalEscalationDto, EscalationPriority, EscalationStatus } from '@lrms/shared';
+import { AlertTriangle, CheckCircle2, Eye, Plus, UserCheck } from 'lucide-react';
 import { Button } from '../../../components/ui/button.js';
 import { Badge } from '../../../components/ui/badge.js';
 import { EscalationDetailModal } from './EscalationDetailModal.js';
@@ -47,14 +33,18 @@ function escalationOutcome(esc: ClinicalEscalationDto): string | null {
 
 interface ClinicalEscalationPanelProps {
   admissionId: string;
+  patientLabel?: string;
   escalations: ClinicalEscalationDto[];
   onRefresh: () => void;
+  canCreate?: boolean;
 }
 
 export const ClinicalEscalationPanel: React.FC<ClinicalEscalationPanelProps> = ({
   admissionId,
   escalations,
   onRefresh,
+  patientLabel,
+  canCreate = true,
 }) => {
   const { user } = useAuth();
   const toast = useToast();
@@ -122,15 +112,17 @@ export const ClinicalEscalationPanel: React.FC<ClinicalEscalationPanelProps> = (
           </p>
         </div>
 
-        <Button
-          size="sm"
-          className="bg-amber-600 hover:bg-amber-700 text-white"
-          onClick={() => setCreateOpen(true)}
-          data-testid="btn-open-escalation-dialog"
-        >
-          <Plus className="h-4 w-4 mr-1" />
-          Trigger Escalation
-        </Button>
+        {canCreate && (
+          <Button
+            size="sm"
+            className="bg-amber-600 hover:bg-amber-700 text-white"
+            onClick={() => setCreateOpen(true)}
+            data-testid="btn-open-escalation-dialog"
+          >
+            <Plus className="h-4 w-4 mr-1" />
+            Trigger Escalation
+          </Button>
+        )}
       </div>
 
       {escalations.length === 0 ? (
@@ -161,7 +153,11 @@ export const ClinicalEscalationPanel: React.FC<ClinicalEscalationPanelProps> = (
                       {esc.escalationReferenceId}
                     </span>
                     {getPriorityBadge(esc.priority)}
-                    {getStatusBadge(esc.status)}
+                    {esc.reversedAt ? (
+                      <Badge className="bg-slate-700 text-white">REVERSED</Badge>
+                    ) : (
+                      getStatusBadge(esc.status)
+                    )}
                     <Badge variant="outline" className="text-[11px]">
                       {humanizeEnum(esc.category)}
                     </Badge>
@@ -249,6 +245,7 @@ export const ClinicalEscalationPanel: React.FC<ClinicalEscalationPanelProps> = (
           isOpen={!!selectedEscalation}
           onClose={() => setSelectedEscalation(null)}
           onUpdated={onRefresh}
+          patientLabel={patientLabel}
         />
       )}
     </div>

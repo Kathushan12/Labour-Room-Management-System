@@ -4,15 +4,13 @@ import { FilterBar } from '../../components/shared/FilterBar.js';
 import {
   AdmissionStatus,
   AdmissionSummaryDto,
-  BedCleaningStatus,
-  BedDisplayStatus,
   BedDto,
-  BedFunctioningStatus,
-  BedOccupancyStatus,
+  BedStatus,
   Permission,
+  UserRole,
   WardDto,
 } from '@lrms/shared';
-import { BedStatusBadge, AdmissionCategoryBadge } from '../../components/status/Badges.js';
+import { BedStatusBadge, CarePlanBadge } from '../../components/status/Badges.js';
 import { useAlertStateRefresh } from '../../hooks/useRealtimeNotifications.js';
 import { BedAlertStatus } from '../alerts/components/BedAlertStatus.js';
 import { Button } from '../../components/ui/button.js';
@@ -58,11 +56,14 @@ import { Link } from 'react-router-dom';
 import { formatColomboDate, formatColomboDateTime, formatColomboTime } from '../../lib/datetime.js';
 import { humanizeEnum } from '../../lib/labels.js';
 import { useToast } from '../../components/ui/toast.js';
+import { useAuth } from '../../hooks/useAuth.js';
 
 export const BedBoardPage: React.FC = () => {
   const [wards, setWards] = useState<WardDto[]>([]);
   const [activeWardId, setActiveWardId] = useState<string>('');
   const [beds, setBeds] = useState<BedDto[]>([]);
+  const { user } = useAuth();
+  const [openableAdmissionIds, setOpenableAdmissionIds] = useState<Set<string> | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [filter, setFilter] = useState<string>('ALL');
   const [search, setSearch] = useState<string>('');
@@ -92,9 +93,7 @@ export const BedBoardPage: React.FC = () => {
   // Maintenance Dialog State
   const [maintenanceOpen, setMaintenanceOpen] = useState(false);
   const [bedForMaintenance, setBedForMaintenance] = useState<BedDto | null>(null);
-  const [maintenanceStatus, setMaintenanceStatus] = useState<BedFunctioningStatus>(
-    BedFunctioningStatus.OUT_OF_SERVICE,
-  );
+  const [maintenanceOutOfService, setMaintenanceOutOfService] = useState(true);
   const [maintenanceReason, setMaintenanceReason] = useState<string>('');
 
   // Add Bed Dialog State (Admin)
@@ -147,6 +146,27 @@ export const BedBoardPage: React.FC = () => {
     }
   }, [activeWardId, loadBedBoard]);
 
+  // Link only the admissions this user can open; the admissions list is already scoped to them.
+  useEffect(() => {
+    if (user?.role === UserRole.ADMIN) {
+      setOpenableAdmissionIds(new Set());
+      return;
+    }
+    let cancelled = false;
+    fetchAdmissions({ status: AdmissionStatus.ADMITTED, limit: 50 })
+      .then((res) => {
+        if (cancelled || !res.success || !res.data) return;
+        const { items, pagination } = res.data;
+        setOpenableAdmissionIds(
+          pagination.total > items.length ? null : new Set(items.map((a) => a.id)),
+        );
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [beds, user?.role]);
+
   const refreshBedBoard = useCallback(() => {
     if (activeWardId) void loadBedBoard(activeWardId, true);
   }, [activeWardId, loadBedBoard]);
@@ -154,23 +174,11 @@ export const BedBoardPage: React.FC = () => {
 
   // Dynamic KPI counts (never hardcoded)
   const totalBeds = beds.length;
-  const functioningBeds = beds.filter(
-    (b) => b.functioningStatus === BedFunctioningStatus.FUNCTIONING,
-  ).length;
-  const outOfServiceBeds = beds.filter(
-    (b) => b.functioningStatus === BedFunctioningStatus.OUT_OF_SERVICE,
-  ).length;
-  const occupiedBeds = beds.filter(
-    (b) =>
-      b.displayStatus === BedDisplayStatus.OCCUPIED ||
-      b.occupancyStatus === BedOccupancyStatus.OCCUPIED,
-  ).length;
-  const availableBeds = beds.filter((b) => b.displayStatus === BedDisplayStatus.AVAILABLE).length;
-  const cleaningBeds = beds.filter(
-    (b) =>
-      b.displayStatus === BedDisplayStatus.CLEANING ||
-      b.occupancyStatus === BedOccupancyStatus.CLEANING,
-  ).length;
+  const outOfServiceBeds = beds.filter((b) => b.status === BedStatus.OUT_OF_SERVICE).length;
+  const functioningBeds = totalBeds - outOfServiceBeds;
+  const occupiedBeds = beds.filter((b) => b.status === BedStatus.OCCUPIED).length;
+  const availableBeds = beds.filter((b) => b.status === BedStatus.AVAILABLE).length;
+  const cleaningBeds = beds.filter((b) => b.status === BedStatus.CLEANING).length;
 
   // Filtered beds
   const filteredBeds = useMemo(() => {
@@ -183,16 +191,7 @@ export const BedBoardPage: React.FC = () => {
         currentRef.toLowerCase().includes(search.toLowerCase()) ||
         patientName.toLowerCase().includes(search.toLowerCase());
 
-      let matchesFilter = true;
-      if (filter === 'AVAILABLE') {
-        matchesFilter = b.displayStatus === BedDisplayStatus.AVAILABLE;
-      } else if (filter === 'OCCUPIED') {
-        matchesFilter = b.displayStatus === BedDisplayStatus.OCCUPIED;
-      } else if (filter === 'CLEANING') {
-        matchesFilter = b.displayStatus === BedDisplayStatus.CLEANING;
-      } else if (filter === 'OUT_OF_SERVICE') {
-        matchesFilter = b.displayStatus === BedDisplayStatus.OUT_OF_SERVICE;
-      }
+      const matchesFilter = filter === 'ALL' || b.status === filter;
 
       return matchesSearch && matchesFilter;
     });
@@ -351,11 +350,7 @@ export const BedBoardPage: React.FC = () => {
   // Maintenance Toggle Action
   const handleOpenMaintenance = (bed: BedDto) => {
     setBedForMaintenance(bed);
-    setMaintenanceStatus(
-      bed.functioningStatus === BedFunctioningStatus.FUNCTIONING
-        ? BedFunctioningStatus.OUT_OF_SERVICE
-        : BedFunctioningStatus.FUNCTIONING,
-    );
+    setMaintenanceOutOfService(bed.status !== BedStatus.OUT_OF_SERVICE);
     setMaintenanceReason('');
     setActionError(null);
     setMaintenanceOpen(true);
@@ -368,7 +363,7 @@ export const BedBoardPage: React.FC = () => {
     setActionError(null);
     try {
       const res = await updateBedMaintenance(bedForMaintenance.id, {
-        functioningStatus: maintenanceStatus,
+        outOfService: maintenanceOutOfService,
         reason: maintenanceReason.trim() || undefined,
       });
       if (!res.success) {
@@ -377,9 +372,9 @@ export const BedBoardPage: React.FC = () => {
       }
       setMaintenanceOpen(false);
       toast.success(
-        maintenanceStatus === BedFunctioningStatus.FUNCTIONING
-          ? `Bed ${bedForMaintenance.bedNumber} is back in service.`
-          : `Bed ${bedForMaintenance.bedNumber} is out of service.`,
+        maintenanceOutOfService
+          ? `Bed ${bedForMaintenance.bedNumber} is out of service.`
+          : `Bed ${bedForMaintenance.bedNumber} is back in service.`,
       );
       if (activeWardId) await loadBedBoard(activeWardId);
     } catch {
@@ -415,12 +410,7 @@ export const BedBoardPage: React.FC = () => {
   // Available beds in ward for transfer destination
   const availableTransferBeds = useMemo(() => {
     if (!sourceBedForTransfer) return [];
-    return beds.filter(
-      (b) =>
-        b.id !== sourceBedForTransfer.id &&
-        b.functioningStatus === BedFunctioningStatus.FUNCTIONING &&
-        b.displayStatus === BedDisplayStatus.AVAILABLE,
-    );
+    return beds.filter((b) => b.id !== sourceBedForTransfer.id && b.status === BedStatus.AVAILABLE);
   }, [beds, sourceBedForTransfer]);
 
   // Active ward metadata
@@ -440,7 +430,7 @@ export const BedBoardPage: React.FC = () => {
             {wards.length > 1 && (
               <select
                 aria-label="Select Ward"
-                className="h-8 rounded-md border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-800 shadow-xs focus:border-teal-500 focus:outline-none"
+                className="h-8 rounded-md border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-800 shadow-sm focus:border-teal-500 focus:outline-none"
                 value={activeWardId}
                 onChange={(e) => setActiveWardId(e.target.value)}
               >
@@ -592,16 +582,11 @@ export const BedBoardPage: React.FC = () => {
           {/* Grid of Bed Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {filteredBeds.map((bed) => {
-              const isOutOfService =
-                bed.displayStatus === BedDisplayStatus.OUT_OF_SERVICE ||
-                bed.functioningStatus === BedFunctioningStatus.OUT_OF_SERVICE;
-              const isCleaning =
-                bed.displayStatus === BedDisplayStatus.CLEANING ||
-                bed.occupancyStatus === BedOccupancyStatus.CLEANING;
-              const isOccupied =
-                bed.displayStatus === BedDisplayStatus.OCCUPIED ||
-                bed.occupancyStatus === BedOccupancyStatus.OCCUPIED;
-              const isAvailable = bed.displayStatus === BedDisplayStatus.AVAILABLE;
+              const isOutOfService = bed.status === BedStatus.OUT_OF_SERVICE;
+              const isCleaning = bed.status === BedStatus.CLEANING;
+              const isOccupied = bed.status === BedStatus.OCCUPIED;
+              const isAvailable = bed.status === BedStatus.AVAILABLE;
+              const cleaningInProgress = isCleaning && bed.lastCleaning?.status === 'IN_PROGRESS';
 
               let cardBorder = 'border-slate-200 bg-white';
               if (isOutOfService) cardBorder = 'border-red-300 bg-red-50/30';
@@ -615,7 +600,7 @@ export const BedBoardPage: React.FC = () => {
               return (
                 <div
                   key={bed.id}
-                  className={`rounded-xl border p-4 shadow-xs flex flex-col justify-between transition-all hover:shadow-md ${cardBorder}`}
+                  className={`rounded-xl border p-4 shadow-sm flex flex-col justify-between transition-all hover:shadow-md ${cardBorder}`}
                 >
                   <div>
                     <div className="flex items-center justify-between">
@@ -635,27 +620,29 @@ export const BedBoardPage: React.FC = () => {
                           {bed.bedNumber}
                         </h3>
                       </div>
-                      <BedStatusBadge displayStatus={bed.displayStatus} />
+                      <BedStatusBadge status={bed.status} />
                     </div>
 
                     <div className="mt-3 space-y-2 text-xs">
                       {isOccupied && (
                         <div className="rounded bg-teal-50/80 border border-teal-100 p-2.5 text-teal-900 space-y-1.5">
-                          <div className="flex items-center justify-between">
-                            <span className="font-bold">{patientName}</span>
-                            {bed.currentAllocation?.admissionCategory && (
-                              <AdmissionCategoryBadge
-                                category={bed.currentAllocation.admissionCategory}
-                                className="text-[10px] px-1.5 py-0"
+                          <div className="flex flex-wrap items-center justify-between gap-1">
+                            <span className="font-bold whitespace-nowrap">{patientName}</span>
+                            {bed.currentAllocation?.currentCarePlan && (
+                              <CarePlanBadge
+                                carePlan={bed.currentAllocation.currentCarePlan}
+                                className="text-[10px] px-1.5 py-0 whitespace-nowrap"
                               />
                             )}
                           </div>
                           {admissionRef && (
                             <div className="font-mono text-[11px] text-teal-700">
-                              {bed.currentAllocation?.admissionId ? (
+                              {bed.currentAllocation?.admissionId &&
+                              (openableAdmissionIds?.has(bed.currentAllocation.admissionId) ??
+                                true) ? (
                                 <Link
                                   to={`/admissions/${bed.currentAllocation.admissionId}`}
-                                  className="underline hover:text-teal-900 flex items-center space-x-1"
+                                  className="underline hover:text-teal-900 flex min-h-[44px] items-center space-x-1 md:min-h-0"
                                 >
                                   <FileText className="w-3 h-3" />
                                   <span>Ref: {admissionRef}</span>
@@ -700,7 +687,7 @@ export const BedBoardPage: React.FC = () => {
                           <p className="text-[10px] text-amber-700 mt-0.5">
                             Discharge complete. Disinfection in progress.
                           </p>
-                          {bed.cleaningStatus === BedCleaningStatus.IN_PROGRESS && (
+                          {cleaningInProgress && (
                             <p className="text-[10px] font-medium text-amber-800 mt-1">
                               Cleaning in progress by ward staff
                             </p>
@@ -774,7 +761,7 @@ export const BedBoardPage: React.FC = () => {
 
                       {isCleaning && (
                         <>
-                          {bed.cleaningStatus === BedCleaningStatus.CLEANING_REQUIRED && (
+                          {!cleaningInProgress && (
                             <PermissionGuard permission={Permission.BEDS_CLEANING_START}>
                               <Button
                                 size="sm"
@@ -907,7 +894,7 @@ export const BedBoardPage: React.FC = () => {
 
       {/* Allocate Bed Dialog */}
       <Dialog open={allocateOpen} onOpenChange={setAllocateOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Allocate Bed {selectedBedForAllocation?.bedNumber}
@@ -938,7 +925,7 @@ export const BedBoardPage: React.FC = () => {
               <select
                 id="allocate-admission-select"
                 aria-label="Select Admitted Patient"
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-xs focus:border-teal-500 focus:outline-none"
+                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-sm focus:border-teal-500 focus:outline-none"
                 value={selectedAdmissionId}
                 onChange={(e) => setSelectedAdmissionId(e.target.value)}
                 required
@@ -991,7 +978,7 @@ export const BedBoardPage: React.FC = () => {
 
       {/* Transfer Bed Dialog */}
       <Dialog open={transferOpen} onOpenChange={setTransferOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Transfer Bed — {sourceBedForTransfer?.bedNumber}
@@ -1028,7 +1015,7 @@ export const BedBoardPage: React.FC = () => {
               <select
                 id="transfer-target-bed"
                 aria-label="Target Available Bed"
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-xs focus:border-teal-500 focus:outline-none"
+                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-sm focus:border-teal-500 focus:outline-none"
                 value={targetBedIdForTransfer}
                 onChange={(e) => setTargetBedIdForTransfer(e.target.value)}
                 required
@@ -1085,7 +1072,7 @@ export const BedBoardPage: React.FC = () => {
 
       {/* Release Bed Dialog */}
       <Dialog open={releaseOpen} onOpenChange={setReleaseOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Release Bed — {bedForRelease?.bedNumber}
@@ -1150,7 +1137,7 @@ export const BedBoardPage: React.FC = () => {
 
       {/* Maintenance Dialog */}
       <Dialog open={maintenanceOpen} onOpenChange={setMaintenanceOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Update Maintenance Status — {bedForMaintenance?.bedNumber}
@@ -1181,14 +1168,20 @@ export const BedBoardPage: React.FC = () => {
               <select
                 id="maintenance-status-select"
                 aria-label="Target Operational State"
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-xs focus:border-teal-500 focus:outline-none"
-                value={maintenanceStatus}
-                onChange={(e) => setMaintenanceStatus(e.target.value as BedFunctioningStatus)}
+                className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-sm focus:border-teal-500 focus:outline-none"
+                value={maintenanceOutOfService ? 'OUT_OF_SERVICE' : 'IN_SERVICE'}
+                onChange={(e) => setMaintenanceOutOfService(e.target.value === 'OUT_OF_SERVICE')}
               >
-                <option value={BedFunctioningStatus.OUT_OF_SERVICE}>
+                <option
+                  value="OUT_OF_SERVICE"
+                  disabled={bedForMaintenance?.status === BedStatus.OUT_OF_SERVICE}
+                >
                   OUT_OF_SERVICE — Defective / Maintenance Required
                 </option>
-                <option value={BedFunctioningStatus.FUNCTIONING}>
+                <option
+                  value="IN_SERVICE"
+                  disabled={bedForMaintenance?.status !== BedStatus.OUT_OF_SERVICE}
+                >
                   FUNCTIONING — Operational and Ready for Turnover
                 </option>
               </select>
@@ -1232,7 +1225,7 @@ export const BedBoardPage: React.FC = () => {
 
       {/* Add Bed Dialog */}
       <Dialog open={addBedOpen} onOpenChange={setAddBedOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Register New Bed — {currentWard?.name || 'Labour Room'}

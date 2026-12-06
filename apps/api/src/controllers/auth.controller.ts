@@ -61,6 +61,12 @@ const changePasswordSchema = z
 const REFRESH_COOKIE_NAME = 'refreshToken';
 const CSRF_COOKIE_NAME = 'lrms_csrf';
 
+let dummyHash: Promise<string> | null = null;
+function getDummyHash(): Promise<string> {
+  dummyHash ??= hashPassword(`Unused!${crypto.randomBytes(16).toString('hex')}Aa1`);
+  return dummyHash;
+}
+
 // env.COOKIE_SECURE is forced to true in production; elsewhere it follows the COOKIE_SECURE
 // setting so plain-http LAN testing still works when it is false or unset.
 function isCookieSecure(): boolean {
@@ -136,6 +142,8 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
       .getOne();
 
     if (!user || !user.isActive) {
+      // Spend the same hashing time as a real check so response time does not reveal the account.
+      await verifyPassword(password, await getDummyHash());
       authRateLimiter.recordFailedAttempt(ip);
       await auditRepo.save(
         auditRepo.create({
@@ -151,7 +159,7 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
           },
         }),
       );
-      return next(new UnauthorizedError('Invalid username or password', 'INVALID_CREDENTIALS'));
+      return next(new UnauthorizedError('Invalid username or password.', 'INVALID_CREDENTIALS'));
     }
 
     const lockedForSeconds = getLockoutRemainingSeconds(user);

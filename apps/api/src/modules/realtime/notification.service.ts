@@ -1,4 +1,4 @@
-import { DataSource, EntityManager } from 'typeorm';
+import { DataSource, EntityManager, IsNull } from 'typeorm';
 import { AppDataSource } from '../../config/database.js';
 import { Notification, NotificationDeliveryAttempt } from '../../database/entities/index.js';
 import {
@@ -120,7 +120,7 @@ export class NotificationService {
     const unreadCount = await notifRepo.count({
       where: {
         recipientUserId: actor.id,
-        readAt: null as any,
+        readAt: IsNull(),
       },
     });
 

@@ -4,6 +4,13 @@ import { Alert, AlertDescription, AlertTitle } from '../../../components/ui/aler
 import { Button } from '../../../components/ui/button.js';
 import { AlertTriangle, Database, RotateCw } from 'lucide-react';
 
+// Full class names so the build keeps them; a class assembled at runtime is never generated.
+const LG_COLS: Record<number, string> = {
+  1: 'lg:grid-cols-1',
+  2: 'lg:grid-cols-2',
+  3: 'lg:grid-cols-3',
+  4: 'lg:grid-cols-4',
+};
 export const AnalyticsLoadingSkeleton: React.FC<{ kpiCount?: number }> = ({ kpiCount = 4 }) => {
   return (
     <div className="space-y-6 animate-pulse" data-testid="analytics-loading-skeleton">
@@ -12,7 +19,7 @@ export const AnalyticsLoadingSkeleton: React.FC<{ kpiCount?: number }> = ({ kpiC
 
       {/* KPI Cards Grid Skeleton */}
       <div
-        className={`grid grid-cols-2 lg:grid-cols-${kpiCount > 4 ? 4 : kpiCount} gap-3 sm:gap-4`}
+        className={`grid grid-cols-2 ${LG_COLS[Math.min(Math.max(kpiCount, 1), 4)]} gap-3 sm:gap-4`}
       >
         {Array.from({ length: kpiCount }).map((_, i) => (
           <div key={i} className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">

@@ -17,6 +17,7 @@ import {
   TheatreReadinessStatus,
 } from '@lrms/shared';
 import { clinicalCareApi } from '../../../services/clinical-care.api.js';
+import { errorMessage } from '../../../services/api.js';
 
 interface SurgicalReadinessDialogProps {
   admissionId: string;
@@ -60,12 +61,8 @@ export const SurgicalReadinessDialog: React.FC<SurgicalReadinessDialogProps> = (
       });
       onUpdated();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(
-        err.response?.data?.error?.message ||
-          err.message ||
-          'Failed to update theatre coordination',
-      );
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Failed to update theatre coordination'));
     } finally {
       setLoading(false);
     }
@@ -73,7 +70,7 @@ export const SurgicalReadinessDialog: React.FC<SurgicalReadinessDialogProps> = (
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent size="md">
         <DialogHeader>
           <div className="flex items-center gap-2 text-indigo-600">
             <ShieldCheck className="h-5 w-5" />

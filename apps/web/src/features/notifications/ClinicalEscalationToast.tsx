@@ -20,7 +20,7 @@ export const ClinicalEscalationToast: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-4 right-4 z-50 max-w-sm w-full bg-white dark:bg-slate-900 border-l-4 border-amber-500 rounded-lg shadow-xl p-4 animate-in slide-in-from-bottom duration-200 border border-slate-200 dark:border-slate-800"
+      className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 lg:inset-x-auto lg:right-4 lg:bottom-4 lg:w-full lg:max-w-sm bg-white dark:bg-slate-900 border-l-4 border-amber-500 rounded-lg shadow-xl p-4 duration-200 border border-slate-200 dark:border-slate-800"
     >
       <div className="flex items-start gap-3">
         <div className="p-1 bg-amber-100 dark:bg-amber-950/60 rounded-md shrink-0">

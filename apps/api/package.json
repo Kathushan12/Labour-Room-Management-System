@@ -17,6 +17,7 @@
     "push:vapid": "tsx src/cli/generate-vapid-keys.ts",
     "test": "vitest run --no-file-parallelism",
     "test:watch": "vitest",
+    "test:integration": "vitest run tests/integration",
     "test:coverage": "vitest run --no-file-parallelism --coverage",
     "clean": "rimraf dist"
   },
@@ -36,7 +37,7 @@
     "socket.io": "^4.8.4",
     "typeorm": "^0.3.20",
     "web-push": "^3.6.7",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",

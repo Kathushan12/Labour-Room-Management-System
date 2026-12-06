@@ -101,7 +101,7 @@ export const HelpButton: React.FC = () => {
         <HelpCircle className="w-5 h-5" />
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle>{topic.title}: help</DialogTitle>
             <DialogDescription className="sr-only">Help for this screen</DialogDescription>

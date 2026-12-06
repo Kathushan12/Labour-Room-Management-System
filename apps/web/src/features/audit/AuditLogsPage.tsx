@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { PageHeader, StatCard, SectionCard } from '../../components/shared/HeadersAndCards.js';
 import { FilterBar } from '../../components/shared/FilterBar.js';
-import { EmptyState } from '../../components/shared/FeedbackStates.js';
+import { EmptyState, LoadingSkeleton } from '../../components/shared/FeedbackStates.js';
 import { AuditLogEntryDto } from '@lrms/shared';
 import { RoleBadge } from '../../components/status/Badges.js';
 import { Button } from '../../components/ui/button.js';
@@ -48,6 +48,7 @@ export const AuditLogsPage: React.FC = () => {
   const [logs, setLogs] = useState<AuditLogEntryDto[]>([]);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     void fetchAuditLogs().then((res) => {
@@ -57,6 +58,7 @@ export const AuditLogsPage: React.FC = () => {
       } else {
         setError(res.error?.message ?? 'Could not load audit logs.');
       }
+      setLoading(false);
     });
   }, []);
 
@@ -160,7 +162,9 @@ export const AuditLogsPage: React.FC = () => {
               {error}
             </p>
           )}
-          {filteredLogs.length === 0 ? (
+          {loading ? (
+            <LoadingSkeleton count={4} />
+          ) : error ? null : filteredLogs.length === 0 ? (
             <EmptyState
               title="No audit events found"
               description="No audit records match the current search or filter query."

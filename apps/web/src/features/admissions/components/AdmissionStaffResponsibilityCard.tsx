@@ -38,9 +38,14 @@ import { assignmentRoleLabel } from '../../../lib/labels.js';
 interface Props {
   admissionId: string;
   wardId: string;
+  patientLabel?: string;
 }
 
-export const AdmissionStaffResponsibilityCard: React.FC<Props> = ({ admissionId, wardId }) => {
+export const AdmissionStaffResponsibilityCard: React.FC<Props> = ({
+  admissionId,
+  wardId,
+  patientLabel,
+}) => {
   const [responsibility, setResponsibility] = useState<AdmissionStaffResponsibilityDto | null>(
     null,
   );
@@ -224,11 +229,11 @@ export const AdmissionStaffResponsibilityCard: React.FC<Props> = ({ admissionId,
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
         {/* Attending Doctor Card */}
         <div className="p-3.5 rounded-lg border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div className="flex items-center space-x-1.5 text-xs font-semibold text-slate-700">
                 <Stethoscope className="w-4 h-4 text-teal-700" />
                 <span>Attending Doctor</span>
@@ -295,7 +300,7 @@ export const AdmissionStaffResponsibilityCard: React.FC<Props> = ({ admissionId,
         {/* Primary Nurse Card */}
         <div className="p-3.5 rounded-lg border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div className="flex items-center space-x-1.5 text-xs font-semibold text-slate-700">
                 <UserCheck className="w-4 h-4 text-teal-700" />
                 <span>Primary Nurse / Midwife</span>
@@ -421,11 +426,14 @@ export const AdmissionStaffResponsibilityCard: React.FC<Props> = ({ admissionId,
 
       {/* Responsibility Transfer Dialog */}
       <Dialog open={transferOpen} onOpenChange={setTransferOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Transfer {assignmentRoleLabel(transferRole).toLowerCase()} responsibility
             </DialogTitle>
+            {patientLabel && (
+              <p className="font-mono text-xs font-semibold text-slate-700">{patientLabel}</p>
+            )}
             <DialogDescription className="text-xs text-slate-600">
               Select an active Ward 18 clinician to assume responsibility for this patient episode.
             </DialogDescription>
@@ -515,11 +523,14 @@ export const AdmissionStaffResponsibilityCard: React.FC<Props> = ({ admissionId,
 
       {/* Initial Assign Clinician Dialog */}
       <Dialog open={assignOpen} onOpenChange={setAssignOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Assign {assignmentRoleLabel(assignRole).toLowerCase()}
             </DialogTitle>
+            {patientLabel && (
+              <p className="font-mono text-xs font-semibold text-slate-700">{patientLabel}</p>
+            )}
             <DialogDescription className="text-xs text-slate-600">
               Nominate an active Ward 18 clinician to assume primary responsibility.
             </DialogDescription>

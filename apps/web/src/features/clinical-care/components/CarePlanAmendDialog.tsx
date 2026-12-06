@@ -14,6 +14,7 @@ import { AlertCircle, FileEdit, History } from 'lucide-react';
 import { ClinicalCarePlanDto } from '@lrms/shared';
 import { clinicalCareApi } from '../../../services/clinical-care.api.js';
 import { colomboInputToIso, toColomboInput } from '../../../lib/datetime.js';
+import { errorMessage } from '../../../services/api.js';
 
 interface CarePlanAmendDialogProps {
   admissionId: string;
@@ -66,10 +67,8 @@ export const CarePlanAmendDialog: React.FC<CarePlanAmendDialogProps> = ({
       });
       onAmended();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(
-        err.response?.data?.error?.message || err.message || 'Failed to amend clinical care plan',
-      );
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Failed to amend clinical care plan'));
     } finally {
       setLoading(false);
     }
@@ -77,7 +76,7 @@ export const CarePlanAmendDialog: React.FC<CarePlanAmendDialogProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+      <DialogContent size="xl">
         <DialogHeader>
           <div className="flex items-center gap-2 text-primary">
             <FileEdit className="h-5 w-5" />

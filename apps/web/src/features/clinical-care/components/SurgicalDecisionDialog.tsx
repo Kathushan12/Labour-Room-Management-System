@@ -12,6 +12,7 @@ import { Label } from '../../../components/ui/label.js';
 import { AlertCircle, FileCheck, Stethoscope } from 'lucide-react';
 import { CaesareanDecision } from '@lrms/shared';
 import { clinicalCareApi } from '../../../services/clinical-care.api.js';
+import { errorMessage } from '../../../services/api.js';
 
 interface SurgicalDecisionDialogProps {
   admissionId: string;
@@ -28,9 +29,7 @@ export const SurgicalDecisionDialog: React.FC<SurgicalDecisionDialogProps> = ({
   onClose,
   onDecided,
 }) => {
-  const [caesareanDecision, setCaesareanDecision] = useState<CaesareanDecision>(
-    CaesareanDecision.APPROVED_FOR_THEATRE,
-  );
+  const [caesareanDecision, setCaesareanDecision] = useState<CaesareanDecision | ''>('');
   const [decisionRationale, setDecisionRationale] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -39,6 +38,10 @@ export const SurgicalDecisionDialog: React.FC<SurgicalDecisionDialogProps> = ({
     e.preventDefault();
     setErrorMsg(null);
 
+    if (!caesareanDecision) {
+      setErrorMsg('Select the obstetric decision.');
+      return;
+    }
     if (decisionRationale.trim().length < 10) {
       setErrorMsg('Consultant clinical rationale must be at least 10 characters.');
       return;
@@ -52,10 +55,8 @@ export const SurgicalDecisionDialog: React.FC<SurgicalDecisionDialogProps> = ({
       });
       onDecided();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(
-        err.response?.data?.error?.message || err.message || 'Failed to record surgical decision',
-      );
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Failed to record surgical decision'));
     } finally {
       setLoading(false);
     }
@@ -63,7 +64,7 @@ export const SurgicalDecisionDialog: React.FC<SurgicalDecisionDialogProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent size="md">
         <DialogHeader>
           <div className="flex items-center gap-2 text-primary">
             <Stethoscope className="h-5 w-5" />
@@ -94,6 +95,9 @@ export const SurgicalDecisionDialog: React.FC<SurgicalDecisionDialogProps> = ({
               className="w-full text-xs p-2.5 border rounded-md bg-background"
               required
             >
+              <option value="" disabled>
+                Select
+              </option>
               <option value={CaesareanDecision.APPROVED_FOR_THEATRE}>
                 APPROVED FOR THEATRE (Emergency Caesarean Indicated)
               </option>

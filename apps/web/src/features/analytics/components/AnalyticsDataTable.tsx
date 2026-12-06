@@ -26,7 +26,19 @@ interface AnalyticsDataTableProps<T> {
   testId?: string;
 }
 
-export function AnalyticsDataTable<T extends Record<string, any>>({
+function cell(row: object, key: string): unknown {
+  return (row as Record<string, unknown>)[key];
+}
+
+function rowKey(row: object, idx: number): string | number {
+  for (const key of ['id', 'escalationReferenceId', 'bedNumber', 'date', 'code']) {
+    const value = cell(row, key);
+    if ((typeof value === 'string' && value) || typeof value === 'number') return value;
+  }
+  return idx;
+}
+
+export function AnalyticsDataTable<T extends object>({
   columns,
   data,
   title,
@@ -42,7 +54,7 @@ export function AnalyticsDataTable<T extends Record<string, any>>({
       )}
 
       <div
-        className="bg-white overflow-hidden sm:rounded-lg sm:border sm:border-slate-200 sm:shadow-xs"
+        className="bg-white overflow-hidden sm:rounded-lg sm:border sm:border-slate-200 sm:shadow-sm"
         style={maxHeight ? { maxHeight, overflowY: 'auto' } : undefined}
       >
         <Table className="stack-table">
@@ -77,7 +89,7 @@ export function AnalyticsDataTable<T extends Record<string, any>>({
             ) : (
               data.map((row, idx) => (
                 <TableRow
-                  key={row.id || row.bedNumber || row.date || row.code || idx}
+                  key={rowKey(row, idx)}
                   className="hover:bg-slate-50/80 transition-colors border-b border-slate-100 last:border-0"
                 >
                   {columns.map((col) => (
@@ -94,8 +106,8 @@ export function AnalyticsDataTable<T extends Record<string, any>>({
                     >
                       {col.render
                         ? col.render(row, idx)
-                        : row[col.key] !== undefined
-                          ? String(row[col.key])
+                        : cell(row, col.key) !== undefined
+                          ? String(cell(row, col.key))
                           : '—'}
                     </TableCell>
                   ))}

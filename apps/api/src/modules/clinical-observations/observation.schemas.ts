@@ -228,8 +228,8 @@ export const amendClinicalObservationSchema = z.object({
   amendmentReason: z.string().min(10, {
     message: 'Amendment reason must provide at least 10 characters clinical rationale',
   }),
-  amendedValues: z.record(z.unknown()).optional(),
-  amendedData: z.record(z.unknown()).optional(),
+  amendedValues: z.record(z.string(), z.unknown()).optional(),
+  amendedData: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const observationQuerySchema = z.object({

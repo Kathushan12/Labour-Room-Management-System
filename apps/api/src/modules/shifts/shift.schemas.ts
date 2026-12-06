@@ -4,7 +4,7 @@ import { ShiftType, ShiftStatus } from '@lrms/shared';
 export const createShiftSchema = z
   .object({
     shiftType: z.nativeEnum(ShiftType, {
-      errorMap: () => ({ message: 'Invalid shift type' }),
+      error: 'Invalid shift type',
     }),
     name: z.string().min(1, 'Shift name is required').max(100),
     startsAt: z.string().datetime({ message: 'startsAt must be a valid ISO 8601 string' }),

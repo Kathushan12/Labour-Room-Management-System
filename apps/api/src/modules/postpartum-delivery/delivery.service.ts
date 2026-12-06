@@ -1,11 +1,10 @@
-import { DataSource, IsNull } from 'typeorm';
+import { DataSource, EntityManager, IsNull } from 'typeorm';
 import {
   AdmissionStatus,
   ApgarAssessmentDto,
   AuthorizeMaternalDischargeInput,
   AuthorizeNewbornDischargeInput,
-  BedCleaningStatus,
-  BedOccupancyStatus,
+  BedStatus,
   CarePlanState,
   CreateDeliveryInput,
   CreatePostpartumMaternalAssessmentInput,
@@ -57,20 +56,38 @@ import { outboxService } from '../realtime/outbox.service.js';
 import { notificationDispatcherService } from '../realtime/notification-dispatcher.service.js';
 import { emitBedUpdated } from '../realtime/realtime.server.js';
 import { changeCarePlanState } from '../admissions/care-plan-state.service.js';
+import { colomboYearMonthDay, nextReferenceNumber } from '../../common/reference-number.js';
 
 export class DeliveryService {
   constructor(private dataSource: DataSource = AppDataSource) {}
 
-  private async generateDeliveryReferenceId(): Promise<string> {
-    const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-    const count = await this.dataSource.getRepository(Delivery).count();
-    const seq = String(count + 1).padStart(4, '0');
-    return `DEL-${dateStr}-${seq}`;
+  private async generateDeliveryReferenceId(manager: EntityManager): Promise<string> {
+    const seq = await nextReferenceNumber(manager, 'seq_delivery_reference_number');
+    return `DEL-${colomboYearMonthDay()}-${seq}`;
   }
 
   private async generateNewbornReferenceId(admissionRef: string, order: number): Promise<string> {
     const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
     return `NB-${admissionRef}-${order}-${randomSuffix}`;
+  }
+
+  // REQ-8.4: a closed admission is read-only; only a doctor's correction is still allowed.
+  private async assertAdmissionOpen(
+    tm: EntityManager,
+    admissionId: string,
+    actor: RequestUser,
+    isCorrection = false,
+  ): Promise<void> {
+    const admission = await tm.findOne(Admission, { where: { id: admissionId } });
+    if (!admission) {
+      throw new NotFoundError(`Admission not found with ID ${admissionId}`, 'ADMISSION_NOT_FOUND');
+    }
+    if (admission.status === AdmissionStatus.ADMITTED) return;
+    if (isCorrection && actor.role === UserRole.DOCTOR) return;
+    throw new ConflictError(
+      'This admission is closed. Its records can be read but no new entries can be added.',
+      'ADMISSION_NOT_ACTIVE',
+    );
   }
 
   // ==========================================================================
@@ -114,7 +131,7 @@ export class DeliveryService {
         );
       }
 
-      const deliveryReferenceId = await this.generateDeliveryReferenceId();
+      const deliveryReferenceId = await this.generateDeliveryReferenceId(tm);
 
       const newDelivery = tm.create(Delivery, {
         admissionId,
@@ -425,9 +442,12 @@ export class DeliveryService {
         );
       }
 
-      const admissionRef = delivery.admission?.admissionReferenceId || 'ADM';
+      await this.assertAdmissionOpen(tm, delivery.admissionId, actor);
+      const admission = await tm.findOneOrFail(Admission, {
+        where: { id: delivery.admissionId },
+      });
       const newbornReferenceId = await this.generateNewbornReferenceId(
-        admissionRef,
+        admission.admissionReferenceId,
         input.birthOrder,
       );
 
@@ -571,6 +591,7 @@ export class DeliveryService {
       if (!newborn) {
         throw new NotFoundError(`Newborn not found with ID ${newbornId}`, 'NEWBORN_NOT_FOUND');
       }
+      await this.assertAdmissionOpen(tm, newborn.admissionId, actor, Boolean(input.supersedesId));
 
       // Server-side calculated total score (sum of 5 components 0-2)
       const calculatedTotal =
@@ -676,6 +697,12 @@ export class DeliveryService {
           'ADMISSION_NOT_FOUND',
         );
       }
+      if (admission.status !== AdmissionStatus.ADMITTED) {
+        throw new ConflictError(
+          'This admission is closed. Its records can be read but no new entries can be added.',
+          'ADMISSION_NOT_ACTIVE',
+        );
+      }
 
       const assessment = tm.create(PostpartumMaternalAssessment, {
         admissionId,
@@ -694,7 +721,7 @@ export class DeliveryService {
         lochiaType: input.lochiaType ?? null,
         perinealWoundStatus: input.perinealWoundStatus || null,
         painScore: input.painScore ?? null,
-        bladderStatus: input.bladderStatus || null,
+        bladderStatus: input.bladderStatus ?? null,
         clinicalReviewStatus: input.clinicalReviewStatus || undefined,
         clinicalNotes: input.clinicalNotes || null,
       });
@@ -777,6 +804,7 @@ export class DeliveryService {
       if (!newborn) {
         throw new NotFoundError(`Newborn not found with ID ${newbornId}`, 'NEWBORN_NOT_FOUND');
       }
+      await this.assertAdmissionOpen(tm, newborn.admissionId, actor);
 
       const assessment = tm.create(PostpartumNewbornAssessment, {
         newbornId,
@@ -865,9 +893,9 @@ export class DeliveryService {
         );
       }
 
-      if (admission.status === AdmissionStatus.DISCHARGED) {
+      if (admission.status !== AdmissionStatus.ADMITTED) {
         throw new ConflictError(
-          'This maternal admission is already marked as DISCHARGED.',
+          `This admission is already closed (${admission.status}).`,
           'ADMISSION_ALREADY_DISCHARGED',
         );
       }
@@ -895,8 +923,7 @@ export class DeliveryService {
           });
 
           if (lockedBed) {
-            lockedBed.occupancyStatus = BedOccupancyStatus.AVAILABLE;
-            lockedBed.cleaningStatus = BedCleaningStatus.CLEANING_REQUIRED;
+            lockedBed.status = BedStatus.CLEANING;
             lockedBed.updatedAt = now;
             await tm.save(lockedBed);
             releasedBed = lockedBed;
@@ -913,7 +940,7 @@ export class DeliveryService {
                 requestId,
                 admissionId,
                 bedId: activeAllocation.bedId,
-                bedNumber: activeAllocation.bed?.bedNumber,
+                bedNumber: lockedBed?.bedNumber ?? null,
                 reason: 'MATERNAL_DISCHARGE',
               },
             }),
@@ -1018,6 +1045,12 @@ export class DeliveryService {
 
       if (!newborn) {
         throw new NotFoundError(`Newborn not found with ID ${newbornId}`, 'NEWBORN_NOT_FOUND');
+      }
+      if (newborn.dischargedAt) {
+        throw new ConflictError(
+          'This baby has already been discharged or transferred.',
+          'NEWBORN_ALREADY_DISCHARGED',
+        );
       }
 
       const now = input.dischargedAt ? new Date(input.dischargedAt) : new Date();

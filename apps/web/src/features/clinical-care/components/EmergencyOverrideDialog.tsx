@@ -11,6 +11,7 @@ import { Button } from '../../../components/ui/button.js';
 import { Label } from '../../../components/ui/label.js';
 import { AlertCircle, Lock, ShieldAlert, Timer } from 'lucide-react';
 import { clinicalCareApi } from '../../../services/clinical-care.api.js';
+import { errorMessage } from '../../../services/api.js';
 
 interface EmergencyOverrideDialogProps {
   admissionId: string;
@@ -47,12 +48,8 @@ export const EmergencyOverrideDialog: React.FC<EmergencyOverrideDialogProps> = (
       });
       onOverrideGranted();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(
-        err.response?.data?.error?.message ||
-          err.message ||
-          'Failed to record emergency break-glass override',
-      );
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Failed to record emergency break-glass override'));
     } finally {
       setLoading(false);
     }
@@ -60,7 +57,7 @@ export const EmergencyOverrideDialog: React.FC<EmergencyOverrideDialogProps> = (
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent size="md">
         <DialogHeader>
           <div className="flex items-center gap-2 text-rose-600">
             <ShieldAlert className="h-6 w-6" />

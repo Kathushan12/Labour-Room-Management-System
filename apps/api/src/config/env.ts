@@ -147,6 +147,7 @@ const baseEnvSchema = z
       .min(32, 'CSRF_SECRET must be at least 32 characters')
       .default(DEV_DEFAULT_CSRF_SECRET),
     COOKIE_SECURE: z.enum(['true', 'false']).optional(),
+    TRUST_PROXY: optionalTrimmed,
     VAPID_PUBLIC_KEY: optionalTrimmed,
     VAPID_PRIVATE_KEY: optionalTrimmed,
     VAPID_SUBJECT: optionalTrimmed,
@@ -251,7 +252,7 @@ export type EnvConfig = z.infer<typeof envSchema>;
 export function validateEnv(rawEnv: NodeJS.ProcessEnv = process.env): EnvConfig {
   const result = envSchema.safeParse(rawEnv);
   if (!result.success) {
-    const errorDetails = result.error.errors
+    const errorDetails = result.error.issues
       .map((err) => `  - ${err.path.join('.')}: ${err.message}`)
       .join('\n');
     console.error(`\n[FATAL] Invalid environment configuration:\n${errorDetails}\n`);

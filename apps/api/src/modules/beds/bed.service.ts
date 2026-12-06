@@ -1,9 +1,7 @@
 import {
   BedCleaningRecordDto,
-  BedCleaningStatus,
   BedDto,
-  BedFunctioningStatus,
-  BedOccupancyStatus,
+  BedStatus,
   CreateBedRequest,
   UpdateBedMaintenanceRequest,
 } from '@lrms/shared';
@@ -89,9 +87,7 @@ export async function createBed(
     const bed = tm.create(Bed, {
       wardId,
       bedNumber: input.bedNumber.trim(),
-      functioningStatus: BedFunctioningStatus.FUNCTIONING,
-      occupancyStatus: BedOccupancyStatus.AVAILABLE,
-      cleaningStatus: BedCleaningStatus.CLEAN,
+      status: BedStatus.AVAILABLE,
     });
     await tm.save(bed);
 
@@ -99,10 +95,8 @@ export async function createBed(
     await tm.save(
       tm.create(BedStatusHistory, {
         bedId: bed.id,
-        previousFunctioningStatus: null,
-        newFunctioningStatus: bed.functioningStatus,
-        previousOccupancyStatus: null,
-        newOccupancyStatus: bed.occupancyStatus,
+        previousStatus: null,
+        newStatus: bed.status,
         changedByUserId: actor.id,
         reason: 'Initial bed registration',
       }),
@@ -149,23 +143,35 @@ export async function updateBedMaintenance(
       throw new NotFoundError(`Bed not found with ID ${bedId}`, 'BED_NOT_FOUND');
     }
 
-    const prevFunctioning = lockedBed.functioningStatus;
+    const previousStatus = lockedBed.status;
 
-    if (input.functioningStatus === BedFunctioningStatus.OUT_OF_SERVICE) {
-      // Check active allocation
+    if (input.outOfService) {
+      if (previousStatus === BedStatus.OUT_OF_SERVICE) {
+        throw new ConflictError('This bed is already out of service.', 'BED_OUT_OF_SERVICE');
+      }
       const activeAllocation = await tm.findOne(BedAllocationHistory, {
         where: { bedId, releasedAt: IsNull() },
       });
-      if (activeAllocation) {
+      if (activeAllocation || previousStatus === BedStatus.OCCUPIED) {
         throw new ConflictError(
           'Cannot mark bed out of service while actively occupied. Transfer or release the patient before performing maintenance.',
           'BED_OCCUPIED_CONFLICT',
         );
       }
-      lockedBed.functioningStatus = BedFunctioningStatus.OUT_OF_SERVICE;
+      lockedBed.status = BedStatus.OUT_OF_SERVICE;
     } else {
-      lockedBed.functioningStatus = BedFunctioningStatus.FUNCTIONING;
-      // When returning to service, if not clean, ensure cleaning required is preserved
+      if (previousStatus !== BedStatus.OUT_OF_SERVICE) {
+        throw new ConflictError('This bed is already in service.', 'BED_IN_SERVICE');
+      }
+      // A bed that still needed cleaning when it was taken out of service needs it on return.
+      const lastRemoval = await tm.findOne(BedStatusHistory, {
+        where: { bedId, newStatus: BedStatus.OUT_OF_SERVICE },
+        order: { createdAt: 'DESC' },
+      });
+      lockedBed.status =
+        lastRemoval?.previousStatus === BedStatus.CLEANING
+          ? BedStatus.CLEANING
+          : BedStatus.AVAILABLE;
     }
 
     lockedBed.updatedAt = new Date();
@@ -174,10 +180,8 @@ export async function updateBedMaintenance(
     await tm.save(
       tm.create(BedStatusHistory, {
         bedId: lockedBed.id,
-        previousFunctioningStatus: prevFunctioning,
-        newFunctioningStatus: lockedBed.functioningStatus,
-        previousOccupancyStatus: lockedBed.occupancyStatus,
-        newOccupancyStatus: lockedBed.occupancyStatus,
+        previousStatus,
+        newStatus: lockedBed.status,
         changedByUserId: actor.id,
         reason: input.reason || 'Maintenance status updated',
       }),
@@ -187,7 +191,7 @@ export async function updateBedMaintenance(
       tm.create(AuditLog, {
         userId: actor.id,
         action:
-          lockedBed.functioningStatus === BedFunctioningStatus.OUT_OF_SERVICE
+          lockedBed.status === BedStatus.OUT_OF_SERVICE
             ? 'BED_MARKED_OUT_OF_SERVICE'
             : 'BED_RETURNED_TO_SERVICE',
         entityName: 'Bed',
@@ -196,8 +200,8 @@ export async function updateBedMaintenance(
         details: {
           requestId,
           bedNumber: lockedBed.bedNumber,
-          previousFunctioningStatus: prevFunctioning,
-          newFunctioningStatus: lockedBed.functioningStatus,
+          previousStatus,
+          newStatus: lockedBed.status,
           reason: input.reason || null,
         },
       }),
@@ -240,15 +244,21 @@ export async function startBedCleaning(
       );
     }
 
-    if (lockedBed.functioningStatus === BedFunctioningStatus.OUT_OF_SERVICE) {
+    if (lockedBed.status === BedStatus.OUT_OF_SERVICE) {
       throw new ConflictError(
         'Cannot initiate cleaning on a bed that is currently marked out of service.',
         'BED_OUT_OF_SERVICE',
       );
     }
 
-    lockedBed.cleaningStatus = BedCleaningStatus.IN_PROGRESS;
-    lockedBed.occupancyStatus = BedOccupancyStatus.CLEANING;
+    const openRecord = await tm.findOne(BedCleaningRecord, {
+      where: { bedId, status: 'IN_PROGRESS' },
+    });
+    if (openRecord) {
+      throw new ConflictError('Cleaning has already started on this bed.', 'CLEANING_IN_PROGRESS');
+    }
+
+    lockedBed.status = BedStatus.CLEANING;
     lockedBed.updatedAt = new Date();
     await tm.save(lockedBed);
 
@@ -309,6 +319,13 @@ export async function completeBedCleaning(
       throw new ConflictError('Cannot mark an occupied bed as clean.', 'BED_OCCUPIED_CONFLICT');
     }
 
+    if (lockedBed.status === BedStatus.OUT_OF_SERVICE) {
+      throw new ConflictError(
+        'Return the bed to service before marking it clean.',
+        'BED_OUT_OF_SERVICE',
+      );
+    }
+
     const openRecord = await tm.findOne(BedCleaningRecord, {
       where: { bedId, status: 'IN_PROGRESS' },
       order: { startedAt: 'DESC' },
@@ -338,8 +355,7 @@ export async function completeBedCleaning(
       await tm.save(directRecord);
     }
 
-    lockedBed.cleaningStatus = BedCleaningStatus.CLEAN;
-    lockedBed.occupancyStatus = BedOccupancyStatus.AVAILABLE;
+    lockedBed.status = BedStatus.AVAILABLE;
     lockedBed.updatedAt = now;
     await tm.save(lockedBed);
 

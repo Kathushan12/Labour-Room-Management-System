@@ -1,11 +1,11 @@
 import {
   BedBoardSummaryDto,
-  BedCleaningStatus,
-  BedDisplayStatus,
   BedDto,
-  BedFunctioningStatus,
-  BedOccupancyStatus,
+  BedStatus,
   CreateWardRequest,
+  ObservationIntervalPlan,
+  ObservationIntervals,
+  ObservationIntervalSetting,
   UpdateWardRequest,
   WardDto,
 } from '@lrms/shared';
@@ -18,7 +18,7 @@ import { AuditLog } from '../../database/entities/AuditLog.js';
 import { RequestUser } from '../../common/middleware/auth.middleware.js';
 import { IsNull } from 'typeorm';
 import { BadRequestError, ConflictError, NotFoundError } from '../../common/errors/auth.errors.js';
-import { toWardDto } from './ward.dto.js';
+import { numberOrNull, toWardDto } from './ward.dto.js';
 import {
   countActiveAllocationsByWard,
   countRegisteredBedsByWard,
@@ -92,6 +92,23 @@ export async function createWard(
   return toWardDto(ward, 0);
 }
 
+// A plan with neither interval set is the same as no entry, so it is not stored.
+function withoutEmptyIntervals(intervals: ObservationIntervals): ObservationIntervals {
+  const kept: ObservationIntervals = {};
+  for (const [plan, setting] of Object.entries(intervals) as [
+    ObservationIntervalPlan,
+    ObservationIntervalSetting | undefined,
+  ][]) {
+    if (
+      setting &&
+      (setting.fetalHeartRateMinutes !== null || setting.maternalVitalsMinutes !== null)
+    ) {
+      kept[plan] = setting;
+    }
+  }
+  return kept;
+}
+
 export async function updateWard(
   id: string,
   input: UpdateWardRequest,
@@ -145,6 +162,36 @@ export async function updateWard(
       lockedWard.alertTimeoutSeconds = input.alertTimeoutSeconds;
     }
 
+    const previousGlucose = {
+      low: numberOrNull(lockedWard.glucoseHighlightLowMmolL),
+      high: numberOrNull(lockedWard.glucoseHighlightHighMmolL),
+    };
+    const glucose = {
+      low:
+        input.glucoseHighlightLowMmolL !== undefined
+          ? input.glucoseHighlightLowMmolL
+          : previousGlucose.low,
+      high:
+        input.glucoseHighlightHighMmolL !== undefined
+          ? input.glucoseHighlightHighMmolL
+          : previousGlucose.high,
+    };
+    if (glucose.low !== null && glucose.high !== null && glucose.low >= glucose.high) {
+      throw new BadRequestError(
+        'The lower glucose limit must be below the upper limit.',
+        'GLUCOSE_RANGE_INVALID',
+      );
+    }
+    lockedWard.glucoseHighlightLowMmolL = glucose.low;
+    lockedWard.glucoseHighlightHighMmolL = glucose.high;
+    const glucoseChanged =
+      glucose.low !== previousGlucose.low || glucose.high !== previousGlucose.high;
+
+    const previousIntervals = lockedWard.observationIntervals ?? {};
+    if (input.observationIntervals !== undefined) {
+      lockedWard.observationIntervals = withoutEmptyIntervals(input.observationIntervals);
+    }
+
     lockedWard.updatedAt = new Date();
     await tm.save(lockedWard);
 
@@ -163,6 +210,14 @@ export async function updateWard(
           ...(input.alertTimeoutSeconds !== undefined && {
             alertTimeoutSeconds: lockedWard.alertTimeoutSeconds,
             previousAlertTimeoutSeconds,
+          }),
+          ...(input.observationIntervals !== undefined && {
+            observationIntervals: lockedWard.observationIntervals,
+            previousObservationIntervals: previousIntervals,
+          }),
+          ...(glucoseChanged && {
+            glucoseHighlightMmolL: glucose,
+            previousGlucoseHighlightMmolL: previousGlucose,
           }),
         },
       }),
@@ -219,27 +274,15 @@ export async function getWardBedBoard(
       relations: ['startedByUser', 'completedByUser'],
     });
 
-    // 3. Compute separated Display Status
-    // Priority: OUT_OF_SERVICE > OCCUPIED > CLEANING > AVAILABLE
-    let displayStatus: BedDisplayStatus;
-    if (bed.functioningStatus === BedFunctioningStatus.OUT_OF_SERVICE) {
-      displayStatus = BedDisplayStatus.OUT_OF_SERVICE;
+    // 3. An open allocation always counts as occupied
+    const status = activeAllocation ? BedStatus.OCCUPIED : bed.status;
+    if (status === BedStatus.OUT_OF_SERVICE) {
       outOfServiceCount++;
     } else {
       functioningCount++;
-      if (activeAllocation) {
-        displayStatus = BedDisplayStatus.OCCUPIED;
-        occupiedCount++;
-      } else if (
-        bed.cleaningStatus === BedCleaningStatus.CLEANING_REQUIRED ||
-        bed.cleaningStatus === BedCleaningStatus.IN_PROGRESS
-      ) {
-        displayStatus = BedDisplayStatus.CLEANING;
-        cleaningCount++;
-      } else {
-        displayStatus = BedDisplayStatus.AVAILABLE;
-        availableCount++;
-      }
+      if (status === BedStatus.OCCUPIED) occupiedCount++;
+      else if (status === BedStatus.CLEANING) cleaningCount++;
+      else availableCount++;
     }
 
     // Determine patient display name
@@ -295,10 +338,7 @@ export async function getWardBedBoard(
       wardCode: ward.code,
       wardName: ward.name,
       bedNumber: bed.bedNumber,
-      functioningStatus: bed.functioningStatus,
-      occupancyStatus: activeAllocation ? BedOccupancyStatus.OCCUPIED : bed.occupancyStatus,
-      cleaningStatus: bed.cleaningStatus,
-      displayStatus,
+      status,
       currentAllocation: activeAllocationDto,
       lastCleaning: lastCleaningDto,
       activeAlert: null,

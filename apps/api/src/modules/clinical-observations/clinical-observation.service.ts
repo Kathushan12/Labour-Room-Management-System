@@ -1,8 +1,6 @@
 import {
   AdmissionObservationsSummaryDto,
   AdmissionStatus,
-  CarePlanState,
-  FHR_OBSERVATION_DUE_MINUTES,
   UserRole,
   ClinicalObservationAmendmentDto,
   ClinicalObservationType,
@@ -24,7 +22,15 @@ import {
   FetalObservation,
   LabourAssessment,
   MaternalObservation,
+  Ward,
 } from '../../database/entities/index.js';
+import { GlucoseRange, wardGlucoseRange } from './observation-highlights.js';
+import {
+  fhrDueAfterMinutes,
+  hasMaternalVitals,
+  isObservationDue,
+  maternalVitalsDueAfterMinutes,
+} from './observation-due.js';
 import { BadRequestError, ConflictError, NotFoundError } from '../../common/errors/auth.errors.js';
 import { RequestUser } from '../../common/middleware/auth.middleware.js';
 import { patientAuthorizationService } from '../admissions/patient-authorization.service.js';
@@ -42,24 +48,24 @@ import {
   toMaternalObservationDto,
 } from './observation.dto.js';
 
-const ACTIVE_LABOUR_PLANS = new Set<CarePlanState>([
-  CarePlanState.NORMAL_DELIVERY,
-  CarePlanState.EMERGENCY_CESAREAN,
-]);
-
-// REQ-5.8: reminder only; it never raises an alert (REQ-5.5).
-function isFhrObservationDue(admission: Admission, lastFhrAt: string | null): boolean {
-  if (admission.status !== AdmissionStatus.ADMITTED) return false;
-  if (!ACTIVE_LABOUR_PLANS.has(admission.currentCarePlan)) return false;
-  const since = lastFhrAt ? new Date(lastFhrAt) : admission.admittedAt;
-  return Date.now() - since.getTime() >= FHR_OBSERVATION_DUE_MINUTES * 60 * 1000;
-}
-
 function toNumberOrNull(value: unknown): number | null {
   return value === null || value === undefined ? null : Number(value);
 }
 
 export class ClinicalObservationService {
+  // The admission's ward decides whether glucose is highlighted (SRS Appendix C item 2).
+  private async wardFor(admissionId: string): Promise<Ward | null> {
+    const admission = await AppDataSource.getRepository(Admission).findOne({
+      where: { id: admissionId },
+    });
+    if (!admission) return null;
+    return AppDataSource.getRepository(Ward).findOne({ where: { id: admission.wardId } });
+  }
+
+  private async glucoseRangeFor(admissionId: string): Promise<GlucoseRange | null> {
+    return wardGlucoseRange(await this.wardFor(admissionId));
+  }
+
   /**
    * Helper to verify patient authorization and admission status
    */
@@ -142,7 +148,7 @@ export class ClinicalObservationService {
       relations: ['recordedByUser'],
     });
 
-    return toMaternalObservationDto(reloaded);
+    return toMaternalObservationDto(reloaded, await this.glucoseRangeFor(admissionId));
   }
 
   public async listMaternalObservations(
@@ -166,7 +172,8 @@ export class ClinicalObservationService {
     }
 
     const records = await qb.getMany();
-    return records.map(toMaternalObservationDto);
+    const glucoseRange = await this.glucoseRangeFor(admissionId);
+    return records.map((record) => toMaternalObservationDto(record, glucoseRange));
   }
 
   // =========================================================================
@@ -491,7 +498,10 @@ export class ClinicalObservationService {
             where: { id: saved.id },
             relations: ['recordedByUser'],
           });
-          amendedObservationDto = toMaternalObservationDto(reloaded);
+          amendedObservationDto = toMaternalObservationDto(
+            reloaded,
+            await this.glucoseRangeFor(admissionId),
+          );
           break;
         }
 
@@ -767,8 +777,18 @@ export class ClinicalObservationService {
     const admission = await AppDataSource.getRepository(Admission).findOneOrFail({
       where: { id: admissionId },
     });
+    const ward = await AppDataSource.getRepository(Ward).findOne({
+      where: { id: admission.wardId },
+    });
+    const intervals = ward?.observationIntervals;
     const lastFhr = fetal.length > 0 ? fetal[fetal.length - 1].observationTimestamp : null;
-    const fhrObservationDue = isFhrObservationDue(admission, lastFhr);
+    const fhrObservationDueAfterMinutes = fhrDueAfterMinutes(admission.currentCarePlan, intervals);
+    const lastVitals = [...maternal].reverse().find(hasMaternalVitals);
+    const lastMaternalVitalsAt = lastVitals ? lastVitals.observationTimestamp : null;
+    const vitalsDueAfterMinutes = maternalVitalsDueAfterMinutes(
+      admission.currentCarePlan,
+      intervals,
+    );
 
     // REQ-5.7: newest entries first.
     maternal.reverse();
@@ -785,7 +805,11 @@ export class ClinicalObservationService {
       totalObservationsCount: maternal.length + fetal.length + labour.length + contractions.length,
       latestObservationTimestamp,
       lastFetalHeartRateAt: lastFhr,
-      fhrObservationDue,
+      fhrObservationDue: isObservationDue(admission, fhrObservationDueAfterMinutes, lastFhr),
+      fhrObservationDueAfterMinutes,
+      lastMaternalVitalsAt,
+      maternalVitalsDue: isObservationDue(admission, vitalsDueAfterMinutes, lastMaternalVitalsAt),
+      maternalVitalsDueAfterMinutes: vitalsDueAfterMinutes,
       maternalObservations: maternal,
       fetalObservations: fetal,
       labourAssessments: labour,

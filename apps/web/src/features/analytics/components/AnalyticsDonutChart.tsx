@@ -111,7 +111,7 @@ export const AnalyticsDonutChart: React.FC<AnalyticsDonutChartProps> = ({
                   strokeWidth={isHovered ? strokeWidth + 4 : strokeWidth}
                   strokeDasharray={strokeDasharray}
                   strokeDashoffset={strokeDashoffset}
-                  className="transition-all duration-300 cursor-pointer"
+                  className="transition-all duration-300"
                   onMouseEnter={() => setHoveredIndex(index)}
                   onMouseLeave={() => setHoveredIndex(null)}
                 />
@@ -140,7 +140,7 @@ export const AnalyticsDonutChart: React.FC<AnalyticsDonutChartProps> = ({
             return (
               <div
                 key={item.label}
-                className={`flex items-center justify-between text-xs p-1.5 rounded-md transition-colors cursor-pointer ${
+                className={`flex items-center justify-between text-xs p-1.5 rounded-md transition-colors ${
                   isHovered ? 'bg-slate-100' : 'hover:bg-slate-50'
                 }`}
                 onMouseEnter={() => setHoveredIndex(index)}

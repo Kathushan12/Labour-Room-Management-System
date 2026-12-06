@@ -13,12 +13,15 @@ import { AlertCircle, ArrowRightLeft, ShieldCheck } from 'lucide-react';
 import { CarePlanLifecycleState, UserRole } from '@lrms/shared';
 import { clinicalCareApi } from '../../../services/clinical-care.api.js';
 import { humanizeEnum } from '../../../lib/labels.js';
+import { errorMessage } from '../../../services/api.js';
 
 interface CarePlanTransitionDialogProps {
   admissionId: string;
   carePlanId: string;
   currentState: CarePlanLifecycleState;
   userRole?: UserRole;
+  /** The admission is closed: the plan can only be completed or cancelled. */
+  closingOnly?: boolean;
   isOpen: boolean;
   onClose: () => void;
   onTransitioned: () => void;
@@ -29,15 +32,11 @@ export const CarePlanTransitionDialog: React.FC<CarePlanTransitionDialogProps> =
   carePlanId,
   currentState,
   userRole,
+  closingOnly = false,
   isOpen,
   onClose,
   onTransitioned,
 }) => {
-  const [targetState, setTargetState] = useState<CarePlanLifecycleState>(
-    currentState === CarePlanLifecycleState.DRAFT
-      ? CarePlanLifecycleState.PENDING_APPROVAL
-      : CarePlanLifecycleState.ACTIVE,
-  );
   const [reason, setReason] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -77,7 +76,19 @@ export const CarePlanTransitionDialog: React.FC<CarePlanTransitionDialogProps> =
     }
   };
 
-  const available = getAvailableTransitions();
+  const available = getAvailableTransitions().filter(
+    (state) =>
+      !closingOnly ||
+      state === CarePlanLifecycleState.COMPLETED ||
+      state === CarePlanLifecycleState.CANCELLED,
+  );
+  const [targetState, setTargetState] = useState<CarePlanLifecycleState>(
+    closingOnly
+      ? (available[0] ?? CarePlanLifecycleState.CANCELLED)
+      : currentState === CarePlanLifecycleState.DRAFT
+        ? CarePlanLifecycleState.PENDING_APPROVAL
+        : CarePlanLifecycleState.ACTIVE,
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,10 +109,8 @@ export const CarePlanTransitionDialog: React.FC<CarePlanTransitionDialogProps> =
       });
       onTransitioned();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(
-        err.response?.data?.error?.message || err.message || 'Failed to transition care plan state',
-      );
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Failed to transition care plan state'));
     } finally {
       setLoading(false);
     }
@@ -109,7 +118,7 @@ export const CarePlanTransitionDialog: React.FC<CarePlanTransitionDialogProps> =
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent size="md">
         <DialogHeader>
           <div className="flex items-center gap-2 text-primary">
             <ArrowRightLeft className="h-5 w-5" />

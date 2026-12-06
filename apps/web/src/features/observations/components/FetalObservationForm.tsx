@@ -24,9 +24,9 @@ export const FetalObservationForm: React.FC<FetalObservationFormProps> = ({
   onCancel,
 }) => {
   const [fhrBpm, setFhrBpm] = useState('');
-  const [variability, setVariability] = useState<string>('NORMAL');
-  const [decelerations, setDecelerations] = useState<string>('NONE');
-  const [accelerations, setAccelerations] = useState<string>('PRESENT');
+  const [variability, setVariability] = useState<string>('');
+  const [decelerations, setDecelerations] = useState<string>('');
+  const [accelerations, setAccelerations] = useState<string>('');
   const [liquorStatus, setLiquorStatus] = useState<string>('');
   const [notes, setNotes] = useState('');
   const [observationTime, setObservationTime] = useState('');
@@ -152,6 +152,7 @@ export const FetalObservationForm: React.FC<FetalObservationFormProps> = ({
               onChange={(e) => setVariability(e.target.value)}
               className={SELECT_CLASS}
             >
+              <option value="">Not assessed</option>
               <option value="NORMAL">Normal (5–25 bpm)</option>
               <option value="REDUCED">Reduced (&lt; 5 bpm)</option>
               <option value="INCREASED">Increased (&gt; 25 bpm)</option>
@@ -168,6 +169,7 @@ export const FetalObservationForm: React.FC<FetalObservationFormProps> = ({
               onChange={(e) => setDecelerations(e.target.value)}
               className={SELECT_CLASS}
             >
+              <option value="">Not assessed</option>
               <option value="NONE">None</option>
               <option value="EARLY">Early (Benign)</option>
               <option value="VARIABLE">Variable</option>
@@ -185,6 +187,7 @@ export const FetalObservationForm: React.FC<FetalObservationFormProps> = ({
               onChange={(e) => setAccelerations(e.target.value)}
               className={SELECT_CLASS}
             >
+              <option value="">Not assessed</option>
               <option value="PRESENT">Present</option>
               <option value="ABSENT">Absent</option>
             </select>

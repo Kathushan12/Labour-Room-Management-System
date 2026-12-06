@@ -14,6 +14,7 @@ interface SurgicalReviewCardProps {
   reviews: SurgicalReviewDto[];
   userRole?: UserRole;
   onRefresh: () => void;
+  canRequest?: boolean;
 }
 
 export const SurgicalReviewCard: React.FC<SurgicalReviewCardProps> = ({
@@ -21,6 +22,7 @@ export const SurgicalReviewCard: React.FC<SurgicalReviewCardProps> = ({
   reviews,
   userRole,
   onRefresh,
+  canRequest = true,
 }) => {
   const [selectedReviewForDecision, setSelectedReviewForDecision] = useState<string | null>(null);
   const [selectedReviewForCoordination, setSelectedReviewForCoordination] =
@@ -78,7 +80,7 @@ export const SurgicalReviewCard: React.FC<SurgicalReviewCardProps> = ({
           </p>
         </div>
 
-        {!showRequestForm && (
+        {!showRequestForm && canRequest && (
           <Button
             size="sm"
             variant="outline"
@@ -235,7 +237,7 @@ export const SurgicalReviewCard: React.FC<SurgicalReviewCardProps> = ({
                   </div>
 
                   <div className="flex gap-2">
-                    {isDecisionPending && userRole === UserRole.DOCTOR && (
+                    {canRequest && isDecisionPending && userRole === UserRole.DOCTOR && (
                       <Button
                         size="sm"
                         className="bg-primary text-primary-foreground h-8 text-xs"
@@ -247,7 +249,7 @@ export const SurgicalReviewCard: React.FC<SurgicalReviewCardProps> = ({
                       </Button>
                     )}
 
-                    {!isHandedOver && (
+                    {canRequest && !isHandedOver && (
                       <Button
                         size="sm"
                         variant="outline"

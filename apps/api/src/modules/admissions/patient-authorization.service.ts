@@ -81,9 +81,8 @@ export function applyAdmissionVisibilityScope(
 }
 
 /**
- * Verifies patient-level access to a specific admission episode.
- * Emergency overrides are intentionally NOT active in Phase 6 until doctor on-duty status
- * and override governance workflows are introduced in later phases.
+ * Verifies patient-level access to a specific admission episode: an active assignment or an
+ * unexpired, unrevoked emergency override (REQ-1.8) is required. Administrators are always refused.
  */
 export async function assertCanAccessAdmission(
   actor: RequestUser,

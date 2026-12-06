@@ -29,13 +29,27 @@ import { ClinicalEscalationPanel } from './ClinicalEscalationPanel.js';
 import { SurgicalReviewCard } from './SurgicalReviewCard.js';
 import { useAlertStateRefresh } from '../../../hooks/useRealtimeNotifications.js';
 import { useAuth } from '../../../hooks/useAuth.js';
+import { errorMessage, errorStatus } from '../../../services/api.js';
 
 interface ClinicalCarePanelProps {
   admissionId: string;
   userRole?: UserRole;
+  admissionReferenceId?: string;
+  bedNumber?: string | null;
+  // False once the patient is discharged or transferred: history stays visible, nothing new starts.
+  isActive?: boolean;
 }
 
-export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({ admissionId, userRole }) => {
+export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({
+  admissionId,
+  userRole,
+  admissionReferenceId,
+  bedNumber,
+  isActive = true,
+}) => {
+  const patientLabel = admissionReferenceId
+    ? `${admissionReferenceId} · ${bedNumber ? `Bed ${bedNumber}` : 'No bed'}`
+    : undefined;
   const [plans, setPlans] = useState<ClinicalCarePlanDto[]>([]);
   const [escalations, setEscalations] = useState<ClinicalEscalationDto[]>([]);
   const [emergencies, setEmergencies] = useState<EmergencyResponseDto[]>([]);
@@ -73,10 +87,7 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({ admissionI
 
       if (pRes.status === 'fulfilled') {
         setPlans(pRes.value);
-      } else if (
-        (pRes.reason as any)?.response?.status === 403 ||
-        (pRes.reason as any)?.status === 403
-      ) {
+      } else if (errorStatus(pRes.reason) === 403) {
         setIsAccessDenied(true);
       }
 
@@ -84,8 +95,8 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({ admissionI
       if (emRes.status === 'fulfilled') setEmergencies(emRes.value);
       if (sRes.status === 'fulfilled') setSurgicalReviews(sRes.value);
       if (oRes.status === 'fulfilled') setOverrides(oRes.value);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to load clinical care data');
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Failed to load clinical care data'));
     } finally {
       setLoading(false);
     }
@@ -154,13 +165,12 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({ admissionI
             Patient Assignment Required
           </h3>
           <p className="text-xs text-rose-700 dark:text-rose-300">
-            You are not currently assigned to this patient's admission episode. Under Sri Lankan
-            healthcare governance (MOH Circular 01-36/2024), access to identifiable clinical records
-            requires an active clinical assignment or break-glass authorization.
+            You are not currently assigned to this patient's admission episode. Opening the record
+            needs an active assignment or emergency access.
           </p>
         </div>
 
-        {userRole !== UserRole.ADMIN && (
+        {userRole === UserRole.DOCTOR && (
           <Button
             size="sm"
             className="bg-rose-600 hover:bg-rose-700 text-white font-medium shadow-sm"
@@ -244,15 +254,17 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({ admissionI
             Refresh
           </Button>
 
-          <Button
-            size="sm"
-            className="bg-red-600 hover:bg-red-700 text-white font-medium h-8"
-            onClick={() => setEmergencyOpen(true)}
-            data-testid="btn-initiate-emergency"
-          >
-            <Siren className="h-3.5 w-3.5 mr-1" />
-            Initiate Emergency
-          </Button>
+          {isActive && (
+            <Button
+              size="sm"
+              className="bg-red-600 hover:bg-red-700 text-white font-medium h-8"
+              onClick={() => setEmergencyOpen(true)}
+              data-testid="btn-initiate-emergency"
+            >
+              <Siren className="h-3.5 w-3.5 mr-1" />
+              Initiate Emergency
+            </Button>
+          )}
         </div>
       </div>
 
@@ -265,11 +277,11 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({ admissionI
 
       {/* 1. Care Plan Section */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
             Active Clinical Care Plan
           </h3>
-          {!activePlan && (
+          {!activePlan && isActive && (
             <Button
               size="sm"
               onClick={() => setCreatePlanOpen(true)}
@@ -286,6 +298,7 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({ admissionI
             admissionId={admissionId}
             plan={activePlan}
             userRole={userRole}
+            admissionActive={isActive}
             onRefresh={loadData}
           />
         ) : (
@@ -298,9 +311,11 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({ admissionI
                 monitoring goals and clinical interventions.
               </p>
             </div>
-            <Button size="sm" onClick={() => setCreatePlanOpen(true)}>
-              Formulate Care Plan
-            </Button>
+            {isActive && (
+              <Button size="sm" onClick={() => setCreatePlanOpen(true)}>
+                Formulate Care Plan
+              </Button>
+            )}
           </div>
         )}
       </div>
@@ -310,6 +325,8 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({ admissionI
         admissionId={admissionId}
         escalations={escalations}
         onRefresh={loadData}
+        patientLabel={patientLabel}
+        canCreate={isActive}
       />
 
       {/* 3. Surgical Review Section */}
@@ -318,6 +335,7 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({ admissionI
         reviews={surgicalReviews}
         userRole={userRole}
         onRefresh={loadData}
+        canRequest={isActive}
       />
 
       {/* Dialogs */}
@@ -327,6 +345,7 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({ admissionI
           isOpen={createPlanOpen}
           onClose={() => setCreatePlanOpen(false)}
           onCreated={loadData}
+          patientLabel={patientLabel}
         />
       )}
 
@@ -336,6 +355,7 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({ admissionI
           isOpen={emergencyOpen}
           onClose={() => setEmergencyOpen(false)}
           onInitiated={loadData}
+          patientLabel={patientLabel}
         />
       )}
     </div>

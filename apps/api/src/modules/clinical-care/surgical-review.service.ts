@@ -1,5 +1,6 @@
-import { DataSource } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
 import {
+  AdmissionStatus,
   SurgicalReviewDto,
   CreateSurgicalReviewRequest,
   RecordSurgicalDecisionRequest,
@@ -17,8 +18,14 @@ import { notificationDispatcherService } from '../realtime/notification-dispatch
 import { AppDataSource } from '../../config/database.js';
 import { Admission, AuditLog, SurgicalReview, User } from '../../database/entities/index.js';
 import { RequestUser } from '../../common/middleware/auth.middleware.js';
-import { NotFoundError, ForbiddenError, BadRequestError } from '../../common/errors/auth.errors.js';
+import {
+  BadRequestError,
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+} from '../../common/errors/auth.errors.js';
 import { toSurgicalReviewDto } from './clinical-care.dto.js';
+import { colomboYearMonth, nextReferenceNumber } from '../../common/reference-number.js';
 
 const ALLOWED_SURGICAL_TRANSITIONS: Record<SurgicalReviewStatus, SurgicalReviewStatus[]> = {
   [SurgicalReviewStatus.REVIEW_REQUESTED]: [
@@ -53,11 +60,19 @@ const ALLOWED_SURGICAL_TRANSITIONS: Record<SurgicalReviewStatus, SurgicalReviewS
 export class SurgicalReviewService {
   constructor(private dataSource: DataSource = AppDataSource) {}
 
-  private async generateReviewReferenceId(): Promise<string> {
-    const yearMonth = new Date().toISOString().slice(0, 7).replace('-', '');
-    const count = await this.dataSource.getRepository(SurgicalReview).count();
-    const seq = String(count + 1).padStart(4, '0');
-    return `SR-${yearMonth}-${seq}`;
+  private async generateReviewReferenceId(manager: EntityManager): Promise<string> {
+    const seq = await nextReferenceNumber(manager, 'seq_surgical_review_reference_number');
+    return `SR-${colomboYearMonth()}-${seq}`;
+  }
+
+  private async assertAdmissionOpen(manager: EntityManager, admissionId: string): Promise<void> {
+    const admission = await manager.findOne(Admission, { where: { id: admissionId } });
+    if (admission?.status !== AdmissionStatus.ADMITTED) {
+      throw new ConflictError(
+        'The admission is closed. The surgical review can only be cancelled.',
+        'ADMISSION_NOT_ACTIVE',
+      );
+    }
   }
 
   async requestSurgicalReview(
@@ -72,6 +87,12 @@ export class SurgicalReviewService {
       if (!admission) {
         throw new NotFoundError('Admission episode not found');
       }
+      if (admission.status !== AdmissionStatus.ADMITTED) {
+        throw new ConflictError(
+          'A surgical review can only be requested for an active admission',
+          'ADMISSION_NOT_ACTIVE',
+        );
+      }
 
       if (payload.consultantUserId) {
         const consultant = await manager.findOne(User, {
@@ -82,7 +103,7 @@ export class SurgicalReviewService {
         }
       }
 
-      const referenceId = await this.generateReviewReferenceId();
+      const referenceId = await this.generateReviewReferenceId(manager);
 
       const review = manager.create(SurgicalReview, {
         admissionId,
@@ -195,6 +216,7 @@ export class SurgicalReviewService {
           `Cannot record decision on a surgical review in terminal state '${review.status}'`,
         );
       }
+      await this.assertAdmissionOpen(manager, review.admissionId);
 
       const now = new Date();
       review.caesareanDecision = payload.caesareanDecision;
@@ -278,6 +300,9 @@ export class SurgicalReviewService {
         throw new BadRequestError(
           `Cannot update coordination on a surgical review in terminal state '${review.status}'`,
         );
+      }
+      if (payload.targetStatus !== SurgicalReviewStatus.CANCELLED) {
+        await this.assertAdmissionOpen(manager, review.admissionId);
       }
 
       const now = new Date();

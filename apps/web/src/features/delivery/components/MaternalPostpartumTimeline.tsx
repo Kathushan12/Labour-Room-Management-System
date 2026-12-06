@@ -1,15 +1,10 @@
 import React from 'react';
-import {
-  LochiaAmount,
-  LochiaType,
-  MaternalReviewStatus,
-  PostpartumMaternalAssessmentDto,
-  UterineTone,
-} from '@lrms/shared';
+import { MaternalReviewStatus, PostpartumMaternalAssessmentDto, UterineTone } from '@lrms/shared';
 import { Badge } from '../../../components/ui/badge.js';
 import { Button } from '../../../components/ui/button.js';
-import { Activity, AlertTriangle, Clock, Heart, Plus, Thermometer, UserCheck } from 'lucide-react';
+import { Activity, Clock, Plus, UserCheck } from 'lucide-react';
 import { formatColomboDateTime } from '../../../lib/datetime.js';
+import { BLADDER_STATUS_LABELS } from './MaternalPostpartumModal.js';
 
 interface MaternalPostpartumTimelineProps {
   assessments: PostpartumMaternalAssessmentDto[];
@@ -166,8 +161,10 @@ export const MaternalPostpartumTimeline: React.FC<MaternalPostpartumTimelineProp
                   </div>
 
                   <div>
-                    <span className="text-[11px] text-muted-foreground block">Bladder Voided</span>
-                    <span className="font-semibold">{item.bladderStatus || '—'}</span>
+                    <span className="text-[11px] text-muted-foreground block">Bladder</span>
+                    <span className="font-semibold">
+                      {item.bladderStatus ? BLADDER_STATUS_LABELS[item.bladderStatus] : '—'}
+                    </span>
                   </div>
                 </div>
 

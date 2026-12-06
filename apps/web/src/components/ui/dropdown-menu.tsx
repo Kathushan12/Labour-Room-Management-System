@@ -31,7 +31,7 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({
       {open && (
         <div
           className={cn(
-            'absolute z-50 mt-2 min-w-[10rem] overflow-hidden rounded-md border bg-white p-1 text-slate-800 shadow-md animate-in fade-in-0 zoom-in-95',
+            'absolute z-50 mt-2 min-w-[10rem] overflow-hidden rounded-md border bg-white p-1 text-slate-800 shadow-md',
             align === 'right' ? 'right-0' : 'left-0',
           )}
           onClick={() => setOpen(false)}

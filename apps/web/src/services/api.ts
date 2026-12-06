@@ -84,7 +84,31 @@ export async function apiFetch<T = unknown>(
     },
     timestamp: new Date().toISOString(),
   }))) as ApiResponse<T>;
+  if (data && typeof data === 'object') httpStatus.set(data, response.status);
   return data;
+}
+
+const httpStatus = new WeakMap<object, number>();
+
+export interface ApiError extends Error {
+  response: { data: ApiResponse<unknown>; status: number };
+}
+
+function toApiError(res: ApiResponse<unknown>): ApiError {
+  const err = new Error(res.error?.message || 'API request failed') as ApiError;
+  err.response = { data: res, status: httpStatus.get(res) ?? 400 };
+  return err;
+}
+
+export function errorStatus(err: unknown): number | undefined {
+  return (err as Partial<ApiError> | null)?.response?.status;
+}
+
+export function errorMessage(err: unknown, fallback: string): string {
+  const fromServer = (err as Partial<ApiError> | null)?.response?.data?.error?.message;
+  if (fromServer) return fromServer;
+  if (err instanceof Error && err.message) return err.message;
+  return fallback;
 }
 
 export async function fetchHealthLive(): Promise<ApiResponse<HealthLiveResponse>> {
@@ -143,14 +167,7 @@ export const api = {
       }
     }
     const res = await apiFetch<unknown>(fullUrl, { method: 'GET', headers: config?.headers });
-    if (!res.success) {
-      const err = new Error(res.error?.message || 'API request failed');
-      (err as unknown as { response: { data: unknown; status: number } }).response = {
-        data: res,
-        status: (res as unknown as { statusCode?: number }).statusCode || 400,
-      };
-      throw err;
-    }
+    if (!res.success) throw toApiError(res);
     return { data: res as unknown as T };
   },
 
@@ -164,14 +181,7 @@ export const api = {
       body: data !== undefined ? JSON.stringify(data) : undefined,
       headers: config?.headers,
     });
-    if (!res.success) {
-      const err = new Error(res.error?.message || 'API request failed');
-      (err as unknown as { response: { data: unknown; status: number } }).response = {
-        data: res,
-        status: (res as unknown as { statusCode?: number }).statusCode || 400,
-      };
-      throw err;
-    }
+    if (!res.success) throw toApiError(res);
     return { data: res as unknown as T };
   },
 
@@ -185,14 +195,7 @@ export const api = {
       body: data !== undefined ? JSON.stringify(data) : undefined,
       headers: config?.headers,
     });
-    if (!res.success) {
-      const err = new Error(res.error?.message || 'API request failed');
-      (err as unknown as { response: { data: unknown; status: number } }).response = {
-        data: res,
-        status: (res as unknown as { statusCode?: number }).statusCode || 400,
-      };
-      throw err;
-    }
+    if (!res.success) throw toApiError(res);
     return { data: res as unknown as T };
   },
 
@@ -205,14 +208,7 @@ export const api = {
       body: config?.data !== undefined ? JSON.stringify(config.data) : undefined,
       headers: config?.headers,
     });
-    if (!res.success) {
-      const err = new Error(res.error?.message || 'API request failed');
-      (err as unknown as { response: { data: unknown; status: number } }).response = {
-        data: res,
-        status: (res as unknown as { statusCode?: number }).statusCode || 400,
-      };
-      throw err;
-    }
+    if (!res.success) throw toApiError(res);
     return { data: res as unknown as T };
   },
 };

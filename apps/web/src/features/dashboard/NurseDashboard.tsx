@@ -10,13 +10,13 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import {
-  AdmissionCategoryBadge,
+  CarePlanBadge,
   BedStatusBadge,
   AlertReceiptBadge,
   RiskFlagChip,
 } from '../../components/status/Badges.js';
 import { WardDutyStatusBanner } from './components/WardDutyStatusBanner.js';
-import { Button } from '../../components/ui/button.js';
+import { Button, LinkButton } from '../../components/ui/button.js';
 import { Link } from 'react-router-dom';
 import { useClinicalDashboardData } from './useClinicalDashboardData.js';
 import {
@@ -68,7 +68,7 @@ export const NurseDashboard: React.FC = () => {
 
       {/* Critical Alert Ribbon if unacknowledged */}
       {activeAlerts.length > 0 && (
-        <div className="rounded-xl border border-red-300 bg-red-50/70 p-4 shadow-sm animate-in fade-in-50">
+        <div className="rounded-xl border border-red-300 bg-red-50/70 p-4 shadow-sm">
           <div className="flex items-start space-x-3">
             <div className="rounded-full bg-red-100 p-2 text-red-600 shrink-0">
               <AlertTriangle className="h-5 w-5" />
@@ -99,11 +99,14 @@ export const NurseDashboard: React.FC = () => {
                 </div>
               ))}
             </div>
-            <Link to="/alerts">
-              <Button size="sm" variant="destructive" className="text-xs shrink-0 font-semibold">
-                View Proof-of-Receipt
-              </Button>
-            </Link>
+            <LinkButton
+              to="/alerts"
+              size="sm"
+              variant="destructive"
+              className="text-xs shrink-0 font-semibold"
+            >
+              View Proof-of-Receipt
+            </LinkButton>
           </div>
         </div>
       )}
@@ -200,11 +203,14 @@ export const NurseDashboard: React.FC = () => {
             title="Assigned Inpatient Monitoring"
             description="Active labour room admissions requiring routine nurse monitoring"
             action={
-              <Link to="/admissions">
-                <Button variant="ghost" size="sm" className="text-xs text-teal-700">
-                  All Admissions →
-                </Button>
-              </Link>
+              <LinkButton
+                to="/admissions"
+                variant="ghost"
+                size="sm"
+                className="text-xs text-teal-700"
+              >
+                All Admissions →
+              </LinkButton>
             }
           >
             <div className="overflow-x-auto">
@@ -212,8 +218,8 @@ export const NurseDashboard: React.FC = () => {
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
                     <th className="pb-2.5">Bed / Ref</th>
-                    <th className="pb-2.5">Category</th>
                     <th className="pb-2.5">Care Plan</th>
+                    <th className="pb-2.5">Admitted As</th>
                     <th className="pb-2.5">Admitted</th>
                     <th className="pb-2.5">Risk Flags</th>
                     <th className="pb-2.5 text-right">Actions</th>
@@ -235,12 +241,12 @@ export const NurseDashboard: React.FC = () => {
                           {adm.admissionReferenceId}
                         </div>
                       </td>
-                      <td data-label="Category" className="py-3">
-                        <AdmissionCategoryBadge category={adm.admissionCategory} />
-                      </td>
                       <td data-label="Care Plan" className="py-3">
-                        <span className="font-medium text-slate-700">
-                          {humanizeEnum(adm.currentCarePlan)}
+                        <CarePlanBadge carePlan={adm.currentCarePlan} />
+                      </td>
+                      <td data-label="Admitted As" className="py-3">
+                        <span className="text-slate-700">
+                          {humanizeEnum(adm.admissionCategory)}
                         </span>
                       </td>
                       <td data-label="Admitted" className="py-3 text-slate-600">
@@ -257,25 +263,30 @@ export const NurseDashboard: React.FC = () => {
                       </td>
                       <td data-label="Actions" className="py-3 text-right">
                         <div className="flex flex-wrap justify-end gap-1.5">
-                          <Link to={`/admissions/${adm.id}?tab=observations`}>
-                            <Button size="sm" variant="outline" className="text-xs px-3">
-                              Vitals
-                            </Button>
-                          </Link>
-                          <Link to={`/admissions/${adm.id}?tab=care-plan`}>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="text-xs px-3 border-red-200 text-red-800 hover:bg-red-50"
-                            >
-                              Escalate
-                            </Button>
-                          </Link>
-                          <Link to={`/admissions/${adm.id}`}>
-                            <Button size="sm" variant="outline" className="text-xs px-3">
-                              Open
-                            </Button>
-                          </Link>
+                          <LinkButton
+                            to={`/admissions/${adm.id}?tab=observations`}
+                            size="sm"
+                            variant="outline"
+                            className="text-xs px-3"
+                          >
+                            Vitals
+                          </LinkButton>
+                          <LinkButton
+                            to={`/admissions/${adm.id}?tab=care-plan`}
+                            size="sm"
+                            variant="outline"
+                            className="text-xs px-3 border-red-200 text-red-800 hover:bg-red-50"
+                          >
+                            Escalate
+                          </LinkButton>
+                          <LinkButton
+                            to={`/admissions/${adm.id}`}
+                            size="sm"
+                            variant="outline"
+                            className="text-xs px-3"
+                          >
+                            Open
+                          </LinkButton>
                         </div>
                       </td>
                     </tr>
@@ -292,11 +303,9 @@ export const NurseDashboard: React.FC = () => {
             title="Bed Turnover & Cleaning Status"
             description="Sanitization progress between discharges"
             action={
-              <Link to="/beds">
-                <Button variant="ghost" size="sm" className="text-xs text-teal-700">
-                  Bed Board →
-                </Button>
-              </Link>
+              <LinkButton to="/beds" variant="ghost" size="sm" className="text-xs text-teal-700">
+                Bed Board →
+              </LinkButton>
             }
           >
             <div className="space-y-3">
@@ -311,7 +320,7 @@ export const NurseDashboard: React.FC = () => {
                       {bed.currentAllocation?.admissionReferenceId || 'No active patient'}
                     </div>
                   </div>
-                  <BedStatusBadge displayStatus={bed.displayStatus} />
+                  <BedStatusBadge status={bed.status} />
                 </div>
               ))}
             </div>

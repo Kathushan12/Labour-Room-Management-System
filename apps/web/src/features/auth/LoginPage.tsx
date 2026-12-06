@@ -85,7 +85,7 @@ export const LoginPage: React.FC = () => {
         <div className="bg-white py-8 px-6 shadow-sm rounded-xl border border-slate-200 sm:px-10">
           {displayError && (
             <div
-              className="mb-5 p-3 rounded-lg bg-red-50 border border-red-200 flex items-start space-x-2.5 text-xs text-red-700 animate-in fade-in duration-200"
+              className="mb-5 p-3 rounded-lg bg-red-50 border border-red-200 flex items-start space-x-2.5 text-xs text-red-700 duration-200"
               role="alert"
             >
               <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
@@ -98,7 +98,7 @@ export const LoginPage: React.FC = () => {
               <Label htmlFor="username" className="text-xs font-semibold text-slate-700">
                 Staff Username
               </Label>
-              <div className="mt-1 relative rounded-md shadow-xs">
+              <div className="mt-1 relative rounded-md shadow-sm">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
                   <User className="h-4 w-4" />
                 </div>
@@ -123,7 +123,7 @@ export const LoginPage: React.FC = () => {
                   Password
                 </Label>
               </div>
-              <div className="mt-1 relative rounded-md shadow-xs">
+              <div className="mt-1 relative rounded-md shadow-sm">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
                   <Lock className="h-4 w-4" />
                 </div>
@@ -155,7 +155,7 @@ export const LoginPage: React.FC = () => {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium text-xs h-9 shadow-xs transition-colors"
+                className="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium text-xs h-9 shadow-sm transition-colors"
               >
                 {isSubmitting ? (
                   <>

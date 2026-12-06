@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { BedFunctioningStatus } from '@lrms/shared';
 
 export const bedIdParamSchema = z
   .object({
@@ -29,9 +28,7 @@ export const createBedSchema = z
 
 export const updateMaintenanceSchema = z
   .object({
-    functioningStatus: z.nativeEnum(BedFunctioningStatus, {
-      errorMap: () => ({ message: 'functioningStatus must be FUNCTIONING or OUT_OF_SERVICE' }),
-    }),
+    outOfService: z.boolean({ error: 'outOfService must be true or false' }),
     reason: z.string().trim().max(255).optional(),
   })
   .strict();

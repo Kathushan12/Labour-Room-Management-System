@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AdmissionCategory,
-  BedDisplayStatus,
+  BedStatus,
   BedUnavailableDetails,
   CreateTriageResponse,
   Permission,
@@ -67,9 +67,7 @@ export const RapidTriageDialog: React.FC<RapidTriageDialogProps> = ({
   riskFlagDefinitions,
   onSuccess,
 }) => {
-  const [admissionCategory, setAdmissionCategory] = useState<AdmissionCategory>(
-    AdmissionCategory.NORMAL_DELIVERY,
-  );
+  const [admissionCategory, setAdmissionCategory] = useState<AdmissionCategory | ''>('');
   const [selectedFlags, setSelectedFlags] = useState<RiskFlagKey[]>([]);
   const [noListedFlagsConfirmed, setNoListedFlagsConfirmed] = useState(false);
   const [gestationWeeks, setGestationWeeks] = useState('');
@@ -95,7 +93,7 @@ export const RapidTriageDialog: React.FC<RapidTriageDialogProps> = ({
   const displayedFlags = riskFlagDefinitions.filter((d) => CORE_PROPOSAL_FLAGS.includes(d.key));
 
   const resetForm = () => {
-    setAdmissionCategory(AdmissionCategory.NORMAL_DELIVERY);
+    setAdmissionCategory('');
     setSelectedFlags([]);
     setNoListedFlagsConfirmed(false);
     setGestationWeeks('');
@@ -134,7 +132,7 @@ export const RapidTriageDialog: React.FC<RapidTriageDialogProps> = ({
         if (cancelled) return;
         setFreeBeds(
           (board.data?.beds ?? [])
-            .filter((b) => b.displayStatus === BedDisplayStatus.AVAILABLE)
+            .filter((b) => b.status === BedStatus.AVAILABLE)
             .map((b) => ({ id: b.id, label: b.bedNumber })),
         );
         setDoctors(
@@ -174,6 +172,11 @@ export const RapidTriageDialog: React.FC<RapidTriageDialogProps> = ({
     e.preventDefault();
     setValidationError(null);
     setApiError(null);
+
+    if (!admissionCategory) {
+      setValidationError('Select the care pathway.');
+      return;
+    }
 
     const weeks = Number(gestationWeeks);
     const nextFieldErrors: FieldErrors = {};
@@ -272,7 +275,7 @@ export const RapidTriageDialog: React.FC<RapidTriageDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[92vh] overflow-y-auto">
+      <DialogContent size="2xl">
         <DialogHeader>
           <DialogTitle className="text-base sm:text-lg font-bold text-slate-900 flex items-center space-x-2">
             <UserPlus className="w-5 h-5 text-teal-700 shrink-0" />
@@ -346,7 +349,7 @@ export const RapidTriageDialog: React.FC<RapidTriageDialogProps> = ({
               </div>
             </div>
 
-            <DialogFooter className="gap-2 flex-col sm:flex-row">
+            <DialogFooter>
               <Button
                 type="button"
                 variant="outline"
@@ -652,7 +655,7 @@ export const RapidTriageDialog: React.FC<RapidTriageDialogProps> = ({
               </div>
             )}
 
-            <DialogFooter className="gap-2 pt-2 flex-col sm:flex-row">
+            <DialogFooter className="pt-2">
               <Button
                 type="button"
                 variant="outline"

@@ -148,7 +148,7 @@ export const EmergencyAlertsPage: React.FC = () => {
       )}
 
       {/* 3-State Delivery Proof Explainer */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">
           Alert progress
         </h3>
@@ -237,7 +237,7 @@ export const EmergencyAlertsPage: React.FC = () => {
               return (
                 <div
                   key={alert.id}
-                  className={`rounded-xl border p-4 transition-all shadow-xs ${
+                  className={`rounded-xl border p-4 transition-all shadow-sm ${
                     isPending ? 'border-red-300 bg-red-50/40' : 'border-slate-200 bg-white'
                   }`}
                 >
@@ -291,7 +291,7 @@ export const EmergencyAlertsPage: React.FC = () => {
 
       {/* Escalate Dialog */}
       <Dialog open={isEscalateOpen} onOpenChange={setIsEscalateOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent size="lg">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-red-900 flex items-center space-x-2">
               <BellRing className="w-5 h-5 text-red-600" />

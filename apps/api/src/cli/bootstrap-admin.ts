@@ -273,7 +273,7 @@ export async function bootstrapAdmin(
   try {
     if (!username) {
       if (rl) {
-        username = await askQuestion(rl, 'Enter Administrator Username (e.g., admin_csth): ');
+        username = await askQuestion(rl, 'Enter Administrator Username (e.g., admin.csth): ');
       } else {
         throw new Error('Administrator username is required.');
       }

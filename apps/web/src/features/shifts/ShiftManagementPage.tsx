@@ -7,6 +7,7 @@ import {
   ShiftDto,
   ShiftHandoverDto,
   ShiftStaffAssignmentDto,
+  ShiftStaffAssignmentStatus,
   ShiftStatus,
   ShiftType,
   StaffWardAssignmentDto,
@@ -28,6 +29,7 @@ import { Button } from '../../components/ui/button.js';
 import { Badge } from '../../components/ui/badge.js';
 import { Input } from '../../components/ui/input.js';
 import { Label } from '../../components/ui/label.js';
+import { FieldError, errorProps } from '../../components/ui/field-error.js';
 import {
   Dialog,
   DialogContent,
@@ -52,6 +54,8 @@ import {
 import { formatColomboDateTime, formatColomboTime, colomboInputToIso } from '../../lib/datetime.js';
 import { humanizeEnum, roleLabel } from '../../lib/labels.js';
 
+type ShiftWithStaff = ShiftDto & { staffAssignments?: ShiftStaffAssignmentDto[] };
+
 export const ShiftManagementPage: React.FC = () => {
   const { user, permissions } = useAuth();
   const canManageShifts =
@@ -66,9 +70,7 @@ export const ShiftManagementPage: React.FC = () => {
   const [wardId, setWardId] = useState<string>('');
   const [wardName, setWardName] = useState<string>('Ward 18 — Labour Room');
   const [onDutyRoster, setOnDutyRoster] = useState<OnDutyStaffSummaryDto[]>([]);
-  const [shifts, setShifts] = useState<
-    (ShiftDto & { staffAssignments?: ShiftStaffAssignmentDto[] })[]
-  >([]);
+  const [shifts, setShifts] = useState<ShiftWithStaff[]>([]);
   const [wardStaff, setWardStaff] = useState<StaffWardAssignmentDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
@@ -79,7 +81,7 @@ export const ShiftManagementPage: React.FC = () => {
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
   const [handoverOpen, setHandoverOpen] = useState(false);
-  const [selectedShift, setSelectedShift] = useState<ShiftDto | null>(null);
+  const [selectedShift, setSelectedShift] = useState<ShiftWithStaff | null>(null);
   const [shiftHandovers, setShiftHandovers] = useState<ShiftHandoverDto[]>([]);
   const [dialogLoading, setDialogLoading] = useState(false);
 
@@ -88,6 +90,7 @@ export const ShiftManagementPage: React.FC = () => {
   const [newShiftName, setNewShiftName] = useState('');
   const [newStartsAt, setNewStartsAt] = useState('');
   const [newEndsAt, setNewEndsAt] = useState('');
+  const [endsError, setEndsError] = useState<string | null>(null);
   const [newNotes, setNewNotes] = useState('');
   const [scheduleSubmitting, setScheduleSubmitting] = useState(false);
 
@@ -151,6 +154,12 @@ export const ShiftManagementPage: React.FC = () => {
     loadData();
   }, [loadData]);
 
+  const openSchedule = () => {
+    setError(null);
+    setEndsError(null);
+    setScheduleOpen(true);
+  };
+
   // Schedule Shift Submit
   const handleScheduleShift = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -160,7 +169,7 @@ export const ShiftManagementPage: React.FC = () => {
     }
 
     if (new Date(newEndsAt) <= new Date(newStartsAt)) {
-      setError('Shift end time must be after start time.');
+      setEndsError('Shift end time must be after start time.');
       return;
     }
 
@@ -209,7 +218,7 @@ export const ShiftManagementPage: React.FC = () => {
   };
 
   // Open Assign Staff Dialog
-  const handleOpenAssign = (shift: ShiftDto) => {
+  const handleOpenAssign = (shift: ShiftWithStaff) => {
     setSelectedShift(shift);
     setAssignStaffId('');
     setError(null);
@@ -263,6 +272,7 @@ export const ShiftManagementPage: React.FC = () => {
     setPendingTasks('');
     setFollowUpInstructions('');
     setActivePatientsCount(0);
+    setError(null);
     setError(null);
     setHandoverOpen(true);
 
@@ -363,7 +373,7 @@ export const ShiftManagementPage: React.FC = () => {
             {canManageShifts && (
               <Button
                 size="sm"
-                onClick={() => setScheduleOpen(true)}
+                onClick={openSchedule}
                 className="bg-teal-700 hover:bg-teal-800 text-white text-xs"
               >
                 <Plus className="w-3.5 h-3.5 mr-1" />
@@ -536,7 +546,7 @@ export const ShiftManagementPage: React.FC = () => {
                 : `No shifts currently match filter '${statusFilter}'.`
             }
             actionLabel={canManageShifts ? 'Schedule First Shift' : undefined}
-            onAction={canManageShifts ? () => setScheduleOpen(true) : undefined}
+            onAction={canManageShifts ? openSchedule : undefined}
           />
         ) : (
           <div className="space-y-4">
@@ -569,7 +579,7 @@ export const ShiftManagementPage: React.FC = () => {
 
                 {/* Assigned Staff Grid */}
                 <div>
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-2">
                     <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                       Assigned Shift Staff ({shift.staffAssignments?.length || 0})
                     </h4>
@@ -692,7 +702,7 @@ export const ShiftManagementPage: React.FC = () => {
       {/* Schedule Shift Dialog */}
       {/* ======================================================== */}
       <Dialog open={scheduleOpen} onOpenChange={setScheduleOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Schedule New Clinical Shift
@@ -735,26 +745,40 @@ export const ShiftManagementPage: React.FC = () => {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <Label className="text-xs font-semibold text-slate-700">Starts At *</Label>
+                <Label htmlFor="shift-starts-at" className="text-xs font-semibold text-slate-700">
+                  Starts At *
+                </Label>
                 <Input
+                  id="shift-starts-at"
                   type="datetime-local"
                   required
                   value={newStartsAt}
-                  onChange={(e) => setNewStartsAt(e.target.value)}
+                  onChange={(e) => {
+                    setNewStartsAt(e.target.value);
+                    setEndsError(null);
+                  }}
                   className="mt-1 text-xs"
                 />
               </div>
               <div>
-                <Label className="text-xs font-semibold text-slate-700">Ends At *</Label>
+                <Label htmlFor="shift-ends-at" className="text-xs font-semibold text-slate-700">
+                  Ends At *
+                </Label>
                 <Input
+                  id="shift-ends-at"
                   type="datetime-local"
                   required
                   value={newEndsAt}
-                  onChange={(e) => setNewEndsAt(e.target.value)}
+                  onChange={(e) => {
+                    setNewEndsAt(e.target.value);
+                    setEndsError(null);
+                  }}
                   className="mt-1 text-xs"
+                  {...errorProps('shift-ends-at', endsError)}
                 />
+                <FieldError id="shift-ends-at-error" message={endsError} />
               </div>
             </div>
 
@@ -769,6 +793,7 @@ export const ShiftManagementPage: React.FC = () => {
               />
             </div>
 
+            <FieldError id="shift-schedule-error" message={error} />
             <DialogFooter>
               <Button
                 type="button"
@@ -803,7 +828,7 @@ export const ShiftManagementPage: React.FC = () => {
       {/* Assign Staff To Shift Dialog */}
       {/* ======================================================== */}
       <Dialog open={assignOpen} onOpenChange={setAssignOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="md">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Assign Clinician to Shift
@@ -824,14 +849,24 @@ export const ShiftManagementPage: React.FC = () => {
                 className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 shadow-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
               >
                 <option value="">-- Choose active Ward 18 staff --</option>
-                {wardStaff.map((ws) => (
-                  <option key={ws.userId} value={ws.userId}>
-                    {ws.user?.fullName} ({roleLabel(ws.user?.role)})
-                  </option>
-                ))}
+                {wardStaff
+                  .filter(
+                    (ws) =>
+                      !selectedShift?.staffAssignments?.some(
+                        (sa) =>
+                          sa.userId === ws.userId &&
+                          sa.status !== ShiftStaffAssignmentStatus.CANCELLED,
+                      ),
+                  )
+                  .map((ws) => (
+                    <option key={ws.userId} value={ws.userId}>
+                      {ws.user?.fullName} ({roleLabel(ws.user?.role)})
+                    </option>
+                  ))}
               </select>
             </div>
 
+            <FieldError id="shift-assign-error" message={error} />
             <DialogFooter>
               <Button
                 type="button"
@@ -866,7 +901,7 @@ export const ShiftManagementPage: React.FC = () => {
       {/* Shift Handover Dialog */}
       {/* ======================================================== */}
       <Dialog open={handoverOpen} onOpenChange={setHandoverOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent size="2xl">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-slate-900">
               Clinical Shift Handover — {selectedShift?.name}
@@ -943,19 +978,18 @@ export const ShiftManagementPage: React.FC = () => {
                     </div>
 
                     {/* Acknowledge Button for incoming staff */}
-                    {ho.status === 'PENDING' &&
-                      (user?.id === ho.incomingUserId || user?.role === UserRole.ADMIN) && (
-                        <div className="pt-2 flex justify-end">
-                          <Button
-                            size="sm"
-                            onClick={() => handleAcknowledgeHandover(ho.id)}
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-7"
-                          >
-                            <CheckCircle2 className="w-3 h-3 mr-1" />
-                            Acknowledge Handover
-                          </Button>
-                        </div>
-                      )}
+                    {ho.status === 'PENDING' && user?.id === ho.incomingUserId && (
+                      <div className="pt-2 flex justify-end">
+                        <Button
+                          size="sm"
+                          onClick={() => handleAcknowledgeHandover(ho.id)}
+                          className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-7"
+                        >
+                          <CheckCircle2 className="w-3 h-3 mr-1" />
+                          Acknowledge Handover
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -1057,6 +1091,7 @@ export const ShiftManagementPage: React.FC = () => {
                 />
               </div>
 
+              <FieldError id="shift-handover-error" message={error} />
               <DialogFooter className="pt-2">
                 <Button
                   type="button"

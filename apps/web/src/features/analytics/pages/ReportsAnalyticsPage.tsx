@@ -15,6 +15,7 @@ import {
   AlertCircle,
   Loader2,
 } from 'lucide-react';
+import { errorMessage } from '../../../services/api.js';
 
 interface ReportCatalogItem {
   type: OperationalReportType;
@@ -171,10 +172,10 @@ export const ReportsAnalyticsPage: React.FC = () => {
             : 'Printable HTML report opened in print window.',
       });
       setTimeout(() => setFeedback(null), 4000);
-    } catch (err: any) {
+    } catch (err) {
       setFeedback({
         reportType: type,
-        message: err.message || 'Export failed. Please try again.',
+        message: errorMessage(err, 'Export failed. Please try again.'),
         isError: true,
       });
     } finally {
@@ -223,7 +224,7 @@ export const ReportsAnalyticsPage: React.FC = () => {
           return (
             <div
               key={report.type}
-              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs hover:shadow-md transition-all space-y-4"
+              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition-all space-y-4"
               data-testid={`report-card-${report.type}`}
             >
               <div>

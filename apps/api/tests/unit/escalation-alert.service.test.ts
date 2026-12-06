@@ -173,7 +173,7 @@ describe('Alert timeout', () => {
     const count = await service.sweepTimeouts();
 
     expect(count).toBe(2);
-    expect(tm.query.mock.calls[0][1]).toEqual([EscalationStatus.OPEN]);
+    expect(tm.query.mock.calls[0][1]).toEqual([EscalationStatus.OPEN, 180]);
     expect(tm.savedOf(AuditLog).map((a) => [a.action, a.entityId, a.userId])).toEqual([
       ['ALERT_TIMED_OUT', 'e1', null],
       ['ALERT_TIMED_OUT', 'e2', null],
@@ -184,14 +184,15 @@ describe('Alert timeout', () => {
     ]);
   });
 
-  it('uses the ward alert timeout and falls back to 120 seconds', async () => {
+  it('uses the ward alert timeout and falls back to 180 seconds', async () => {
     tm.query.mockResolvedValueOnce([[], 0]);
 
     await service.sweepTimeouts();
 
-    const sql = tm.query.mock.calls[0][0];
+    const [sql, params] = tm.query.mock.calls[0];
     expect(sql).toContain('"alert_timeout_seconds"');
-    expect(sql).toMatch(/\), 120\)\) <= now\(\)/);
+    expect(sql).toMatch(/\), \$2\)\) <= now\(\)/);
+    expect(params[1]).toBe(180);
   });
 
   it('only flags the timeout: status and recipient stay as they were', async () => {
@@ -389,7 +390,7 @@ describe('Waking locked phones with Web Push', () => {
       admissionReferenceId: 'LR-2612-0005',
     }))
       .onFindOne(BedAllocationHistory, () => ({ bed: { bedNumber: 'LR-03' } }))
-      .onFindOne(Ward, () => ({ id: 'ward-1', alertTimeoutSeconds: 120 }))
+      .onFindOne(Ward, () => ({ id: 'ward-1', alertTimeoutSeconds: 180 }))
       .onFindOne(Notification, () => ({ id: 'notification-1' }));
   });
 
@@ -409,7 +410,7 @@ describe('Waking locked phones with Web Push', () => {
     expect(sendAlert).not.toHaveBeenCalled();
     expect(mocks.sendToUser).toHaveBeenCalledTimes(1);
     expect(mocks.sendToUser).toHaveBeenCalledWith(DOCTOR_ID, expect.any(Object), {
-      ttlSeconds: 100,
+      ttlSeconds: 160,
       topic: '7f1c2a9e1b2c4d3e8f901234567890ab',
     });
     expect(tm.savedOf(NotificationDeliveryAttempt)[0]).toMatchObject({

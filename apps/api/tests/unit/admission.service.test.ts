@@ -2,9 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AdmissionCategory,
   AdmissionStatus,
-  BedCleaningStatus,
-  BedFunctioningStatus,
-  BedOccupancyStatus,
+  BedStatus,
   CarePlanState,
   CreateTriageRequest,
   Permission,
@@ -106,9 +104,7 @@ function freeBed(): Bed {
     id: BED_ID,
     wardId: WARD_ID,
     bedNumber: 'LR-03',
-    functioningStatus: BedFunctioningStatus.FUNCTIONING,
-    occupancyStatus: BedOccupancyStatus.AVAILABLE,
-    cleaningStatus: BedCleaningStatus.CLEAN,
+    status: BedStatus.AVAILABLE,
   });
 }
 
@@ -413,7 +409,7 @@ describe('Bed allocation during admission', () => {
       Bed,
       expect.objectContaining({ lock: { mode: 'pessimistic_write' } }),
     );
-    expect(state.bed?.occupancyStatus).toBe(BedOccupancyStatus.OCCUPIED);
+    expect(state.bed?.status).toBe(BedStatus.OCCUPIED);
     expect(tm.savedOf(BedAllocationHistory)).toHaveLength(1);
     expect(mocks.dataSource.transaction).toHaveBeenCalledTimes(1);
   });
@@ -445,10 +441,9 @@ describe('Bed allocation during admission', () => {
   });
 
   it.each([
-    ['already occupied', { occupancyStatus: BedOccupancyStatus.OCCUPIED }],
-    ['waiting for cleaning', { occupancyStatus: BedOccupancyStatus.CLEANING }],
-    ['not yet cleaned', { cleaningStatus: BedCleaningStatus.CLEANING_REQUIRED }],
-    ['out of service', { functioningStatus: BedFunctioningStatus.OUT_OF_SERVICE }],
+    ['already occupied', { status: BedStatus.OCCUPIED }],
+    ['waiting for cleaning', { status: BedStatus.CLEANING }],
+    ['out of service', { status: BedStatus.OUT_OF_SERVICE }],
   ])('rejects a bed that is %s and lists the free beds', async (_label, bedState) => {
     Object.assign(state.bed!, bedState);
 

@@ -1,16 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { PageHeader, StatCard, SectionCard } from '../../components/shared/HeadersAndCards.js';
 import { BedDouble, Users, UserPlus, ShieldAlert, FileBarChart2, Activity } from 'lucide-react';
-import {
-  AdmissionStatus,
-  BedBoardSummaryDto,
-  BedFunctioningStatus,
-  UserListItemDto,
-} from '@lrms/shared';
+import { AdmissionStatus, BedBoardSummaryDto, BedStatus, UserListItemDto } from '@lrms/shared';
 import { BedStatusBadge, RoleBadge } from '../../components/status/Badges.js';
 import { WardDutyStatusBanner } from './components/WardDutyStatusBanner.js';
 import { AlertTimeoutCard } from './components/AlertTimeoutCard.js';
-import { Button } from '../../components/ui/button.js';
+import { WardObservationSettingsCard } from './components/WardObservationSettingsCard.js';
+import { Button, LinkButton } from '../../components/ui/button.js';
 import { Link } from 'react-router-dom';
 import { useActiveWard } from '../../hooks/useActiveWard.js';
 import { fetchWardBedBoard } from '../../services/wards.api.js';
@@ -121,29 +117,27 @@ export const AdminDashboard: React.FC = () => {
             title="Ward Physical Beds & Operational Status"
             description="Dynamic bed functioning and occupancy states (configurable capacity)"
             action={
-              <Link to="/beds">
-                <Button variant="outline" size="sm" className="text-xs">
-                  Manage Bed Board
-                </Button>
-              </Link>
+              <LinkButton to="/beds" variant="outline" size="sm" className="text-xs">
+                Manage Bed Board
+              </LinkButton>
             }
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
               {beds.map((bed) => (
                 <div
                   key={bed.id}
-                  className="p-3 rounded-lg border border-slate-200 bg-white flex flex-col justify-between shadow-xs"
+                  className="p-3 rounded-lg border border-slate-200 bg-white flex flex-col justify-between shadow-sm"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-sm text-slate-900">{bed.bedNumber}</span>
-                    <BedStatusBadge displayStatus={bed.displayStatus} />
+                    <BedStatusBadge status={bed.status} />
                   </div>
                   <div className="mt-3 text-xs text-slate-500">
                     {bed.currentAllocation ? (
                       <span className="font-medium text-slate-800">
                         {bed.currentAllocation.admissionReferenceId}
                       </span>
-                    ) : bed.functioningStatus === BedFunctioningStatus.OUT_OF_SERVICE ? (
+                    ) : bed.status === BedStatus.OUT_OF_SERVICE ? (
                       <span className="text-red-700 font-medium">Under Maintenance</span>
                     ) : (
                       <span>Ready for intake</span>
@@ -158,6 +152,7 @@ export const AdminDashboard: React.FC = () => {
         {/* Administration Navigation & Quick Links */}
         <div className="space-y-6">
           {ward && <AlertTimeoutCard ward={ward} />}
+          {ward && <WardObservationSettingsCard ward={ward} />}
 
           <SectionCard
             title="Administrative Control"
@@ -189,11 +184,9 @@ export const AdminDashboard: React.FC = () => {
             title="Registered Staff Directory"
             description="Active clinical users"
             action={
-              <Link to="/staff">
-                <Button variant="ghost" size="sm" className="text-xs">
-                  View All
-                </Button>
-              </Link>
+              <LinkButton to="/staff" variant="ghost" size="sm" className="text-xs">
+                View All
+              </LinkButton>
             }
           >
             <div className="space-y-2.5">

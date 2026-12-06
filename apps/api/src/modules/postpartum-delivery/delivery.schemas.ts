@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   ApgarMinute,
   BirthOutcome,
+  BladderStatus,
   DeliveryMode,
   LochiaAmount,
   LochiaType,
@@ -23,7 +24,7 @@ import {
 export const createDeliverySchema = z.object({
   deliveryTimestamp: z.string().datetime({ message: 'Valid delivery timestamp is required' }),
   deliveryMode: z.nativeEnum(DeliveryMode, {
-    errorMap: () => ({ message: 'Valid delivery mode is required' }),
+    error: 'Valid delivery mode is required',
   }),
   deliveryLocation: z.string().min(2).max(100),
   attendingDoctorId: z.string().uuid('Valid attending doctor ID is required'),
@@ -61,10 +62,10 @@ export const registerNewbornSchema = z.object({
   birthOrder: z.number().int().min(1).max(10),
   birthTimestamp: z.string().datetime({ message: 'Valid birth timestamp is required' }),
   outcome: z.nativeEnum(BirthOutcome, {
-    errorMap: () => ({ message: 'Valid birth outcome is required' }),
+    error: 'Valid birth outcome is required',
   }),
   sex: z.nativeEnum(NewbornSex, {
-    errorMap: () => ({ message: 'Valid newborn sex is required' }),
+    error: 'Valid newborn sex is required',
   }),
   birthWeightGrams: z
     .number()
@@ -83,7 +84,7 @@ export const registerNewbornSchema = z.object({
 
 export const recordApgarSchema = z.object({
   assessmentMinute: z.nativeEnum(ApgarMinute, {
-    errorMap: () => ({ message: 'Valid assessment minute is required' }),
+    error: 'Valid assessment minute is required',
   }),
   assessedAt: z.string().datetime().optional(),
   appearance: z.number().int().min(0).max(2, 'Appearance score must be 0, 1, or 2'),
@@ -113,7 +114,13 @@ export const createPostpartumMaternalAssessmentSchema = z.object({
   lochiaType: z.nativeEnum(LochiaType).nullable().optional(),
   perinealWoundStatus: z.string().max(50).nullable().optional(),
   painScore: z.number().int().min(0).max(10).nullable().optional(),
-  bladderStatus: z.string().max(30).nullable().optional(),
+  bladderStatus: z
+    .nativeEnum(BladderStatus, {
+      error:
+        'Bladder status must be one of: voided normally, catheter in situ, distended or unable to void',
+    })
+    .nullable()
+    .optional(),
   clinicalReviewStatus: z.nativeEnum(MaternalReviewStatus).optional(),
   clinicalNotes: z.string().nullable().optional(),
 });
@@ -125,16 +132,16 @@ export const createPostpartumMaternalAssessmentSchema = z.object({
 export const createPostpartumNewbornAssessmentSchema = z.object({
   assessmentTimestamp: z.string().datetime().optional(),
   generalCondition: z.nativeEnum(NewbornGeneralCondition, {
-    errorMap: () => ({ message: 'Valid newborn general condition is required' }),
+    error: 'Valid newborn general condition is required',
   }),
   respiratoryRate: z.number().int().min(10).max(120).nullable().optional(),
   heartRate: z.number().int().min(50).max(240).nullable().optional(),
   temperatureCelsius: z.number().min(30.0).max(45.0).nullable().optional(),
   feedingStatus: z.nativeEnum(NewbornFeedingStatus, {
-    errorMap: () => ({ message: 'Valid feeding status is required' }),
+    error: 'Valid feeding status is required',
   }),
   cordCondition: z.nativeEnum(NewbornCordCondition, {
-    errorMap: () => ({ message: 'Valid cord condition is required' }),
+    error: 'Valid cord condition is required',
   }),
   urinePassed: z.boolean().optional(),
   meconiumPassed: z.boolean().optional(),
@@ -149,9 +156,7 @@ export const createPostpartumNewbornAssessmentSchema = z.object({
 export const authorizeMaternalDischargeSchema = z.object({
   dischargedAt: z.string().datetime().optional(),
   dischargeDestination: z.nativeEnum(DischargeDestination, {
-    errorMap: () => ({
-      message: 'Destination must be POSTNATAL, ANTENATAL, THEATRE, ICU or OTHER',
-    }),
+    error: 'Destination must be POSTNATAL, ANTENATAL, THEATRE, ICU or OTHER',
   }),
   maternalCondition: z.string().min(2).max(50),
   dischargeSummary: z.string().min(10, 'Discharge summary must be at least 10 characters'),
@@ -164,7 +169,7 @@ export const authorizeNewbornDischargeSchema = z.object({
   dischargeDestination: z.string().min(2).max(100),
   newbornCondition: z.string().min(2).max(50),
   dischargeStatus: z.nativeEnum(NewbornDischargeStatus, {
-    errorMap: () => ({ message: 'Valid newborn discharge status is required' }),
+    error: 'Valid newborn discharge status is required',
   }),
   dischargeSummary: z.string().min(10, 'Discharge summary must be at least 10 characters'),
   feedingPlan: z.string().nullable().optional(),

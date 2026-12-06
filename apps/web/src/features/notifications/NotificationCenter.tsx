@@ -41,9 +41,9 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onClose 
   });
 
   return (
-    <div className="flex flex-col h-full max-h-[85vh] w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl overflow-hidden">
+    <div className="flex flex-col h-full max-h-[calc(100dvh_-_var(--app-top-offset)_-_4.5rem_-_env(safe-area-inset-bottom))] lg:max-h-[calc(100dvh_-_var(--app-top-offset)_-_1rem)] w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
+      <div className="flex shrink-0 items-center justify-between p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
         <div>
           <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <span>Clinical Notifications</span>
@@ -91,7 +91,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onClose 
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-200 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-950/40 px-2 pt-1 gap-1 overflow-x-auto text-xs">
+      <div className="flex shrink-0 border-b border-slate-200 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-950/40 px-2 pt-1 gap-1 overflow-x-auto text-xs [&>button]:shrink-0 [&>button]:whitespace-nowrap">
         <button
           onClick={() => setActiveTab('ALL')}
           className={`px-3 py-2 font-medium rounded-t-lg transition-colors border-b-2 ${
@@ -184,7 +184,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ onClose 
       </div>
 
       {/* Footer Notice */}
-      <div className="p-2.5 bg-slate-50 dark:bg-slate-900/80 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-500 text-center leading-tight">
+      <div className="shrink-0 p-2.5 bg-slate-50 dark:bg-slate-900/80 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-500 text-center leading-tight">
         <span>
           Marking alerts as read does not acknowledge clinical escalation or emergency status.
         </span>

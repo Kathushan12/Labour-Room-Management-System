@@ -11,7 +11,19 @@ export interface AuditLogFilter {
 }
 
 // Free-text clinical notes are kept out of the admin view (REQ-1.10).
-const HIDDEN_DETAIL_KEYS = new Set(['clinicalResponseNotes', 'clinicalReason', 'notes']);
+const HIDDEN_DETAIL_KEYS = new Set([
+  'actionNotes',
+  'anaesthesiaNotes',
+  'changeReason',
+  'clinicalIndication',
+  'clinicalReason',
+  'clinicalResponseNotes',
+  'decisionRationale',
+  'handoverNotes',
+  'notes',
+  'resolutionNotes',
+  'reviewNotes',
+]);
 
 function toEntryDto(log: AuditLog): AuditLogEntryDto {
   const details = log.details

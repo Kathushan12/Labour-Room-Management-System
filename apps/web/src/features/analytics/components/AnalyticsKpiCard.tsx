@@ -63,7 +63,7 @@ export const AnalyticsKpiCard: React.FC<AnalyticsKpiCardProps> = ({
 
   return (
     <Card
-      className={`shadow-xs border-slate-200 transition-all hover:shadow-sm ${className}`}
+      className={`shadow-sm border-slate-200 transition-all hover:shadow-sm ${className}`}
       data-testid={testId}
     >
       <CardContent className="p-4 sm:p-5">

@@ -173,7 +173,6 @@ export const AnalyticsBarChart: React.FC<AnalyticsBarChartProps> = ({
               key={item.label}
               onMouseEnter={() => setHoveredIndex(index)}
               onMouseLeave={() => setHoveredIndex(null)}
-              className="cursor-pointer"
             >
               <rect
                 x={x}

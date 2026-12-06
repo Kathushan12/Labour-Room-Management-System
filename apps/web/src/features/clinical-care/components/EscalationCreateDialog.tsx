@@ -9,6 +9,7 @@ import {
 } from '../../../components/ui/dialog.js';
 import { Button } from '../../../components/ui/button.js';
 import { Label } from '../../../components/ui/label.js';
+import { FieldError, errorProps } from '../../../components/ui/field-error.js';
 import { AlertCircle, AlertTriangle, Send } from 'lucide-react';
 import { AlreadyEscalatedDetails, ClinicalObservationType, EscalationReason } from '@lrms/shared';
 import { clinicalCareApi } from '../../../services/clinical-care.api.js';
@@ -59,6 +60,7 @@ export const EscalationCreateDialog: React.FC<EscalationCreateDialogProps> = ({
   const [bedNumber, setBedNumber] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [fieldError, setFieldError] = useState<string | null>(null);
   const [existing, setExisting] = useState<AlreadyEscalatedDetails | null>(null);
 
   // SAF-4 / SAF-5: the confirmation names the patient by Admission Ref ID and bed.
@@ -76,9 +78,10 @@ export const EscalationCreateDialog: React.FC<EscalationCreateDialogProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    setFieldError(null);
 
     if (reason === EscalationReason.OTHER && note.trim().length === 0) {
-      setErrorMsg('Describe the reason when you choose Other.');
+      setFieldError('Describe the reason when you choose Other.');
       return;
     }
     if (!confirming) {
@@ -116,7 +119,7 @@ export const EscalationCreateDialog: React.FC<EscalationCreateDialogProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent size="md">
         <DialogHeader>
           <div className="flex items-center gap-2 text-red-700">
             <AlertTriangle className="h-5 w-5" />
@@ -180,12 +183,17 @@ export const EscalationCreateDialog: React.FC<EscalationCreateDialogProps> = ({
             </Label>
             <textarea
               id="esc-reason"
+              {...errorProps('esc-reason', fieldError)}
               rows={2}
               value={note}
-              onChange={(e) => setNote(e.target.value)}
+              onChange={(e) => {
+                setNote(e.target.value);
+                setFieldError(null);
+              }}
               placeholder="Optional bedside note"
               className="w-full text-xs p-2.5 border rounded-md"
             />
+            <FieldError id="esc-reason-error" message={fieldError} />
           </div>
 
           {confirming && (

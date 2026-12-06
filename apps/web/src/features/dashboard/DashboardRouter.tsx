@@ -1,6 +1,5 @@
 import React from 'react';
 import { UserRole } from '@lrms/shared';
-import { useRolePreview } from '../../hooks/useRolePreview.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { AdminDashboard } from './AdminDashboard.js';
 import { DoctorDashboard } from './DoctorDashboard.js';
@@ -11,9 +10,8 @@ interface DashboardRouterProps {
 }
 
 export const DashboardRouter: React.FC<DashboardRouterProps> = ({ role }) => {
-  const { currentRole } = useRolePreview();
   const auth = useAuth();
-  const effectiveRole = role || (auth.isAuthenticated && auth.role ? auth.role : currentRole);
+  const effectiveRole = role ?? auth.role;
 
   switch (effectiveRole) {
     case UserRole.DOCTOR:
@@ -21,7 +19,8 @@ export const DashboardRouter: React.FC<DashboardRouterProps> = ({ role }) => {
     case UserRole.NURSE_STAFF:
       return <NurseDashboard />;
     case UserRole.ADMIN:
-    default:
       return <AdminDashboard />;
+    default:
+      return null;
   }
 };

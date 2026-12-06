@@ -35,9 +35,25 @@ export const Dialog: React.FC<DialogProps> = ({ open, onOpenChange, children }) 
   return <DialogContext.Provider value={{ open, onOpenChange }}>{children}</DialogContext.Provider>;
 };
 
-export const DialogContent: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
+// Desktop widths, written out in full so Tailwind generates them. Phones always get a full-screen sheet.
+const dialogSizes = {
+  sm: 'sm:max-w-sm',
+  md: 'sm:max-w-md',
+  lg: 'sm:max-w-lg',
+  xl: 'sm:max-w-xl',
+  '2xl': 'sm:max-w-2xl',
+} as const;
+
+export type DialogSize = keyof typeof dialogSizes;
+
+export interface DialogContentProps extends React.HTMLAttributes<HTMLDivElement> {
+  size?: DialogSize;
+}
+
+export const DialogContent: React.FC<DialogContentProps> = ({
   className,
   children,
+  size = 'lg',
   ...props
 }) => {
   const context = React.useContext(DialogContext);
@@ -80,14 +96,12 @@ export const DialogContent: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
 
   if (!context || !context.open) return null;
 
-  // Callers size the dialog for desktop (max-w-*); on phones it is always a full-screen sheet.
-  // The height cap stays here: Tailwind emits no CSS for a class prefixed at runtime, so a
-  // caller's max-h-* would replace the cap with nothing.
-  const desktopClassName = className
-    ?.split(/\s+/)
-    .filter((c) => !c.startsWith('max-h-'))
-    .map((c) => (/^(max-w-|rounded-(xl|lg|md)$)/.test(c) ? 'sm:' + c : c))
-    .join(' ');
+  // The header stays fixed above the scrolling body; everything else scrolls.
+  const parts = React.Children.toArray(children);
+  const isHeader = (child: React.ReactNode) =>
+    React.isValidElement(child) && child.type === DialogHeader;
+  const header = parts.filter(isHeader);
+  const body = parts.filter((child) => !isHeader(child));
 
   return (
     <div
@@ -106,19 +120,23 @@ export const DialogContent: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
         ref={panelRef}
         tabIndex={-1}
         className={cn(
-          'relative z-50 flex h-full w-full outline-none min-w-0 flex-col overflow-y-auto overflow-x-hidden bg-white p-4 pt-safe pb-safe shadow-xl animate-in fade-in-0 [&>form]:flex [&>form]:flex-1 [&>form]:flex-col sm:block sm:[&>form]:block sm:h-auto sm:max-h-[90dvh] sm:max-w-lg sm:rounded-xl sm:border sm:border-border sm:p-6 sm:zoom-in-95',
-          desktopClassName,
+          'relative z-50 flex h-full max-h-[100dvh] w-full min-w-0 flex-col overflow-hidden bg-white pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] shadow-xl outline-none sm:h-auto sm:max-h-[90dvh] sm:rounded-xl sm:border sm:border-border sm:py-6 sm:',
+          dialogSizes[size],
+          className,
         )}
         {...props}
       >
         <button
           onClick={() => context.onOpenChange(false)}
-          className="absolute right-1 top-1 sm:right-4 sm:top-4 h-11 w-11 sm:h-auto sm:w-auto flex items-center justify-center rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring"
+          className="absolute right-1 top-[calc(max(1rem,env(safe-area-inset-top))-0.75rem)] z-20 flex h-11 w-11 items-center justify-center rounded-md opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring sm:right-3 sm:top-3 sm:h-9 sm:w-9"
           aria-label="Close dialog"
         >
           <X className="h-4 w-4" />
         </button>
-        {children}
+        {header.length > 0 && <div className="shrink-0 px-4 sm:px-6">{header}</div>}
+        <div className="flex min-h-0 flex-auto flex-col overflow-y-auto overscroll-contain px-4 sm:px-6 [&>*]:shrink-0 [&>form>*]:shrink-0 [&>form]:flex [&>form]:flex-auto [&>form]:flex-col">
+          {body}
+        </div>
       </div>
     </div>
   );
@@ -146,15 +164,20 @@ export const DialogDescription: React.FC<React.HTMLAttributes<HTMLParagraphEleme
   ...props
 }) => <p className={cn('text-sm text-muted-foreground', className)} {...props} />;
 
+// The spacer, not mt-auto on the footer, pushes it to the bottom: a caller's space-y-* margin
+// would override mt-auto. !mt-0 keeps that margin from adding to the spacer's 1rem gap.
 export const DialogFooter: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   className,
   ...props
 }) => (
-  <div
-    className={cn(
-      'sticky bottom-0 z-10 -mx-4 mt-auto flex flex-col-reverse gap-2 border-t border-slate-200 bg-white px-4 py-3 pb-safe sm:static sm:mx-0 sm:mt-6 sm:flex-row sm:justify-end sm:border-0 sm:p-0 [&>button]:w-full sm:[&>button]:w-auto',
-      className,
-    )}
-    {...props}
-  />
+  <>
+    <div aria-hidden="true" className="!mt-0 min-h-4 flex-auto" />
+    <div
+      className={cn(
+        'sticky bottom-0 z-10 -mx-4 !mt-0 flex shrink-0 flex-col-reverse gap-2 border-t border-slate-200 bg-white px-4 pt-3 sm:-mx-6 sm:flex-row sm:justify-end sm:px-6 sm:pt-4 [&>button]:w-full sm:[&>button]:w-auto',
+        className,
+      )}
+      {...props}
+    />
+  </>
 );

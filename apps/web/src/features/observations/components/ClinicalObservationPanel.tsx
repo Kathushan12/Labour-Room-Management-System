@@ -28,7 +28,7 @@ import { MaternalObservationForm } from './MaternalObservationForm.js';
 import { FetalObservationForm } from './FetalObservationForm.js';
 import { LabourAssessmentForm } from './LabourAssessmentForm.js';
 import { ContractionObservationForm } from './ContractionObservationForm.js';
-import { ObservationAmendmentDialog } from './ObservationAmendmentDialog.js';
+import { ObservationAmendmentDialog, type AmendableValues } from './ObservationAmendmentDialog.js';
 import { PartographView } from './PartographView.js';
 import { EscalationCreateDialog } from '../../clinical-care/components/EscalationCreateDialog.js';
 import { humanizeEnum } from '../../../lib/labels.js';
@@ -41,7 +41,25 @@ const HIGHLIGHT_LABELS: Record<ObservationHighlight, string> = {
   PULSE_HIGH: 'Pulse high',
   FHR_LOW: 'FHR low',
   FHR_HIGH: 'FHR high',
+  GLUCOSE_LOW: 'Glucose below ward range',
+  GLUCOSE_HIGH: 'Glucose above ward range',
 };
+
+// REQ-5.8 and the ward's own intervals: a reminder only, never an alert (REQ-5.5).
+const ObservationDueNotice: React.FC<{ what: string; minutes: number | null }> = ({
+  what,
+  minutes,
+}) => (
+  <div
+    role="status"
+    className="mb-3 p-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-xs flex items-center gap-2"
+  >
+    <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
+    <span>
+      <strong>Observation due:</strong> no {what} recorded in the last {minutes} minutes.
+    </span>
+  </div>
+);
 
 // REQ-5.4 / SAF-6: out-of-range values are marked with a symbol and text, never colour alone.
 const HighlightBadges: React.FC<{ highlights: ObservationHighlight[] }> = ({ highlights }) => (
@@ -93,7 +111,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
   const [amendmentTarget, setAmendmentTarget] = useState<{
     id: string;
     type: ClinicalObservationType;
-    values: Record<string, any>;
+    values: AmendableValues;
   } | null>(null);
 
   // Escalation dialog states
@@ -131,11 +149,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
     loadData();
   }, [loadData]);
 
-  const handleOpenAmend = (
-    id: string,
-    type: ClinicalObservationType,
-    values: Record<string, any>,
-  ) => {
+  const handleOpenAmend = (id: string, type: ClinicalObservationType, values: AmendableValues) => {
     setAmendmentTarget({ id, type, values });
     setAmendmentOpen(true);
   };
@@ -181,24 +195,20 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
             <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
               Maternal Vitals
             </span>
-            <span className="text-sm font-bold text-slate-900">
-              {(summary as any)?.maternalCount ?? summary?.maternalObservations?.length ?? 0}
-            </span>
+            <span className="text-sm font-bold text-slate-900">{summary?.maternalCount ?? 0}</span>
           </div>
           <div className="text-center p-1.5">
             <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
               FHR Records
             </span>
-            <span className="text-sm font-bold text-indigo-700">
-              {(summary as any)?.fetalCount ?? summary?.fetalObservations?.length ?? 0}
-            </span>
+            <span className="text-sm font-bold text-indigo-700">{summary?.fetalCount ?? 0}</span>
           </div>
           <div className="text-center p-1.5">
             <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
               Labour Checks
             </span>
             <span className="text-sm font-bold text-purple-700">
-              {(summary as any)?.labourAssessmentCount ?? summary?.labourAssessments?.length ?? 0}
+              {summary?.labourAssessmentCount ?? 0}
             </span>
           </div>
           <div className="text-center p-1.5">
@@ -214,7 +224,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
               Amendments
             </span>
             <span className="text-sm font-bold text-slate-800">
-              {(summary as any)?.amendmentsCount ?? summary?.amendments?.length ?? 0}
+              {summary?.amendments.length ?? 0}
             </span>
           </div>
         </div>
@@ -251,10 +261,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
           }`}
         >
           <HeartPulse className="w-3.5 h-3.5" />
-          <span>
-            Maternal Vitals (
-            {(summary as any)?.maternalCount ?? summary?.maternalObservations?.length ?? 0})
-          </span>
+          <span>Maternal Vitals ({summary?.maternalCount ?? 0})</span>
         </button>
 
         <button
@@ -270,10 +277,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
           }`}
         >
           <Activity className="w-3.5 h-3.5" />
-          <span>
-            Fetal Monitoring (
-            {(summary as any)?.fetalCount ?? summary?.fetalObservations?.length ?? 0})
-          </span>
+          <span>Fetal Monitoring ({summary?.fetalCount ?? 0})</span>
         </button>
 
         <button
@@ -289,10 +293,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
           }`}
         >
           <GitCommit className="w-3.5 h-3.5" />
-          <span>
-            Labour Progress (
-            {(summary as any)?.labourAssessmentCount ?? summary?.labourAssessments?.length ?? 0})
-          </span>
+          <span>Labour Progress ({summary?.labourAssessmentCount ?? 0})</span>
         </button>
 
         <button
@@ -338,16 +339,16 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
       ) : (
         <div>
           {summary?.fhrObservationDue && (
-            <div
-              role="status"
-              className="mb-3 p-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-xs flex items-center gap-2"
-            >
-              <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>
-                <strong>Observation due:</strong> no fetal heart rate recorded in the last 30
-                minutes.
-              </span>
-            </div>
+            <ObservationDueNotice
+              what="fetal heart rate"
+              minutes={summary.fhrObservationDueAfterMinutes}
+            />
+          )}
+          {summary?.maternalVitalsDue && (
+            <ObservationDueNotice
+              what="maternal vital signs"
+              minutes={summary.maternalVitalsDueAfterMinutes}
+            />
           )}
           {/* TAB 1: PARTOGRAPH */}
           {activeTab === 'partograph' && partograph && (
@@ -357,7 +358,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
           {/* TAB 2: MATERNAL VITALS */}
           {activeTab === 'maternal' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                   Maternal Blood Pressure & Vitals Log
                 </h4>
@@ -490,7 +491,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
           {/* TAB 3: FETAL MONITORING */}
           {activeTab === 'fetal' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                   Fetal Heart Rate & Liquor Monitoring
                 </h4>
@@ -614,7 +615,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
           {/* TAB 4: LABOUR PROGRESSION */}
           {activeTab === 'labour' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                   Cervical Dilation & Descent Assessments
                 </h4>
@@ -720,7 +721,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
           {/* TAB 5: CONTRACTIONS */}
           {activeTab === 'contractions' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                   Uterine Contractions Log
                 </h4>

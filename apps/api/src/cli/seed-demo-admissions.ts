@@ -3,9 +3,7 @@ import {
   AdmissionCategory,
   AdmissionStatus,
   AmnioticFluid,
-  BedCleaningStatus,
-  BedFunctioningStatus,
-  BedOccupancyStatus,
+  BedStatus,
   ContractionIntensity,
   RiskFlagKey,
 } from '@lrms/shared';
@@ -189,9 +187,7 @@ async function findFreeBeds(wardId: string): Promise<Bed[]> {
   const beds = await AppDataSource.getRepository(Bed).find({
     where: {
       wardId,
-      functioningStatus: BedFunctioningStatus.FUNCTIONING,
-      occupancyStatus: BedOccupancyStatus.AVAILABLE,
-      cleaningStatus: BedCleaningStatus.CLEAN,
+      status: BedStatus.AVAILABLE,
     },
     order: { bedNumber: 'ASC' },
   });

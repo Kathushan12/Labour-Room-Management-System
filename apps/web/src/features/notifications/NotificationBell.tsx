@@ -67,7 +67,7 @@ export const NotificationBell: React.FC = () => {
       </button>
 
       {isOpen && (
-        <div className="fixed inset-x-2 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto mt-2 z-50 sm:w-96 sm:max-w-[90vw] animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="fixed inset-x-2 top-[var(--app-top-offset)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto mt-2 z-50 sm:w-96 sm:max-w-[90vw] duration-150">
           <NotificationCenter onClose={() => setIsOpen(false)} />
         </div>
       )}

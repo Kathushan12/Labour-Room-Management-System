@@ -117,13 +117,13 @@ export const AlertReceiptStepper: React.FC<{ alert: StepperAlert; className?: st
               />
               <span
                 className={cn(
-                  'mt-1 text-xs font-semibold',
+                  'mt-1 whitespace-nowrap text-xs font-semibold',
                   done ? step.doneClass : 'text-slate-600 dark:text-slate-500',
                 )}
               >
                 {step.label}
               </span>
-              <span className="font-mono text-[11px] text-slate-600 dark:text-slate-500">
+              <span className="whitespace-nowrap font-mono text-[11px] text-slate-600 dark:text-slate-500">
                 {step.at ? formatColomboTimeWithSeconds(step.at) : 'Waiting'}
               </span>
             </li>
