@@ -3,7 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { pinoHttp } from 'pino-http';
-import { webOriginCors } from './common/web-origin.js';
+import { isAllowedWebOrigin } from './common/web-origin.js';
 import { env } from './config/env.js';
 import { logger } from './common/logging/logger.js';
 import { requestIdMiddleware } from './common/middleware/request-id.js';
@@ -28,12 +28,16 @@ import { pushRoutes } from './modules/push/push.routes.js';
 export function createApp(): Express {
   const app = express();
 
-  // Behind a reverse proxy, client IPs (lockout, audit) come from X-Forwarded-For only when trusted.
+  // Behind a reverse proxy, client IPs (lockout, audit) and https come from X-Forwarded-* only
+  // when trusted. In development every browser request arrives through the web server's proxy on
+  // this PC (and, from phones, Tailscale Serve), so loopback is trusted when nothing is set.
   if (env.TRUST_PROXY) {
     app.set(
       'trust proxy',
       /^\d+$/.test(env.TRUST_PROXY) ? Number(env.TRUST_PROXY) : env.TRUST_PROXY,
     );
+  } else if (env.NODE_ENV !== 'production') {
+    app.set('trust proxy', 'loopback');
   }
 
   // Basic security headers
@@ -41,12 +45,14 @@ export function createApp(): Express {
 
   // Strict CORS in development / production
   app.use(
-    cors({
-      origin: webOriginCors,
-      credentials: true,
-      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-ID', 'X-CSRF-Token'],
-    }),
+    cors<express.Request>((req, callback) =>
+      callback(null, {
+        origin: isAllowedWebOrigin(req.headers.origin, req.headers.host),
+        credentials: true,
+        methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-ID', 'X-CSRF-Token'],
+      }),
+    ),
   );
 
   // Cookie parsing

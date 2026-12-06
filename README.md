@@ -101,8 +101,9 @@ Labour-Room-Management-System/
 └── .env.example
 ```
 
-In development the web server on port 5173 forwards `/api` and `/socket.io` to the API on port
-4000, so a phone on the same Wi-Fi only needs the web address.
+The web app calls the API at `/api/v1` on its own address. The web server on port 5173 (both
+`pnpm run dev` and `vite preview`) forwards `/api` and `/socket.io` to the API on `PORT` (4000), so
+a phone on the same Wi-Fi only needs the web address, and nothing in `.env` names an IP address.
 
 ## Tech stack
 
@@ -185,8 +186,11 @@ pnpm run dev             # API and web together
 | Liveness  | http://localhost:4000/api/v1/health/live  |
 | Readiness | http://localhost:4000/api/v1/health/ready |
 
-To open it on a phone, connect the phone to the same Wi-Fi and go to `http://<your-PC-IP>:5173`.
-Installing it as an app on the phone needs HTTPS (see below).
+To open it on a phone, connect the phone to the same Wi-Fi (or hotspot) and go to one of the
+`Network:` addresses Vite prints. The PC's address can change from network to network; outside
+production the API accepts any localhost or private LAN address (10.x, 172.16–31.x, 192.168.x) on
+the web port, so `.env` does not need editing. Installing it as an app on the phone needs HTTPS
+(see below).
 
 Run only one `pnpm run dev` at a time; the web port is fixed at 5173.
 
@@ -197,7 +201,7 @@ Run only one `pnpm run dev` at a time; the web port is fixed at 5173.
 2. From the repo root, create a certificate for this PC (`certs/` is git-ignored):
 
    ```powershell
-   mkcert -cert-file certs/lrms-dev.pem -key-file certs/lrms-dev-key.pem localhost 127.0.0.1 <your-PC-IP>
+   mkcert -cert-file certs/lrms-dev.pem -key-file certs/lrms-dev-key.pem localhost 127.0.0.1
    ```
 
 3. In `.env` set:
@@ -205,11 +209,14 @@ Run only one `pnpm run dev` at a time; the web port is fixed at 5173.
    ```env
    WEB_HTTPS_CERT=certs/lrms-dev.pem
    WEB_HTTPS_KEY=certs/lrms-dev-key.pem
-   WEB_ORIGIN=https://<your-PC-IP>:5173
+   WEB_ORIGIN=https://localhost:5173
    COOKIE_SECURE=true
    ```
 
-4. Restart `pnpm run dev` and open `https://<your-PC-IP>:5173`.
+4. Restart `pnpm run dev` and open `https://localhost:5173` or any `Network:` address Vite prints.
+   On every start the web server checks that the certificate covers the PC's current addresses
+   and, if mkcert is on `PATH`, remakes it for them; otherwise it prints the mkcert command to
+   run. After joining another network, restart the web server.
 5. On Android, copy `rootCA.pem` from the folder shown by `mkcert -CAROOT` to the phone, then
    **Settings → Security → Encryption & credentials → Install a certificate → CA certificate**.
    Open the address in Chrome and choose **Install app**.
@@ -217,6 +224,30 @@ Run only one `pnpm run dev` at a time; the web port is fixed at 5173.
 The mkcert CA is for testing only. Never share `rootCA-key.pem`. When testing is finished,
 remove the CA from the phone (**Trusted credentials → User**) and from the PC (`mkcert -uninstall`).
 Leave `WEB_HTTPS_CERT` and `WEB_HTTPS_KEY` empty to go back to plain HTTP.
+
+### Use on phones (Tailscale)
+
+[Tailscale Serve](https://tailscale.com/kb/1312/serve) gives the PC one HTTPS address that never
+changes, with a real certificate, so Chrome, Edge and Safari open and install the app without
+installing a CA. Only devices signed in to the same tailnet can reach it; it is not on the public
+internet.
+
+1. Install Tailscale on the PC and on each phone ([tailscale.com/download](https://tailscale.com/download))
+   and sign in to the same account (or invite the phones' users to the tailnet).
+2. Once per tailnet, in the admin console under **DNS**, turn on **MagicDNS** and
+   **HTTPS Certificates**.
+3. Once per PC, from the repo root:
+
+   ```powershell
+   pnpm run tailscale:serve
+   ```
+
+   This runs `tailscale serve --bg` for the web server on port 5173 and prints the address,
+   `https://<pc-name>.<tailnet>.ts.net`. Tailscale keeps serving it after restarts; stop it with
+   `tailscale serve reset`.
+
+4. Start LRMS as usual and open that address on the phone. `/api` and `/socket.io` go through the
+   web server, so nothing else is exposed and `.env` needs no change.
 
 ### Troubleshooting
 
@@ -240,7 +271,7 @@ All variables are listed with development values in [`.env.example`](.env.exampl
 | Data encryption      | `LRMS_ENCRYPTION_KEY` (64 hex characters), `LRMS_HMAC_KEY` (at least 32 characters)                                                                                                                                                                                    |
 | Sign-in and sessions | `JWT_ACCESS_EXPIRATION_SECONDS`, `SESSION_IDLE_TIMEOUT_MINUTES`, `SESSION_ABSOLUTE_TIMEOUT_HOURS`, `LOGIN_IP_MAX_FAILED_ATTEMPTS`, `TEMP_PASSWORD_EXPIRATION_HOURS`, `JWT_ISSUER`, `JWT_AUDIENCE`, `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`, `CSRF_SECRET`, `COOKIE_SECURE` |
 | Web Push             | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:` address). Generate with `pnpm --filter @lrms/api push:vapid`                                                                                                                                       |
-| Web app              | `VITE_API_BASE_URL` (leave empty to use the built-in proxy), `WEB_HTTPS_CERT`, `WEB_HTTPS_KEY` (optional local HTTPS)                                                                                                                                                  |
+| Web app              | `WEB_HTTPS_CERT`, `WEB_HTTPS_KEY` (optional local HTTPS); `VITE_API_BASE_URL` (optional, only to call an API on another host; set in the shell or `apps/web/.env`)                                                                                                     |
 | Browser checks       | `E2E_ADMIN_USER`, `E2E_ADMIN_PASSWORD`, `E2E_NURSE_USER`, `E2E_NURSE_PASSWORD`, `E2E_DOCTOR_USER`, `E2E_DOCTOR_PASSWORD` (set in the shell)                                                                                                                            |
 
 In production the API refuses to start with the development encryption, HMAC or CSRF secrets,
@@ -262,6 +293,7 @@ Run from the repository root.
 | `pnpm run test`                                | Run tests in all packages                     |
 | `pnpm --filter @lrms/api test:coverage`        | API tests with a coverage report              |
 | `pnpm run clean`                               | Remove `node_modules` and build output        |
+| `pnpm run tailscale:serve`                     | Serve the web app at the PC's ts.net address  |
 | `pnpm --filter @lrms/api db:migrate`           | Apply database migrations                     |
 | `pnpm --filter @lrms/api db:seed`              | Load reference data (roles, risk flags, ward) |
 | `pnpm --filter @lrms/api db:seed:demo`         | Load made-up demo data (development only)     |

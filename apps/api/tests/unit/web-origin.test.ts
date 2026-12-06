@@ -17,8 +17,14 @@ describe('Web origin check', () => {
     'https://127.0.0.1:5173',
     'http://localhost:5173',
     'https://192.168.1.40:5173',
+    'https://172.20.10.3:5173',
   ])('accepts %s in development', (origin) => {
     expect(isAllowedWebOrigin(origin)).toBe(true);
+  });
+
+  it('accepts the address the request was sent to in development', () => {
+    expect(isAllowedWebOrigin('https://ward-pc.local:5173', 'ward-pc.local:5173')).toBe(true);
+    expect(isAllowedWebOrigin('https://ward-pc.local:5173', 'other-pc.local:5173')).toBe(false);
   });
 
   it.each([
@@ -53,6 +59,10 @@ describe('Web origin check', () => {
       'https://lrms.example.lk.evil.example',
     ])('rejects %s', (origin) => {
       expect(isAllowedWebOrigin(origin)).toBe(false);
+    });
+
+    it('does not accept an origin just because it matches the Host header', () => {
+      expect(isAllowedWebOrigin('https://192.168.1.40:5173', '192.168.1.40:5173')).toBe(false);
     });
   });
 });
