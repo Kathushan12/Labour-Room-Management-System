@@ -787,6 +787,7 @@ export const AdmissionDetailPage: React.FC = () => {
             admissionReferenceId={admission.admissionReferenceId}
             bedNumber={activeBedAllocation?.bedNumber}
             userRole={role || undefined}
+            isActive={admission.status === AdmissionStatus.ADMITTED}
           />
         )}
       </div>

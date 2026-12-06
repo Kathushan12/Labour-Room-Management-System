@@ -43,6 +43,8 @@ interface PostpartumDeliveryTabProps {
   admissionReferenceId: string;
   bedNumber?: string | null;
   userRole?: string;
+  // False once the admission is closed: records stay readable, new entries are not offered.
+  isActive?: boolean;
 }
 
 export const PostpartumDeliveryTab: React.FC<PostpartumDeliveryTabProps> = ({
@@ -51,6 +53,7 @@ export const PostpartumDeliveryTab: React.FC<PostpartumDeliveryTabProps> = ({
   admissionReferenceId,
   bedNumber,
   userRole,
+  isActive = true,
 }) => {
   const { user } = useAuth();
   const toast = useToast();
@@ -131,11 +134,12 @@ export const PostpartumDeliveryTab: React.FC<PostpartumDeliveryTabProps> = ({
   const isNurse = userRole === UserRole.NURSE_STAFF;
   const canClinical = isDoctor || isNurse;
 
-  const canManageDelivery = canClinical;
+  // REQ-8.4: on a closed admission only a doctor's correction remains possible.
+  const canManageDelivery = canClinical && (isActive || isDoctor);
   const canFinalizeDelivery = isDoctor;
-  const canRegisterNewborn = canClinical;
-  const canRecordApgar = canClinical;
-  const canAssessPostpartum = canClinical;
+  const canRegisterNewborn = canClinical && isActive;
+  const canRecordApgar = canClinical && (isActive || isDoctor);
+  const canAssessPostpartum = canClinical && isActive;
   const canAuthorizeDischarge = isDoctor;
   // REQ-8.3: the assigned nurse or doctor discharges or transfers the mother.
   const canDischargeMother = canClinical;

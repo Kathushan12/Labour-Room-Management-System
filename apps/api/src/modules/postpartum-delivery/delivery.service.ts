@@ -1,4 +1,4 @@
-import { DataSource, IsNull } from 'typeorm';
+import { DataSource, EntityManager, IsNull } from 'typeorm';
 import {
   AdmissionStatus,
   ApgarAssessmentDto,
@@ -71,6 +71,25 @@ export class DeliveryService {
   private async generateNewbornReferenceId(admissionRef: string, order: number): Promise<string> {
     const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
     return `NB-${admissionRef}-${order}-${randomSuffix}`;
+  }
+
+  // REQ-8.4: a closed admission is read-only; only a doctor's correction is still allowed.
+  private async assertAdmissionOpen(
+    tm: EntityManager,
+    admissionId: string,
+    actor: RequestUser,
+    isCorrection = false,
+  ): Promise<void> {
+    const admission = await tm.findOne(Admission, { where: { id: admissionId } });
+    if (!admission) {
+      throw new NotFoundError(`Admission not found with ID ${admissionId}`, 'ADMISSION_NOT_FOUND');
+    }
+    if (admission.status === AdmissionStatus.ADMITTED) return;
+    if (isCorrection && actor.role === UserRole.DOCTOR) return;
+    throw new ConflictError(
+      'This admission is closed. Its records can be read but no new entries can be added.',
+      'ADMISSION_NOT_ACTIVE',
+    );
   }
 
   // ==========================================================================
@@ -425,6 +444,7 @@ export class DeliveryService {
         );
       }
 
+      await this.assertAdmissionOpen(tm, delivery.admissionId, actor);
       const admission = await tm.findOneOrFail(Admission, {
         where: { id: delivery.admissionId },
       });
@@ -573,6 +593,7 @@ export class DeliveryService {
       if (!newborn) {
         throw new NotFoundError(`Newborn not found with ID ${newbornId}`, 'NEWBORN_NOT_FOUND');
       }
+      await this.assertAdmissionOpen(tm, newborn.admissionId, actor, Boolean(input.supersedesId));
 
       // Server-side calculated total score (sum of 5 components 0-2)
       const calculatedTotal =
@@ -678,6 +699,12 @@ export class DeliveryService {
           'ADMISSION_NOT_FOUND',
         );
       }
+      if (admission.status !== AdmissionStatus.ADMITTED) {
+        throw new ConflictError(
+          'This admission is closed. Its records can be read but no new entries can be added.',
+          'ADMISSION_NOT_ACTIVE',
+        );
+      }
 
       const assessment = tm.create(PostpartumMaternalAssessment, {
         admissionId,
@@ -779,6 +806,7 @@ export class DeliveryService {
       if (!newborn) {
         throw new NotFoundError(`Newborn not found with ID ${newbornId}`, 'NEWBORN_NOT_FOUND');
       }
+      await this.assertAdmissionOpen(tm, newborn.admissionId, actor);
 
       const assessment = tm.create(PostpartumNewbornAssessment, {
         newbornId,

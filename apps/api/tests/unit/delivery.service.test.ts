@@ -353,3 +353,46 @@ describe('Apgar score', () => {
     ).rejects.toMatchObject({ code: 'NEWBORN_NOT_FOUND' });
   });
 });
+
+describe('closed admission (read-only)', () => {
+  beforeEach(() => {
+    admission.status = AdmissionStatus.DISCHARGED;
+  });
+
+  it('refuses a new newborn, Apgar score or postpartum check', async () => {
+    newborns.length = 0;
+    await expect(
+      service.registerNewborn(DELIVERY_ID, newbornInput(), nurse, null, null),
+    ).rejects.toMatchObject({ code: 'ADMISSION_NOT_ACTIVE' });
+
+    newborns.push(
+      makeEntity(Newborn, { id: NEWBORN_ID, deliveryId: DELIVERY_ID, admissionId: ADMISSION_ID }),
+    );
+    await expect(
+      service.recordApgarAssessment(NEWBORN_ID, apgarInput(), doctor, null, null),
+    ).rejects.toMatchObject({ code: 'ADMISSION_NOT_ACTIVE' });
+    await expect(
+      service.createPostpartumMaternalAssessment(
+        ADMISSION_ID,
+        { pulseRate: 80 } as never,
+        nurse,
+        null,
+        null,
+      ),
+    ).rejects.toMatchObject({ code: 'ADMISSION_NOT_ACTIVE' });
+    await expect(
+      service.createPostpartumNewbornAssessment(NEWBORN_ID, {} as never, nurse, null, null),
+    ).rejects.toMatchObject({ code: 'ADMISSION_NOT_ACTIVE' });
+
+    expect(tm.save).not.toHaveBeenCalled();
+  });
+
+  it('still lets a doctor correct an Apgar score', async () => {
+    const correction = apgarInput({ supersedesId: 'apgar-1', supersedeReason: 'Recounted' });
+    await expect(
+      service.recordApgarAssessment(NEWBORN_ID, correction, nurse, null, null),
+    ).rejects.toMatchObject({ code: 'ADMISSION_NOT_ACTIVE' });
+    await service.recordApgarAssessment(NEWBORN_ID, correction, doctor, null, null);
+    expect(auditActions()).toEqual(['APGAR_CORRECTED']);
+  });
+});
