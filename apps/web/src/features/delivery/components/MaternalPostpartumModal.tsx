@@ -51,9 +51,7 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
   const [perinealWoundStatus, setPerinealWoundStatus] = useState<string>('');
   const [painScore, setPainScore] = useState<string>('');
   const [bladderStatus, setBladderStatus] = useState<BladderStatus | ''>('');
-  const [clinicalReviewStatus, setClinicalReviewStatus] = useState<MaternalReviewStatus>(
-    MaternalReviewStatus.ROUTINE,
-  );
+  const [clinicalReviewStatus, setClinicalReviewStatus] = useState<MaternalReviewStatus | ''>('');
   const [clinicalNotes, setClinicalNotes] = useState<string>('');
 
   const [submitting, setSubmitting] = useState(false);
@@ -63,6 +61,10 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
     e.preventDefault();
     if (!uterineTone) {
       setErrorMsg('Select the uterine tone.');
+      return;
+    }
+    if (!clinicalReviewStatus) {
+      setErrorMsg('Select the review status.');
       return;
     }
     try {
@@ -322,14 +324,18 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
 
             <div className="space-y-1.5">
               <Label htmlFor="maternal-postpartum-clinical-review-status" className="text-xs">
-                Clinical Review Status
+                Clinical Review Status *
               </Label>
               <select
                 id="maternal-postpartum-clinical-review-status"
                 value={clinicalReviewStatus}
                 onChange={(e) => setClinicalReviewStatus(e.target.value as MaternalReviewStatus)}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
+                required
               >
+                <option value="" disabled>
+                  Select
+                </option>
                 <option value={MaternalReviewStatus.ROUTINE}>Routine Observation</option>
                 <option value={MaternalReviewStatus.REVIEW_REQUESTED}>
                   Review Requested by Doctor

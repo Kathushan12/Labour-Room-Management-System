@@ -31,9 +31,7 @@ export const CarePlanReviewDialog: React.FC<CarePlanReviewDialogProps> = ({
   onClose,
   onReviewed,
 }) => {
-  const [reviewOutcome, setReviewOutcome] = useState<CarePlanReviewOutcome>(
-    CarePlanReviewOutcome.APPROPRIATE_CONTINUE,
-  );
+  const [reviewOutcome, setReviewOutcome] = useState<CarePlanReviewOutcome | ''>('');
   const [reviewNotes, setReviewNotes] = useState('');
   const [nextReviewAt, setNextReviewAt] = useState('');
   const [loading, setLoading] = useState(false);
@@ -43,6 +41,10 @@ export const CarePlanReviewDialog: React.FC<CarePlanReviewDialogProps> = ({
     e.preventDefault();
     setErrorMsg(null);
 
+    if (!reviewOutcome) {
+      setErrorMsg('Select the review outcome.');
+      return;
+    }
     if (reviewNotes.trim().length < 10) {
       setErrorMsg('Review notes must be at least 10 characters.');
       return;
@@ -96,6 +98,9 @@ export const CarePlanReviewDialog: React.FC<CarePlanReviewDialogProps> = ({
               className="w-full text-xs p-2.5 border rounded-md bg-background"
               required
             >
+              <option value="" disabled>
+                Select
+              </option>
               <option value={CarePlanReviewOutcome.APPROPRIATE_CONTINUE}>
                 Appropriate - Continue Current Plan
               </option>

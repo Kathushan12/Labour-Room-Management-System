@@ -67,9 +67,7 @@ export const RapidTriageDialog: React.FC<RapidTriageDialogProps> = ({
   riskFlagDefinitions,
   onSuccess,
 }) => {
-  const [admissionCategory, setAdmissionCategory] = useState<AdmissionCategory>(
-    AdmissionCategory.NORMAL_DELIVERY,
-  );
+  const [admissionCategory, setAdmissionCategory] = useState<AdmissionCategory | ''>('');
   const [selectedFlags, setSelectedFlags] = useState<RiskFlagKey[]>([]);
   const [noListedFlagsConfirmed, setNoListedFlagsConfirmed] = useState(false);
   const [gestationWeeks, setGestationWeeks] = useState('');
@@ -95,7 +93,7 @@ export const RapidTriageDialog: React.FC<RapidTriageDialogProps> = ({
   const displayedFlags = riskFlagDefinitions.filter((d) => CORE_PROPOSAL_FLAGS.includes(d.key));
 
   const resetForm = () => {
-    setAdmissionCategory(AdmissionCategory.NORMAL_DELIVERY);
+    setAdmissionCategory('');
     setSelectedFlags([]);
     setNoListedFlagsConfirmed(false);
     setGestationWeeks('');
@@ -174,6 +172,11 @@ export const RapidTriageDialog: React.FC<RapidTriageDialogProps> = ({
     e.preventDefault();
     setValidationError(null);
     setApiError(null);
+
+    if (!admissionCategory) {
+      setValidationError('Select the care pathway.');
+      return;
+    }
 
     const weeks = Number(gestationWeeks);
     const nextFieldErrors: FieldErrors = {};

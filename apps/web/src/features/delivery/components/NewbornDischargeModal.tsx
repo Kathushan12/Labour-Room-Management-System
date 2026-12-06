@@ -29,11 +29,9 @@ export const NewbornDischargeModal: React.FC<NewbornDischargeModalProps> = ({
   newbornReferenceId,
   onSubmit,
 }) => {
-  const [dischargeDestination, setDischargeDestination] = useState('Home with mother');
+  const [dischargeDestination, setDischargeDestination] = useState('');
   const [newbornCondition, setNewbornCondition] = useState('');
-  const [dischargeStatus, setDischargeStatus] = useState<NewbornDischargeStatus>(
-    NewbornDischargeStatus.DISCHARGED_WITH_MOTHER,
-  );
+  const [dischargeStatus, setDischargeStatus] = useState<NewbornDischargeStatus | ''>('');
   const [dischargeSummary, setDischargeSummary] = useState('');
   const [feedingPlan, setFeedingPlan] = useState('');
   const [followUpInstructions, setFollowUpInstructions] = useState('');
@@ -47,6 +45,10 @@ export const NewbornDischargeModal: React.FC<NewbornDischargeModalProps> = ({
       setSubmitting(true);
       setErrorMsg(null);
 
+      if (!dischargeStatus) {
+        setErrorMsg('Select the discharge status.');
+        return;
+      }
       if (!dischargeDestination || dischargeDestination.trim().length < 2) {
         setErrorMsg('Discharge destination is required.');
         return;
@@ -117,7 +119,11 @@ export const NewbornDischargeModal: React.FC<NewbornDischargeModalProps> = ({
                 value={dischargeStatus}
                 onChange={(e) => setDischargeStatus(e.target.value as NewbornDischargeStatus)}
                 className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
+                required
               >
+                <option value="" disabled>
+                  Select
+                </option>
                 <option value={NewbornDischargeStatus.DISCHARGED_WITH_MOTHER}>
                   Discharged with Mother
                 </option>

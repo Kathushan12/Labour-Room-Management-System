@@ -29,9 +29,7 @@ export const SurgicalDecisionDialog: React.FC<SurgicalDecisionDialogProps> = ({
   onClose,
   onDecided,
 }) => {
-  const [caesareanDecision, setCaesareanDecision] = useState<CaesareanDecision>(
-    CaesareanDecision.APPROVED_FOR_THEATRE,
-  );
+  const [caesareanDecision, setCaesareanDecision] = useState<CaesareanDecision | ''>('');
   const [decisionRationale, setDecisionRationale] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -40,6 +38,10 @@ export const SurgicalDecisionDialog: React.FC<SurgicalDecisionDialogProps> = ({
     e.preventDefault();
     setErrorMsg(null);
 
+    if (!caesareanDecision) {
+      setErrorMsg('Select the obstetric decision.');
+      return;
+    }
     if (decisionRationale.trim().length < 10) {
       setErrorMsg('Consultant clinical rationale must be at least 10 characters.');
       return;
@@ -93,6 +95,9 @@ export const SurgicalDecisionDialog: React.FC<SurgicalDecisionDialogProps> = ({
               className="w-full text-xs p-2.5 border rounded-md bg-background"
               required
             >
+              <option value="" disabled>
+                Select
+              </option>
               <option value={CaesareanDecision.APPROVED_FOR_THEATRE}>
                 APPROVED FOR THEATRE (Emergency Caesarean Indicated)
               </option>

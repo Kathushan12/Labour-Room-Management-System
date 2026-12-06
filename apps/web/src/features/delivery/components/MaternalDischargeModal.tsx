@@ -38,9 +38,7 @@ export const MaternalDischargeModal: React.FC<MaternalDischargeModalProps> = ({
   hasActiveBed,
   onSubmit,
 }) => {
-  const [dischargeDestination, setDischargeDestination] = useState<DischargeDestination>(
-    DischargeDestination.POSTNATAL,
-  );
+  const [dischargeDestination, setDischargeDestination] = useState<DischargeDestination | ''>('');
   const [maternalCondition, setMaternalCondition] = useState('');
   const [dischargeSummary, setDischargeSummary] = useState('');
   const [followUpInstructions, setFollowUpInstructions] = useState('');
@@ -68,6 +66,11 @@ export const MaternalDischargeModal: React.FC<MaternalDischargeModalProps> = ({
       }
       if (!followUpInstructions || followUpInstructions.trim().length < 5) {
         setErrorMsg('Follow-up instructions must be at least 5 characters.');
+        return;
+      }
+
+      if (!dischargeDestination) {
+        setErrorMsg('Select the discharge or transfer destination.');
         return;
       }
 
@@ -130,7 +133,11 @@ export const MaternalDischargeModal: React.FC<MaternalDischargeModalProps> = ({
                 setConfirming(false);
               }}
               className="w-full h-8 px-2 rounded-md border border-input bg-background text-xs"
+              required
             >
+              <option value="" disabled>
+                Select
+              </option>
               {Object.values(DischargeDestination).map((d) => (
                 <option key={d} value={d}>
                   {DESTINATION_LABELS[d]}
@@ -198,7 +205,8 @@ export const MaternalDischargeModal: React.FC<MaternalDischargeModalProps> = ({
               className="p-3 bg-red-50 border border-red-300 rounded-lg text-xs text-red-900"
             >
               <strong>Confirm discharge of {admissionReferenceId}</strong> to{' '}
-              {DESTINATION_LABELS[dischargeDestination]}? The admission becomes read-only.
+              {dischargeDestination && DESTINATION_LABELS[dischargeDestination]}? The admission
+              becomes read-only.
             </div>
           )}
 
