@@ -1,5 +1,6 @@
 import { DataSource } from 'typeorm';
 import {
+  AdmissionStatus,
   EmergencyResponseDto,
   CreateEmergencyResponseRequest,
   AcknowledgeEmergencyResponseRequest,
@@ -55,6 +56,12 @@ export class EmergencyResponseService {
       });
       if (!admission) {
         throw new NotFoundError('Admission episode not found');
+      }
+      if (admission.status !== AdmissionStatus.ADMITTED) {
+        throw new ConflictError(
+          'An emergency response can only be started for an active admission',
+          'ADMISSION_NOT_ACTIVE',
+        );
       }
 
       if (payload.assignedResponderUserId) {

@@ -35,6 +35,8 @@ interface ClinicalCarePanelProps {
   userRole?: UserRole;
   admissionReferenceId?: string;
   bedNumber?: string | null;
+  // False once the patient is discharged or transferred: history stays visible, nothing new starts.
+  isActive?: boolean;
 }
 
 export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({
@@ -42,6 +44,7 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({
   userRole,
   admissionReferenceId,
   bedNumber,
+  isActive = true,
 }) => {
   const patientLabel = admissionReferenceId
     ? `${admissionReferenceId} · ${bedNumber ? `Bed ${bedNumber}` : 'No bed'}`
@@ -253,15 +256,17 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({
             Refresh
           </Button>
 
-          <Button
-            size="sm"
-            className="bg-red-600 hover:bg-red-700 text-white font-medium h-8"
-            onClick={() => setEmergencyOpen(true)}
-            data-testid="btn-initiate-emergency"
-          >
-            <Siren className="h-3.5 w-3.5 mr-1" />
-            Initiate Emergency
-          </Button>
+          {isActive && (
+            <Button
+              size="sm"
+              className="bg-red-600 hover:bg-red-700 text-white font-medium h-8"
+              onClick={() => setEmergencyOpen(true)}
+              data-testid="btn-initiate-emergency"
+            >
+              <Siren className="h-3.5 w-3.5 mr-1" />
+              Initiate Emergency
+            </Button>
+          )}
         </div>
       </div>
 
@@ -278,7 +283,7 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({
           <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
             Active Clinical Care Plan
           </h3>
-          {!activePlan && (
+          {!activePlan && isActive && (
             <Button
               size="sm"
               onClick={() => setCreatePlanOpen(true)}
@@ -307,9 +312,11 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({
                 monitoring goals and clinical interventions.
               </p>
             </div>
-            <Button size="sm" onClick={() => setCreatePlanOpen(true)}>
-              Formulate Care Plan
-            </Button>
+            {isActive && (
+              <Button size="sm" onClick={() => setCreatePlanOpen(true)}>
+                Formulate Care Plan
+              </Button>
+            )}
           </div>
         )}
       </div>
@@ -320,6 +327,7 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({
         escalations={escalations}
         onRefresh={loadData}
         patientLabel={patientLabel}
+        canCreate={isActive}
       />
 
       {/* 3. Surgical Review Section */}
@@ -328,6 +336,7 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({
         reviews={surgicalReviews}
         userRole={userRole}
         onRefresh={loadData}
+        canRequest={isActive}
       />
 
       {/* Dialogs */}

@@ -1,5 +1,6 @@
 import { DataSource } from 'typeorm';
 import {
+  AdmissionStatus,
   CarePlanLifecycleState,
   CarePlanReviewOutcome,
   ClinicalCarePlanDto,
@@ -47,6 +48,12 @@ export class ClinicalCarePlanService {
       });
       if (!admission) {
         throw new NotFoundError('Admission episode not found');
+      }
+      if (admission.status !== AdmissionStatus.ADMITTED) {
+        throw new ConflictError(
+          'A care plan can only be started for an active admission',
+          'ADMISSION_NOT_ACTIVE',
+        );
       }
 
       const referenceId = await this.generateCarePlanReferenceId(admissionId);

@@ -1,5 +1,6 @@
 import { DataSource } from 'typeorm';
 import {
+  AdmissionStatus,
   SurgicalReviewDto,
   CreateSurgicalReviewRequest,
   RecordSurgicalDecisionRequest,
@@ -17,7 +18,12 @@ import { notificationDispatcherService } from '../realtime/notification-dispatch
 import { AppDataSource } from '../../config/database.js';
 import { Admission, AuditLog, SurgicalReview, User } from '../../database/entities/index.js';
 import { RequestUser } from '../../common/middleware/auth.middleware.js';
-import { NotFoundError, ForbiddenError, BadRequestError } from '../../common/errors/auth.errors.js';
+import {
+  BadRequestError,
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+} from '../../common/errors/auth.errors.js';
 import { toSurgicalReviewDto } from './clinical-care.dto.js';
 
 const ALLOWED_SURGICAL_TRANSITIONS: Record<SurgicalReviewStatus, SurgicalReviewStatus[]> = {
@@ -71,6 +77,12 @@ export class SurgicalReviewService {
       });
       if (!admission) {
         throw new NotFoundError('Admission episode not found');
+      }
+      if (admission.status !== AdmissionStatus.ADMITTED) {
+        throw new ConflictError(
+          'A surgical review can only be requested for an active admission',
+          'ADMISSION_NOT_ACTIVE',
+        );
       }
 
       if (payload.consultantUserId) {

@@ -50,6 +50,7 @@ interface ClinicalEscalationPanelProps {
   patientLabel?: string;
   escalations: ClinicalEscalationDto[];
   onRefresh: () => void;
+  canCreate?: boolean;
 }
 
 export const ClinicalEscalationPanel: React.FC<ClinicalEscalationPanelProps> = ({
@@ -57,6 +58,7 @@ export const ClinicalEscalationPanel: React.FC<ClinicalEscalationPanelProps> = (
   escalations,
   onRefresh,
   patientLabel,
+  canCreate = true,
 }) => {
   const { user } = useAuth();
   const toast = useToast();
@@ -124,15 +126,17 @@ export const ClinicalEscalationPanel: React.FC<ClinicalEscalationPanelProps> = (
           </p>
         </div>
 
-        <Button
-          size="sm"
-          className="bg-amber-600 hover:bg-amber-700 text-white"
-          onClick={() => setCreateOpen(true)}
-          data-testid="btn-open-escalation-dialog"
-        >
-          <Plus className="h-4 w-4 mr-1" />
-          Trigger Escalation
-        </Button>
+        {canCreate && (
+          <Button
+            size="sm"
+            className="bg-amber-600 hover:bg-amber-700 text-white"
+            onClick={() => setCreateOpen(true)}
+            data-testid="btn-open-escalation-dialog"
+          >
+            <Plus className="h-4 w-4 mr-1" />
+            Trigger Escalation
+          </Button>
+        )}
       </div>
 
       {escalations.length === 0 ? (

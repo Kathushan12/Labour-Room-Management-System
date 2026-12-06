@@ -440,7 +440,13 @@ export const AdmissionDetailPage: React.FC = () => {
         <StatCard
           title="Bed Allocation"
           value={activeBedAllocation ? activeBedAllocation.bedNumber : 'None'}
-          subtitle={activeBedAllocation ? 'Currently occupied' : 'Awaiting physical bed'}
+          subtitle={
+            activeBedAllocation
+              ? 'Currently occupied'
+              : admission.status === AdmissionStatus.ADMITTED
+                ? 'Awaiting physical bed'
+                : 'Bed released'
+          }
           icon={<BedDouble className="w-5 h-5 text-teal-600" />}
         />
       </div>
@@ -526,7 +532,7 @@ export const AdmissionDetailPage: React.FC = () => {
                     </div>
                   </div>
                 </div>
-              ) : (
+              ) : admission.status === AdmissionStatus.ADMITTED ? (
                 <div className="p-3.5 rounded-lg border border-amber-200 bg-amber-50 text-amber-900 flex items-start space-x-3">
                   <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <div>
@@ -537,6 +543,10 @@ export const AdmissionDetailPage: React.FC = () => {
                     </p>
                   </div>
                 </div>
+              ) : (
+                <p className="text-xs text-slate-600">
+                  Admission closed; the bed was released. See the bed stay history below.
+                </p>
               )}
 
               {/* Bed Allocation History for this Admission */}
@@ -764,6 +774,7 @@ export const AdmissionDetailPage: React.FC = () => {
             userRole={role || undefined}
             admissionReferenceId={admission.admissionReferenceId}
             bedNumber={activeBedAllocation?.bedNumber}
+            isActive={admission.status === AdmissionStatus.ADMITTED}
           />
         )}
 
