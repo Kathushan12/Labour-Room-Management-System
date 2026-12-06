@@ -19,6 +19,23 @@ function formatColomboTime(iso: string | null): string {
   }).format(new Date(iso));
 }
 
+type ReportCell = string | number | null | undefined;
+interface ReportTable {
+  headers: string[];
+  rows: ReportCell[][];
+}
+
+const table = (headers: string[], rows: ReportCell[][]): ReportTable => ({ headers, rows });
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export class ReportExportService {
   constructor(
     private readonly dataSource: DataSource,
@@ -31,6 +48,9 @@ export class ReportExportService {
   sanitizeCsvCell(val: unknown): string {
     if (val === null || val === undefined) {
       return '';
+    }
+    if (typeof val === 'number') {
+      return String(val);
     }
     let str = String(val);
     // Neutralize spreadsheet formula triggers
@@ -47,7 +67,7 @@ export class ReportExportService {
   /**
    * Builds CSV content from header array and row array.
    */
-  buildCsv(headers: string[], rows: (string | number | null | undefined)[][]): string {
+  buildCsv(headers: string[], rows: ReportCell[][]): string {
     const BOM = '\uFEFF';
     const headerLine = headers.map((h) => this.sanitizeCsvCell(h)).join(',');
     const rowLines = rows.map((row) => row.map((cell) => this.sanitizeCsvCell(cell)).join(','));
@@ -104,7 +124,8 @@ export class ReportExportService {
     const filename = `LRMS_${reportType}_${datePrefix}.${format === ExportFormat.CSV ? 'csv' : 'html'}`;
 
     if (format === ExportFormat.CSV) {
-      const csvData = await this.generateReportCsv(reportType, range, wardId);
+      const { headers, rows } = await this.generateReportTable(reportType, range, wardId);
+      const csvData = this.buildCsv(headers, rows);
       return {
         filename,
         mimeType: 'text/csv; charset=utf-8',
@@ -120,17 +141,17 @@ export class ReportExportService {
     }
   }
 
-  private async generateReportCsv(
+  private async generateReportTable(
     reportType: OperationalReportType,
     range: ResolvedDateRange,
     wardId?: string,
-  ): Promise<string> {
+  ): Promise<ReportTable> {
     switch (reportType) {
       case OperationalReportType.DAILY_OPERATIONAL_SUMMARY:
       case OperationalReportType.WEEKLY_OPERATIONAL_REPORT:
       case OperationalReportType.MONTHLY_HOSPITAL_REPORT: {
         const overview = await this.analyticsRepo.getOverviewKpis(range, wardId);
-        return this.buildCsv(
+        return table(
           [
             'Metric Category',
             'Metric Indicator',
@@ -254,10 +275,10 @@ export class ReportExportService {
         const headers = ['Category / Date', 'Admissions Count', 'Percentage of Total (%)'];
         const rows = [
           ...admissions.admissionsByCategory.map((c) => [c.category, c.count, c.percentage]),
-          ['--- Daily Breakdown ---', '', ''],
+          ['Daily Breakdown', '', ''],
           ...admissions.dailyTrends.map((d) => [d.date, d.admissions, 'N/A']),
         ];
-        return this.buildCsv(headers, rows);
+        return table(headers, rows);
       }
 
       case OperationalReportType.DELIVERY_OUTCOMES: {
@@ -277,7 +298,7 @@ export class ReportExportService {
             'N/A',
           ],
         ];
-        return this.buildCsv(headers, rows);
+        return table(headers, rows);
       }
 
       case OperationalReportType.NEWBORN_REGISTRATIONS: {
@@ -285,12 +306,12 @@ export class ReportExportService {
         const headers = ['Metric / Outcome', 'Count', 'Percentage (%)'];
         const rows = [
           ...newborns.outcomeDistribution.map((o) => [o.outcome, o.count, o.percentage]),
-          ['--- Sex Attribution ---', '', ''],
+          ['Sex Attribution', '', ''],
           ...newborns.sexDistribution.map((s) => [s.sex, s.count, s.percentage]),
-          ['--- Birth Weight Categories ---', '', ''],
+          ['Birth Weight Categories', '', ''],
           ...newborns.weightBrackets.map((w) => [w.bracket, w.count, w.percentage]),
         ];
-        return this.buildCsv(headers, rows);
+        return table(headers, rows);
       }
 
       case OperationalReportType.BED_UTILIZATION:
@@ -312,7 +333,7 @@ export class ReportExportService {
           b.occupiedHours,
           b.occupancyPercentage,
         ]);
-        return this.buildCsv(headers, rows);
+        return table(headers, rows);
       }
 
       case OperationalReportType.MATERNAL_ALOS:
@@ -344,7 +365,7 @@ export class ReportExportService {
             'N/A',
           ],
           ['Ongoing Newborns in Care', alos.ongoingNewbornStaysCount, 'N/A', 'N/A'],
-          ['--- Maternal ALOS by Category ---', '', '', ''],
+          ['Maternal ALOS by Category', '', '', ''],
           ...alos.maternalAlosByCategory.map((c) => [
             c.category,
             c.count,
@@ -352,7 +373,7 @@ export class ReportExportService {
             'N/A',
           ]),
         ];
-        return this.buildCsv(headers, rows);
+        return table(headers, rows);
       }
 
       case OperationalReportType.STAFF_SHIFT_COVERAGE:
@@ -384,7 +405,7 @@ export class ReportExportService {
             n.scheduledShiftsCount,
           ]),
         ];
-        return this.buildCsv(headers, rows);
+        return table(headers, rows);
       }
 
       case OperationalReportType.CLINICAL_ALERT_RESPONSE:
@@ -450,7 +471,7 @@ export class ReportExportService {
             a.secondsToAcknowledged ?? '',
           ]),
         ];
-        return this.buildCsv(headers, rows);
+        return table(headers, rows);
       }
     }
   }
@@ -460,23 +481,15 @@ export class ReportExportService {
     range: ResolvedDateRange,
     wardId?: string,
   ): Promise<string> {
-    const csvContent = await this.generateReportCsv(reportType, range, wardId);
-    // Parse CSV lines into a readable HTML table
-    const lines = csvContent
-      .replace(/^\uFEFF/, '')
-      .trim()
-      .split('\r\n');
-    const headerCols = lines[0]?.split(',') || [];
-    const rowLines = lines.slice(1);
-
-    const tableRowsHtml = rowLines
+    const { headers, rows } = await this.generateReportTable(reportType, range, wardId);
+    const cell = (value: ReportCell) => escapeHtml(value == null ? '' : String(value));
+    const tableRowsHtml = rows
       .map(
-        (line) =>
-          `<tr>${line
-            .split(',')
+        (row) =>
+          `<tr>${row
             .map(
               (c) =>
-                `<td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${c.replace(/^['"]|['"]$/g, '')}</td>`,
+                `<td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${cell(c)}</td>`,
             )
             .join('')}</tr>`,
       )
@@ -508,11 +521,11 @@ export class ReportExportService {
   <div class="meta">
     <div><strong>Report Title:</strong> ${reportType.replace(/_/g, ' ')}</div>
     <div><strong>Reporting Period:</strong> ${range.current.startDate.toISOString().slice(0, 10)} to ${range.current.endDate.toISOString().slice(0, 10)} (${range.current.timezone})</div>
-    <div><strong>Generated At:</strong> ${new Date().toISOString()}</div>
+    <div><strong>Generated At:</strong> ${formatColomboTime(new Date().toISOString())}</div>
   </div>
   <table>
     <thead>
-      <tr>${headerCols.map((h) => `<th>${h.replace(/^['"]|['"]$/g, '')}</th>`).join('')}</tr>
+      <tr>${headers.map((h) => `<th>${cell(h)}</th>`).join('')}</tr>
     </thead>
     <tbody>
       ${tableRowsHtml}
