@@ -12,6 +12,7 @@ vi.mock('../../src/services/auth-session.js', () => ({
   refreshSession: session.refresh,
 }));
 
+import { env } from '../../src/config/env.js';
 import { api, apiFetch, errorMessage, errorStatus } from '../../src/services/api.js';
 
 const fetchMock = vi.fn();
@@ -117,7 +118,7 @@ describe('api client errors', () => {
   it('builds query strings and skips empty parameters', async () => {
     fetchMock.mockImplementation(() => reply(200, { success: true, data: [] }));
     await api.get('/audit', { params: { page: 2, action: undefined, q: 'a b' } });
-    expect(fetchMock.mock.calls[0][0]).toBe('/api/v1/audit?page=2&q=a+b');
+    expect(fetchMock.mock.calls[0][0]).toBe(`${env.API_BASE_URL}/audit?page=2&q=a+b`);
   });
 
   it('errorMessage falls back when nothing useful is available', () => {
