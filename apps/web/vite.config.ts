@@ -15,7 +15,11 @@ const proxy = {
 
 // Optional local HTTPS so phones on the LAN can install the PWA. Plain HTTP when unset.
 function httpsOptions(mode: string) {
+  // loadEnv also copies the API's NODE_ENV from the root .env into Vite, which would make the
+  // production build bundle the development React.
+  const userNodeEnv = process.env.VITE_USER_NODE_ENV;
   const env = loadEnv(mode, repoRoot, 'WEB_HTTPS_');
+  if (userNodeEnv === undefined) delete process.env.VITE_USER_NODE_ENV;
   if (!env.WEB_HTTPS_CERT || !env.WEB_HTTPS_KEY) return undefined;
   return {
     cert: fs.readFileSync(path.resolve(repoRoot, env.WEB_HTTPS_CERT)),
