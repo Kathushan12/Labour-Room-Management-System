@@ -130,6 +130,32 @@ describe.skipIf(!url)('API against a real database', () => {
     admissionId = match!.id;
   });
 
+  it('shows the doctor exactly the patients assigned to them (REQ-4.4)', async () => {
+    const me = await request(app)
+      .get(api('/auth/me'))
+      .set('Authorization', `Bearer ${doctor.token}`);
+    const doctorId = me.body.data.user?.id ?? me.body.data.id;
+    const assigned: { admission_id: string }[] = await dataSource.query(
+      `SELECT DISTINCT psa.admission_id FROM patient_staff_assignments psa
+       JOIN admissions a ON a.id = psa.admission_id
+       WHERE psa.staff_id = $1 AND psa.unassigned_at IS NULL AND a.status = 'ADMITTED'`,
+      [doctorId],
+    );
+    const total: { count: number }[] = await dataSource.query(
+      `SELECT COUNT(*)::int AS count FROM admissions WHERE status = 'ADMITTED'`,
+    );
+
+    const res = await request(app)
+      .get(api('/admissions'))
+      .query({ status: 'ADMITTED' })
+      .set('Authorization', `Bearer ${doctor.token}`);
+    expect(res.status).toBe(200);
+    const listed = ((res.body.data.items ?? res.body.data) as { id: string }[]).map((a) => a.id);
+    expect(listed.length).toBeGreaterThan(0);
+    expect(listed.length).toBeLessThan(total[0].count);
+    expect(listed.sort()).toEqual(assigned.map((r) => r.admission_id).sort());
+  });
+
   it('keeps the administrator away from clinical records', async () => {
     const res = await request(app)
       .get(api(`/admissions/${admissionId}/escalations`))
@@ -199,6 +225,34 @@ describe.skipIf(!url)('API against a real database', () => {
       expect(text).toContain(escalationId);
       expect(text).not.toContain('Late decelerations');
     });
+
+    it('reports the alert with its dispatched and acknowledged times (REQ-9.3)', async () => {
+      const res = await request(app)
+        .get(api('/analytics/clinical-alerts'))
+        .set('Authorization', `Bearer ${admin.token}`);
+      expect(res.status).toBe(200);
+      const receipts = res.body.data.alertReceipts;
+      const alert = receipts.alerts.find(
+        (a: { admissionReferenceId: string }) => a.admissionReferenceId === admissionRefs[0],
+      );
+      expect(alert.dispatchedAt).toBeTruthy();
+      expect(alert.acknowledgedAt).toBeTruthy();
+      expect(receipts.acknowledgedCount).toBeGreaterThanOrEqual(1);
+      expect(JSON.stringify(res.body)).not.toContain('Late decelerations');
+    });
+  });
+
+  it('reports bed occupancy by Colombo day and only up to today (REQ-9.2)', async () => {
+    const res = await request(app)
+      .get(api('/analytics/beds'))
+      .query({ preset: 'THIS_MONTH' })
+      .set('Authorization', `Bearer ${admin.token}`);
+    expect(res.status).toBe(200);
+    const colomboToday = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+    const days = (res.body.data.dailyOccupancyTrends as { date: string }[]).map((d) => d.date);
+    expect(days[0]).toBe(`${colomboToday.slice(0, 7)}-01`);
+    expect(days[days.length - 1]).toBe(colomboToday);
+    expect(res.body.data.timeWeightedOccupancyRate).toEqual(expect.any(Number));
   });
 
   it('a nurse not caring for the patient cannot open the record', async () => {
