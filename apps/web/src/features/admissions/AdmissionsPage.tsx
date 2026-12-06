@@ -424,14 +424,14 @@ export const AdmissionsPage: React.FC = () => {
               <div className="overflow-x-auto">
                 <table className="stack-table w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
-                      <th className="pb-3 pr-3">Reference ID</th>
-                      <th className="pb-3 pr-3">Admitted Date &amp; Time</th>
-                      <th className="pb-3 pr-3">Patient Record</th>
-                      <th className="pb-3 pr-3">Category</th>
-                      <th className="pb-3 pr-3">Clinical Risk Flags</th>
-                      <th className="pb-3 pr-3">Status</th>
-                      <th className="pb-3 text-right">Actions</th>
+                    <tr className="border-b border-slate-200">
+                      <th>Reference ID</th>
+                      <th>Admitted at</th>
+                      <th>Patient Record</th>
+                      <th>Category</th>
+                      <th>Clinical Risk Flags</th>
+                      <th>Status</th>
+                      <th className="cell-actions">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -439,7 +439,7 @@ export const AdmissionsPage: React.FC = () => {
                       <tr key={adm.id} className="hover:bg-slate-50/80 transition-colors">
                         <td
                           data-label="Reference ID"
-                          className="py-3.5 pr-3 font-mono font-bold text-teal-800 whitespace-nowrap"
+                          className="font-mono font-bold text-teal-800 whitespace-nowrap"
                         >
                           {isAdminDeidentifiedMode ? (
                             adm.admissionReferenceId
@@ -452,13 +452,10 @@ export const AdmissionsPage: React.FC = () => {
                             </Link>
                           )}
                         </td>
-                        <td
-                          data-label="Admitted Date & Time"
-                          className="py-3.5 pr-3 text-slate-700 whitespace-nowrap"
-                        >
+                        <td data-label="Admitted at" className="cell-nowrap text-slate-700">
                           {formatColomboDateTime(adm.admittedAt)}
                         </td>
-                        <td data-label="Patient Record" className="py-3.5 pr-3">
+                        <td data-label="Patient Record">
                           <div className="flex items-center space-x-1.5">
                             {adm.hasPii ? (
                               <Badge
@@ -475,10 +472,10 @@ export const AdmissionsPage: React.FC = () => {
                             )}
                           </div>
                         </td>
-                        <td data-label="Category" className="py-3.5 pr-3">
+                        <td data-label="Category">
                           <AdmissionCategoryBadge category={adm.admissionCategory} />
                         </td>
-                        <td data-label="Clinical Risk Flags" className="py-3.5 pr-3">
+                        <td data-label="Clinical Risk Flags">
                           {adm.riskFlags.length > 0 ? (
                             <div className="flex flex-wrap gap-1">
                               {adm.riskFlags.map((flag) => (
@@ -493,19 +490,19 @@ export const AdmissionsPage: React.FC = () => {
                             <span className="text-[11px] text-slate-500">Pending screening</span>
                           )}
                         </td>
-                        <td data-label="Status" className="py-3.5 pr-3">
+                        <td data-label="Status">
                           <Badge variant="outline" className="text-[10px] font-semibold">
                             {humanizeEnum(adm.status)}
                           </Badge>
                         </td>
-                        <td data-label="Actions" className="py-3.5 text-right whitespace-nowrap">
+                        <td data-label="Actions" className="cell-actions">
                           {!isAdminDeidentifiedMode ? (
-                            <div className="inline-flex items-center gap-1.5">
+                            <div>
                               <LinkButton
                                 to={`/admissions/${adm.id}`}
                                 variant="outline"
                                 size="sm"
-                                className="h-8 text-xs text-teal-700 border-teal-200 hover:bg-teal-50"
+                                className="text-teal-700 border-teal-200 hover:bg-teal-50"
                               >
                                 <Eye className="w-3.5 h-3.5 mr-1" />
                                 Admission
@@ -516,7 +513,6 @@ export const AdmissionsPage: React.FC = () => {
                                     to={`/patients/${adm.patientId}`}
                                     variant="outline"
                                     size="sm"
-                                    className="h-8 text-xs"
                                   >
                                     Patient File
                                   </LinkButton>

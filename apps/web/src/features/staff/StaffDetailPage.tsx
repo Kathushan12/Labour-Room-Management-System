@@ -339,11 +339,11 @@ export const StaffDetailPage: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="stack-table w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500 uppercase font-semibold">
-                  <th className="pb-2">Admission Reference</th>
-                  <th className="pb-2">Duty Role</th>
-                  <th className="pb-2">Assigned At</th>
-                  <th className="pb-2">Unassigned At</th>
+                <tr className="border-b border-slate-200">
+                  <th>Admission Reference</th>
+                  <th>Duty Role</th>
+                  <th>Assigned At</th>
+                  <th>Unassigned At</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -351,17 +351,15 @@ export const StaffDetailPage: React.FC = () => {
                   <tr key={item.id}>
                     <td
                       data-label="Admission Reference"
-                      className="py-2.5 font-mono font-semibold text-slate-800"
+                      className="font-mono font-semibold text-slate-800"
                     >
                       {item.admissionReferenceId || item.admissionId}
                     </td>
-                    <td data-label="Duty Role" className="py-2.5">
-                      {assignmentRoleLabel(item.assignmentRole)}
-                    </td>
-                    <td data-label="Assigned At" className="py-2.5 text-slate-600">
+                    <td data-label="Duty Role">{assignmentRoleLabel(item.assignmentRole)}</td>
+                    <td data-label="Assigned At" className="cell-nowrap text-slate-600">
                       {formatColomboDateTime(item.assignedAt)}
                     </td>
-                    <td data-label="Unassigned At" className="py-2.5 text-slate-600">
+                    <td data-label="Unassigned At" className="cell-nowrap text-slate-600">
                       {item.unassignedAt ? formatColomboDateTime(item.unassignedAt) : 'Active'}
                     </td>
                   </tr>
@@ -387,30 +385,31 @@ export const StaffDetailPage: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="stack-table w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500 uppercase font-semibold">
-                  <th className="pb-2">Timestamp</th>
-                  <th className="pb-2">Action</th>
-                  <th className="pb-2">Actor</th>
-                  <th className="pb-2">Metadata</th>
+                <tr className="border-b border-slate-200">
+                  <th>Timestamp</th>
+                  <th>Action</th>
+                  <th>Actor</th>
+                  <th>Metadata</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {detail.auditHistory.map((log) => (
                   <tr key={log.id}>
-                    <td data-label="Timestamp" className="py-2.5 text-slate-600 whitespace-nowrap">
+                    <td data-label="Timestamp" className="cell-nowrap text-slate-600">
                       {formatColomboDateTime(log.createdAt)}
                     </td>
-                    <td data-label="Action" className="py-2.5">
+                    <td data-label="Action">
                       <Badge variant="outline" className="font-mono text-[10px] bg-slate-50">
                         {log.action}
                       </Badge>
                     </td>
-                    <td data-label="Actor" className="py-2.5 font-mono text-slate-700">
+                    <td data-label="Actor" className="font-mono text-slate-700">
                       {log.actorUsername || 'SYSTEM'}
                     </td>
                     <td
                       data-label="Metadata"
-                      className="py-2.5 font-mono text-[11px] text-slate-500 max-w-md truncate"
+                      className="font-mono text-[11px] text-slate-500 max-w-md truncate"
+                      title={log.details ? JSON.stringify(log.details) : undefined}
                     >
                       {log.details ? JSON.stringify(log.details) : '—'}
                     </td>

@@ -557,34 +557,40 @@ export const AdmissionDetailPage: React.FC = () => {
                   <div className="overflow-x-auto">
                     <table className="stack-table w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-slate-200 text-slate-500 font-semibold">
-                          <th className="pb-1.5">Bed Number</th>
-                          <th className="pb-1.5">Assigned At</th>
-                          <th className="pb-1.5">Released At</th>
-                          <th className="pb-1.5">Release Reason</th>
-                          <th className="pb-1.5">Assigned By</th>
+                        <tr className="border-b border-slate-200">
+                          <th>Bed Number</th>
+                          <th>Assigned At</th>
+                          <th>Released At</th>
+                          <th>Release Reason</th>
+                          <th>Assigned By</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
                         {bedHistory.map((bh) => (
                           <tr key={bh.id} className="hover:bg-slate-50">
-                            <td data-label="Bed Number" className="py-1.5 font-bold">
+                            <td data-label="Bed Number" className="font-bold">
                               {bh.bedNumber}
                             </td>
-                            <td data-label="Assigned At" className="py-1.5 font-mono text-[11px]">
+                            <td
+                              data-label="Assigned At"
+                              className="cell-nowrap font-mono text-[11px]"
+                            >
                               {formatColomboDateTime(bh.assignedAt)}
                             </td>
-                            <td data-label="Released At" className="py-1.5 font-mono text-[11px]">
+                            <td
+                              data-label="Released At"
+                              className="cell-nowrap font-mono text-[11px]"
+                            >
                               {bh.releasedAt ? (
                                 formatColomboDateTime(bh.releasedAt)
                               ) : (
                                 <span className="text-emerald-700 font-bold">Active Current</span>
                               )}
                             </td>
-                            <td data-label="Release Reason" className="py-1.5 text-slate-600">
+                            <td data-label="Release Reason" className="text-slate-600">
                               {bh.releaseReason || '—'}
                             </td>
-                            <td data-label="Assigned By" className="py-1.5 text-slate-600">
+                            <td data-label="Assigned By" className="text-slate-600">
                               {bh.assignedByUserName}
                             </td>
                           </tr>

@@ -6,9 +6,11 @@ import { Activity, Clock, GitCommit, HeartPulse, Info, Waves } from 'lucide-reac
 import { cn } from '../../../lib/utils.js';
 import { ScrollableTable } from './ScrollableTable.js';
 
-const tableClass = 'w-full min-w-[32rem] whitespace-nowrap text-xs text-left';
+// stack-table turns each observation into a labelled card on phones instead of a sideways scroll.
+const tableClass = 'stack-table w-full text-xs text-left md:min-w-[32rem] md:whitespace-nowrap';
 // Inset shadow instead of a border: collapsed table borders do not move with a sticky cell.
-const stickyCell = 'sticky left-0 z-[1] shadow-[inset_-1px_0_0_theme(colors.slate.200)]';
+const stickyCell =
+  'md:sticky md:left-0 md:z-[1] md:shadow-[inset_-1px_0_0_theme(colors.slate.200)]';
 const stickyHeadCell = cn(stickyCell, 'bg-slate-50');
 const stickyBodyCell = cn(stickyCell, 'bg-white');
 
@@ -209,13 +211,16 @@ export const PartographView: React.FC<PartographViewProps> = ({
                       }
                       className="cursor-pointer hover:bg-indigo-50/50 transition-colors"
                     >
-                      <td className={cn('py-2 px-3 font-mono text-slate-700', stickyBodyCell)}>
+                      <td
+                        data-label="Time"
+                        className={cn('py-2 px-3 font-mono text-slate-700', stickyBodyCell)}
+                      >
                         {formatTime(pt.timestamp)} ({formatDate(pt.timestamp)})
                       </td>
-                      <td className="py-2 px-3 font-bold text-slate-900">
+                      <td data-label="FHR" className="py-2 px-3 font-bold text-slate-900">
                         {pt.fhrBpm} <span className="font-normal text-slate-500">bpm</span>
                       </td>
-                      <td className="py-2 px-3">
+                      <td data-label="Assessment" className="py-2 px-3">
                         {isNormal ? (
                           <span className="text-emerald-700 font-medium">
                             Normal Baseline (110–160)
@@ -230,7 +235,7 @@ export const PartographView: React.FC<PartographViewProps> = ({
                           </span>
                         )}
                       </td>
-                      <td className="py-2 px-3">
+                      <td data-label="Status" className="py-2 px-3">
                         {pt.isAmended && (
                           <Badge
                             variant="outline"
@@ -325,10 +330,13 @@ export const PartographView: React.FC<PartographViewProps> = ({
                     }
                     className="cursor-pointer hover:bg-purple-50/50 transition-colors"
                   >
-                    <td className={cn('py-2 px-3 font-mono text-slate-700', stickyBodyCell)}>
+                    <td
+                      data-label="Time"
+                      className={cn('py-2 px-3 font-mono text-slate-700', stickyBodyCell)}
+                    >
                       {formatTime(pt.timestamp)} ({formatDate(pt.timestamp)})
                     </td>
-                    <td className="py-2 px-3 font-bold text-purple-900">
+                    <td data-label="Dilation (cm)" className="py-2 px-3 font-bold text-purple-900">
                       {pt.dilationCm} cm{' '}
                       {pt.dilationCm >= 10 ? (
                         <span className="text-xs font-normal text-emerald-700">
@@ -340,7 +348,7 @@ export const PartographView: React.FC<PartographViewProps> = ({
                         <span className="text-xs font-normal text-slate-500">(Latent Phase)</span>
                       )}
                     </td>
-                    <td className="py-2 px-3 text-slate-700">
+                    <td data-label="Fetal Descent / Station" className="py-2 px-3 text-slate-700">
                       {labourProgress.fetalDescentSeries[idx] ? (
                         <span>
                           {labourProgress.fetalDescentSeries[idx].descentFifths != null
@@ -354,7 +362,7 @@ export const PartographView: React.FC<PartographViewProps> = ({
                         <span className="text-slate-500 italic">—</span>
                       )}
                     </td>
-                    <td className="py-2 px-3">
+                    <td data-label="Status" className="py-2 px-3">
                       {pt.isAmended && (
                         <Badge
                           variant="outline"
@@ -417,17 +425,20 @@ export const PartographView: React.FC<PartographViewProps> = ({
                     }
                     className="cursor-pointer hover:bg-amber-50/50 transition-colors"
                   >
-                    <td className={cn('py-2 px-3 font-mono text-slate-700', stickyBodyCell)}>
+                    <td
+                      data-label="Time"
+                      className={cn('py-2 px-3 font-mono text-slate-700', stickyBodyCell)}
+                    >
                       {formatTime(c.timestamp)} ({formatDate(c.timestamp)})
                     </td>
-                    <td className="py-2 px-3 font-bold text-amber-900">
+                    <td data-label="Frequency" className="py-2 px-3 font-bold text-amber-900">
                       {c.frequencyPer10Min}{' '}
                       <span className="font-normal text-slate-500">/ 10 min</span>
                     </td>
-                    <td className="py-2 px-3 text-slate-800">
+                    <td data-label="Duration (sec)" className="py-2 px-3 text-slate-800">
                       {c.durationSeconds ? `${c.durationSeconds} seconds` : '—'}
                     </td>
-                    <td className="py-2 px-3">
+                    <td data-label="Intensity Shading" className="py-2 px-3">
                       {c.intensity === 'STRONG' ? (
                         <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] bg-slate-900 text-white font-medium">
                           Solid (&gt; 40s)
@@ -499,19 +510,25 @@ export const PartographView: React.FC<PartographViewProps> = ({
                       }
                       className="cursor-pointer hover:bg-rose-50/50 transition-colors"
                     >
-                      <td className={cn('py-2 px-3 font-mono text-slate-700', stickyBodyCell)}>
+                      <td
+                        data-label="Time"
+                        className={cn('py-2 px-3 font-mono text-slate-700', stickyBodyCell)}
+                      >
                         {formatTime(bp.timestamp)} ({formatDate(bp.timestamp)})
                       </td>
-                      <td className="py-2 px-3 font-bold text-slate-900">
+                      <td
+                        data-label="Blood Pressure (mmHg)"
+                        className="py-2 px-3 font-bold text-slate-900"
+                      >
                         {bp.systolic} / {bp.diastolic}
                       </td>
-                      <td className="py-2 px-3 text-slate-800">
+                      <td data-label="Pulse (bpm)" className="py-2 px-3 text-slate-800">
                         {pulse ? `${pulse.pulseBpm} bpm` : '—'}
                       </td>
-                      <td className="py-2 px-3 text-slate-800">
+                      <td data-label="Temperature (°C)" className="py-2 px-3 text-slate-800">
                         {temp ? `${temp.tempCelsius} °C` : '—'}
                       </td>
-                      <td className="py-2 px-3 text-slate-800">
+                      <td data-label="Glucose" className="py-2 px-3 text-slate-800">
                         {gluc ? `${gluc.value} ${gluc.unit}` : '—'}
                       </td>
                     </tr>

@@ -843,13 +843,13 @@ export const BedBoardPage: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="stack-table w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500 font-semibold uppercase">
-                    <th className="pb-2.5">Bed Number</th>
-                    <th className="pb-2.5">Admission Reference</th>
-                    <th className="pb-2.5">Patient Details</th>
-                    <th className="pb-2.5">Allocated Time</th>
-                    <th className="pb-2.5">Released Time</th>
-                    <th className="pb-2.5">Turnover State</th>
+                  <tr className="border-b border-slate-200">
+                    <th>Bed Number</th>
+                    <th>Admission Reference</th>
+                    <th>Patient Details</th>
+                    <th>Allocated Time</th>
+                    <th>Released Time</th>
+                    <th>Turnover State</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -857,30 +857,24 @@ export const BedBoardPage: React.FC = () => {
                     .filter((b) => b.currentAllocation)
                     .map((b) => (
                       <tr key={b.id} className="hover:bg-slate-50">
-                        <td data-label="Bed Number" className="py-2.5 font-bold">
+                        <td data-label="Bed Number" className="font-bold">
                           {b.bedNumber}
                         </td>
-                        <td
-                          data-label="Admission Reference"
-                          className="py-2.5 font-mono text-teal-700"
-                        >
+                        <td data-label="Admission Reference" className="font-mono text-teal-700">
                           {b.currentAllocation?.admissionReferenceId}
                         </td>
-                        <td data-label="Patient Details" className="py-2.5 font-medium">
+                        <td data-label="Patient Details" className="font-medium">
                           {b.currentAllocation?.patientDisplayName}
                         </td>
-                        <td data-label="Allocated Time" className="py-2.5 text-slate-600">
+                        <td data-label="Allocated Time" className="cell-nowrap text-slate-600">
                           {b.currentAllocation?.allocatedAt
                             ? formatColomboDateTime(b.currentAllocation.allocatedAt)
                             : '—'}
                         </td>
-                        <td data-label="Released Time" className="py-2.5 text-slate-500">
+                        <td data-label="Released Time" className="text-slate-500">
                           Active (Current)
                         </td>
-                        <td
-                          data-label="Turnover State"
-                          className="py-2.5 text-teal-800 font-semibold"
-                        >
+                        <td data-label="Turnover State" className="text-teal-800 font-semibold">
                           Occupied
                         </td>
                       </tr>
