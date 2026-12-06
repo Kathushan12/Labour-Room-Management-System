@@ -71,7 +71,7 @@ export const ClinicalAlertAnalyticsPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [isExportOpen, setIsExportOpen] = useState<boolean>(false);
-  const [timeoutSeconds, setTimeoutSeconds] = useState<number>(120);
+  const [timeoutSeconds, setTimeoutSeconds] = useState<number>(180);
 
   useEffect(() => {
     void fetchWards().then((res) => {

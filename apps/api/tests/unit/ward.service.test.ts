@@ -74,7 +74,7 @@ beforeEach(() => {
     code: 'W18',
     name: 'Ward 18',
     totalPhysicalBeds: 7,
-    alertTimeoutSeconds: 120,
+    alertTimeoutSeconds: 180,
     isActive: true,
   });
   registeredBeds = 5;
@@ -120,7 +120,7 @@ describe('ward settings', () => {
     expect(ward.alertTimeoutSeconds).toBe(90);
     expect(tm.savedOf(AuditLog)[0].details).toMatchObject({
       alertTimeoutSeconds: 90,
-      previousAlertTimeoutSeconds: 120,
+      previousAlertTimeoutSeconds: 180,
     });
   });
 
