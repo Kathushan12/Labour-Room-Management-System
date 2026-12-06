@@ -9,7 +9,7 @@ Hosting (hospital server or cloud) is a decision for the hospital; the steps bel
 | Item          | Version or size                                                              |
 | ------------- | ---------------------------------------------------------------------------- |
 | Server        | Linux or Windows, 2 CPU cores, 4 GB RAM, 20 GB disk is enough for one ward   |
-| Node.js       | 20 or later (tested with 24)                                                 |
+| Node.js       | 22.12 or later (tested with 24)                                              |
 | pnpm          | 12.18.0 (`npm install -g pnpm@12.18.0`)                                      |
 | PostgreSQL    | 16 (Docker image `postgres:16` or a managed service)                         |
 | Reverse proxy | nginx, Caddy or IIS, with an HTTPS certificate the ward PCs and phones trust |
