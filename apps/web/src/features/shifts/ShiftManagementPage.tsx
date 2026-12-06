@@ -28,6 +28,7 @@ import { Button } from '../../components/ui/button.js';
 import { Badge } from '../../components/ui/badge.js';
 import { Input } from '../../components/ui/input.js';
 import { Label } from '../../components/ui/label.js';
+import { FieldError, errorProps } from '../../components/ui/field-error.js';
 import {
   Dialog,
   DialogContent,
@@ -88,6 +89,7 @@ export const ShiftManagementPage: React.FC = () => {
   const [newShiftName, setNewShiftName] = useState('');
   const [newStartsAt, setNewStartsAt] = useState('');
   const [newEndsAt, setNewEndsAt] = useState('');
+  const [endsError, setEndsError] = useState<string | null>(null);
   const [newNotes, setNewNotes] = useState('');
   const [scheduleSubmitting, setScheduleSubmitting] = useState(false);
 
@@ -151,6 +153,12 @@ export const ShiftManagementPage: React.FC = () => {
     loadData();
   }, [loadData]);
 
+  const openSchedule = () => {
+    setError(null);
+    setEndsError(null);
+    setScheduleOpen(true);
+  };
+
   // Schedule Shift Submit
   const handleScheduleShift = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -160,7 +168,7 @@ export const ShiftManagementPage: React.FC = () => {
     }
 
     if (new Date(newEndsAt) <= new Date(newStartsAt)) {
-      setError('Shift end time must be after start time.');
+      setEndsError('Shift end time must be after start time.');
       return;
     }
 
@@ -213,6 +221,7 @@ export const ShiftManagementPage: React.FC = () => {
     setSelectedShift(shift);
     setAssignStaffId('');
     setError(null);
+    setError(null);
     setAssignOpen(true);
   };
 
@@ -263,6 +272,7 @@ export const ShiftManagementPage: React.FC = () => {
     setPendingTasks('');
     setFollowUpInstructions('');
     setActivePatientsCount(0);
+    setError(null);
     setError(null);
     setHandoverOpen(true);
 
@@ -363,7 +373,7 @@ export const ShiftManagementPage: React.FC = () => {
             {canManageShifts && (
               <Button
                 size="sm"
-                onClick={() => setScheduleOpen(true)}
+                onClick={openSchedule}
                 className="bg-teal-700 hover:bg-teal-800 text-white text-xs"
               >
                 <Plus className="w-3.5 h-3.5 mr-1" />
@@ -536,7 +546,7 @@ export const ShiftManagementPage: React.FC = () => {
                 : `No shifts currently match filter '${statusFilter}'.`
             }
             actionLabel={canManageShifts ? 'Schedule First Shift' : undefined}
-            onAction={canManageShifts ? () => setScheduleOpen(true) : undefined}
+            onAction={canManageShifts ? openSchedule : undefined}
           />
         ) : (
           <div className="space-y-4">
@@ -737,24 +747,38 @@ export const ShiftManagementPage: React.FC = () => {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <Label className="text-xs font-semibold text-slate-700">Starts At *</Label>
+                <Label htmlFor="shift-starts-at" className="text-xs font-semibold text-slate-700">
+                  Starts At *
+                </Label>
                 <Input
+                  id="shift-starts-at"
                   type="datetime-local"
                   required
                   value={newStartsAt}
-                  onChange={(e) => setNewStartsAt(e.target.value)}
+                  onChange={(e) => {
+                    setNewStartsAt(e.target.value);
+                    setEndsError(null);
+                  }}
                   className="mt-1 text-xs"
                 />
               </div>
               <div>
-                <Label className="text-xs font-semibold text-slate-700">Ends At *</Label>
+                <Label htmlFor="shift-ends-at" className="text-xs font-semibold text-slate-700">
+                  Ends At *
+                </Label>
                 <Input
+                  id="shift-ends-at"
                   type="datetime-local"
                   required
                   value={newEndsAt}
-                  onChange={(e) => setNewEndsAt(e.target.value)}
+                  onChange={(e) => {
+                    setNewEndsAt(e.target.value);
+                    setEndsError(null);
+                  }}
                   className="mt-1 text-xs"
+                  {...errorProps('shift-ends-at', endsError)}
                 />
+                <FieldError id="shift-ends-at-error" message={endsError} />
               </div>
             </div>
 
@@ -769,6 +793,7 @@ export const ShiftManagementPage: React.FC = () => {
               />
             </div>
 
+            <FieldError id="shift-schedule-error" message={error} />
             <DialogFooter>
               <Button
                 type="button"
@@ -832,6 +857,7 @@ export const ShiftManagementPage: React.FC = () => {
               </select>
             </div>
 
+            <FieldError id="shift-assign-error" message={error} />
             <DialogFooter>
               <Button
                 type="button"
@@ -1057,6 +1083,7 @@ export const ShiftManagementPage: React.FC = () => {
                 />
               </div>
 
+              <FieldError id="shift-handover-error" message={error} />
               <DialogFooter className="pt-2">
                 <Button
                   type="button"
