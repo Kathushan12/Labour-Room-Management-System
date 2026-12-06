@@ -77,7 +77,14 @@ export function AnalyticsDataTable<T extends Record<string, any>>({
             ) : (
               data.map((row, idx) => (
                 <TableRow
-                  key={row.id || row.bedNumber || row.date || row.code || idx}
+                  key={
+                    row.id ||
+                    row.escalationReferenceId ||
+                    row.bedNumber ||
+                    row.date ||
+                    row.code ||
+                    idx
+                  }
                   className="hover:bg-slate-50/80 transition-colors border-b border-slate-100 last:border-0"
                 >
                   {columns.map((col) => (
