@@ -74,7 +74,7 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
       const pulse = pulseRate ? parseInt(pulseRate, 10) : undefined;
       const rr = respiratoryRate ? parseInt(respiratoryRate, 10) : undefined;
       const temp = temperatureCelsius ? parseFloat(temperatureCelsius) : undefined;
-      const fundal = fundalHeightCm ? parseFloat(fundalHeightCm) : undefined;
+      const fundal = fundalHeightCm ? parseInt(fundalHeightCm, 10) : undefined;
       const pain = painScore ? parseInt(painScore, 10) : undefined;
 
       await onSubmit({
@@ -128,7 +128,7 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="maternal-postpartum-systolic-bp-mmhg" className="text-xs">
                 Systolic BP (mmHg)
@@ -190,6 +190,38 @@ export const MaternalPostpartumModal: React.FC<MaternalPostpartumModalProps> = (
                 max="45"
                 value={temperatureCelsius}
                 onChange={(e) => setTemperatureCelsius(e.target.value)}
+                className="h-8 text-xs font-mono"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="maternal-postpartum-respiratory-rate" className="text-xs">
+                Resp. Rate (/min)
+              </Label>
+              <Input
+                id="maternal-postpartum-respiratory-rate"
+                type="number"
+                inputMode="numeric"
+                min="8"
+                max="60"
+                value={respiratoryRate}
+                onChange={(e) => setRespiratoryRate(e.target.value)}
+                className="h-8 text-xs font-mono"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="maternal-postpartum-fundal-height-cm" className="text-xs">
+                Fundal Height (cm)
+              </Label>
+              <Input
+                id="maternal-postpartum-fundal-height-cm"
+                type="number"
+                inputMode="numeric"
+                min="0"
+                max="40"
+                value={fundalHeightCm}
+                onChange={(e) => setFundalHeightCm(e.target.value)}
                 className="h-8 text-xs font-mono"
               />
             </div>
