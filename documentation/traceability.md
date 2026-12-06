@@ -1,7 +1,7 @@
 # Traceability matrix
 
 SRS v1.0 (submitted 12 November 2026) → where it is built → how it is tested → result.
-Checked on 6 December 2026 against branch `thilan/fix-ui-audit`.
+Checked on 6 December 2026 against branch `thilan/final-audit`.
 
 Test codes:
 
@@ -20,7 +20,7 @@ Result: **Pass**, **Partial** (works, with a stated limit) or **Open** (not done
 | 1.2   | Passwords hashed (Argon2id)                                                    | `api/common/crypto/password.service.ts`                                      | U `account-lockout`, `user.service`                        | Pass   |
 | 1.3   | Minimum password length 15                                                     | `shared/constants` `PASSWORD_MIN_LENGTH`                                     | U `user.service`; M change password                        | Pass   |
 | 1.4   | Lock 15 min after 5 failed logins                                              | `api/services/account-lockout.service.ts`                                    | U `account-lockout`                                        | Pass   |
-| 1.5   | Session ends after 12 h, 60 min idle                                           | `api/services/session.service.ts`, `web/services/auth-session.ts`            | code review; not timed end to end                          | Pass   |
+| 1.5   | Session ends after 12 h, 60 min idle                                           | `api/services/session.service.ts`, `web/services/auth-session.ts`            | U `session.service` (clock moved forward)                  | Pass   |
 | 1.6   | Admin creates, edits, deactivates, reactivates staff; temporary password shown | `api/modules/users`                                                          | U `user.service`; M                                        | Pass   |
 | 1.7   | Clinical edits only for assigned patients                                      | `api/modules/admissions/patient-authorization.service.ts`                    | U `patient-authorization`, `patient-assignment.service`; I | Pass   |
 | 1.8   | Doctor emergency access with reason, audited                                   | `api/modules/clinical-care/emergency-override.service.ts`                    | U `emergency-override.service`                             | Pass   |
@@ -60,12 +60,12 @@ Result: **Pass**, **Partial** (works, with a stated limit) or **Open** (not done
 
 ## UR-4 Care team
 
-| Req | Requirement                                     | Built in                        | Tested by                         | Result |
-| --- | ----------------------------------------------- | ------------------------------- | --------------------------------- | ------ |
-| 4.1 | One attending doctor and at least one nurse     | `patient-assignment.service.ts` | U `patient-assignment.service`    | Pass   |
-| 4.2 | Nurse or doctor can reassign                    | `patient-assignment.service.ts` | U `patient-assignment.service`; M | Pass   |
-| 4.3 | Only active accounts with the right role listed | `ward-staff.service.ts`         | U `ward-staff.service`            | Pass   |
-| 4.4 | Doctor sees "My patients"                       | doctor dashboard                | M                                 | Pass   |
+| Req | Requirement                                     | Built in                        | Tested by                                   | Result |
+| --- | ----------------------------------------------- | ------------------------------- | ------------------------------------------- | ------ |
+| 4.1 | One attending doctor and at least one nurse     | `patient-assignment.service.ts` | U `patient-assignment.service`              | Pass   |
+| 4.2 | Nurse or doctor can reassign                    | `patient-assignment.service.ts` | U `patient-assignment.service`; M           | Pass   |
+| 4.3 | Only active accounts with the right role listed | `ward-staff.service.ts`         | U `ward-staff.service`                      | Pass   |
+| 4.4 | Doctor sees "My patients"                       | doctor dashboard                | I (list equals the doctor's assignments); M | Pass   |
 
 ## UR-5 Observations
 
@@ -98,8 +98,8 @@ Result: **Pass**, **Partial** (works, with a stated limit) or **Open** (not done
 | 7.1  | Alert saved DISPATCHED before sending                  | `clinical-escalation.service.ts`                                  | U; I                                                           | Pass                         |
 | 7.2  | Sent only to the attending doctor                      | private socket room per user; `notification-recipient.service.ts` | U `notification-recipient.service`, `escalation-alert.service` | Pass                         |
 | 7.3  | Doctor device sends receipt: DELIVERED                 | `escalation-alert.service.ts`, `DoctorAlertOverlay.tsx`           | U `escalation-alert.service`; M                                | Pass                         |
-| 7.4  | Full-screen alert with Ref ID, bed, risk flags, reason | `DoctorAlertOverlay.tsx`                                          | M                                                              | Pass                         |
-| 7.5  | One-tap Acknowledge                                    | `DoctorAlertOverlay.tsx`, acknowledge route                       | I; U                                                           | Pass                         |
+| 7.4  | Full-screen alert with Ref ID, bed, risk flags, reason | `DoctorAlertOverlay.tsx`                                          | W `DoctorAlertOverlay`; M                                      | Pass                         |
+| 7.5  | One-tap Acknowledge                                    | `DoctorAlertOverlay.tsx`, acknowledge route                       | I; U; W `DoctorAlertOverlay`                                   | Pass                         |
 | 7.6  | Resend every 15 s and on reconnect                     | `escalation-alert.service.ts`                                     | U `escalation-alert.service`                                   | Pass                         |
 | 7.7  | Timed out: "call doctor" with phone                    | `escalation-alert.service.ts`, `BedAlertStatus.tsx`               | U; M                                                           | Pass                         |
 | 7.8  | Admin sets timeout 30–600 s                            | `AlertTimeoutCard.tsx`, ward update                               | U `ward.service`                                               | Pass                         |
@@ -109,23 +109,23 @@ Result: **Pass**, **Partial** (works, with a stated limit) or **Open** (not done
 
 ## UR-8 Delivery, discharge, turnover
 
-| Req | Requirement                                 | Built in                | Tested by                                                                            | Result |
-| --- | ------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------ | ------ |
-| 8.1 | Delivery mode and time; plan DELIVERED      | `delivery.service.ts`   | U `delivery.service`; M                                                              | Pass   |
-| 8.2 | Discharge destination                       | discharge schema        | U `delivery.service`                                                                 | Pass   |
-| 8.3 | Discharge closes admission, bed to CLEANING | `delivery.service.ts`   | U `delivery.service`; M                                                              | Pass   |
-| 8.4 | Closed admissions read-only                 | services across modules | U `closed-admission-guards`, `clinical-care-plan.service`, `surgical-review.service` | Pass   |
+| Req | Requirement                                          | Built in                                                                                 | Tested by                                                                                                             | Result |
+| --- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------ |
+| 8.1 | Delivery mode and time; plan DELIVERED               | `delivery.service.ts`                                                                    | U `delivery.service`; M                                                                                               | Pass   |
+| 8.2 | Discharge destination                                | discharge schema                                                                         | U `delivery.service`                                                                                                  | Pass   |
+| 8.3 | Discharge closes admission, bed to CLEANING          | `delivery.service.ts`                                                                    | U `delivery.service`; M                                                                                               | Pass   |
+| 8.4 | Closed admissions read-only; doctor corrections only | services across modules; observation entry and escalation buttons hidden after discharge | U `closed-admission-guards`, `clinical-care-plan.service`, `surgical-review.service`; W `ClinicalObservationPanel`; M | Pass   |
 
 ## UR-9 Reports and audit
 
-| Req | Requirement                              | Built in                          | Tested by                    | Result                                                          |
-| --- | ---------------------------------------- | --------------------------------- | ---------------------------- | --------------------------------------------------------------- |
-| 9.1 | Admissions by pathway, daily and monthly | `analytics.repository.ts`         | U `report-export.service`; M | Pass                                                            |
-| 9.2 | Occupancy, length of stay, cleaning time | `analytics.repository.ts`         | M                            | Pass                                                            |
-| 9.3 | Alert counts and times                   | `analytics.repository.ts`         | M                            | Pass                                                            |
-| 9.4 | No names, NIC or phone in reports        | `report-export.service.ts`        | U `report-export.service`    | Pass                                                            |
-| 9.5 | Export PDF and CSV                       | `report-export.service.ts`        | U `report-export.service`; M | Partial: PDF is the browser's "Save as PDF" from the print view |
-| 9.6 | Immutable audit log                      | `audit.service.ts`, database rule | U `audit.service`; I         | Pass                                                            |
+| Req | Requirement                              | Built in                          | Tested by                     | Result                                                          |
+| --- | ---------------------------------------- | --------------------------------- | ----------------------------- | --------------------------------------------------------------- |
+| 9.1 | Admissions by pathway, daily and monthly | `analytics.repository.ts`         | U `report-export.service`; M  | Pass                                                            |
+| 9.2 | Occupancy, length of stay, cleaning time | `analytics.repository.ts`         | U `analytics-occupancy`; I; M | Pass                                                            |
+| 9.3 | Alert counts and times                   | `analytics.repository.ts`         | I (per-alert times); M        | Pass                                                            |
+| 9.4 | No names, NIC or phone in reports        | `report-export.service.ts`        | U `report-export.service`     | Pass                                                            |
+| 9.5 | Export PDF and CSV                       | `report-export.service.ts`        | U `report-export.service`; M  | Partial: PDF is the browser's "Save as PDF" from the print view |
+| 9.6 | Immutable audit log                      | `audit.service.ts`, database rule | U `audit.service`; I          | Pass                                                            |
 
 ## Non-functional
 
@@ -141,8 +141,8 @@ Result: **Pass**, **Partial** (works, with a stated limit) or **Open** (not done
 | SEC-4   | Role and patient checks on every request and socket event | middleware, `patient-authorization.service.ts`, socket handlers | U; I                          | Pass                                       |
 | SEC-5   | Server-side validation                                    | zod schemas                                                     | U `request-schemas`           | Pass                                       |
 | SEC-7   | No PII or tokens in logs                                  | logger redaction                                                | M (log review)                | Pass                                       |
-| SEC-8   | No stack traces to users                                  | `error-handler.ts`                                              | M                             | Pass                                       |
+| SEC-8   | No stack traces to users                                  | `error-handler.ts`                                              | U `error-handler`; M          | Pass                                       |
 | —       | Privacy notice on login                                   | `PrivacyNoticePage.tsx`                                         | M                             | Pass                                       |
 | —       | Help on each screen                                       | `HelpButton` in the top bar                                     | M                             | Pass                                       |
 | —       | API documentation (Postman in SRS)                        | `API_REFERENCE.md`                                              | —                             | Pass (reference instead of a Postman file) |
-| DEP-4   | Service tests about 70 %                                  | `apps/api/tests`                                                | coverage 81.9 % lines         | Pass                                       |
+| DEP-4   | Service tests about 70 %                                  | `apps/api/tests`                                                | coverage 82.9 % lines         | Pass                                       |
