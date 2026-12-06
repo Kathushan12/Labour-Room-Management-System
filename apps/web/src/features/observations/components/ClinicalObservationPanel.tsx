@@ -41,6 +41,8 @@ const HIGHLIGHT_LABELS: Record<ObservationHighlight, string> = {
   PULSE_HIGH: 'Pulse high',
   FHR_LOW: 'FHR low',
   FHR_HIGH: 'FHR high',
+  GLUCOSE_LOW: 'Glucose below ward range',
+  GLUCOSE_HIGH: 'Glucose above ward range',
 };
 
 // REQ-5.4 / SAF-6: out-of-range values are marked with a symbol and text, never colour alone.

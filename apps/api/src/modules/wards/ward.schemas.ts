@@ -1,4 +1,16 @@
 import { z } from 'zod';
+import { OBSERVATION_LIMITS } from '@lrms/shared';
+
+const { min: GLUCOSE_MIN, max: GLUCOSE_MAX } = OBSERVATION_LIMITS.bloodGlucoseMmolL;
+
+// One decimal place, inside the possible range; null switches the limit off.
+const glucoseLimitSchema = z
+  .number()
+  .min(GLUCOSE_MIN, `Glucose limit must be at least ${GLUCOSE_MIN} mmol/L`)
+  .max(GLUCOSE_MAX, `Glucose limit cannot exceed ${GLUCOSE_MAX} mmol/L`)
+  .refine((v) => Math.abs(v * 10 - Math.round(v * 10)) < 1e-9, 'Use at most one decimal place')
+  .nullable()
+  .optional();
 
 export const wardIdParamSchema = z
   .object({
@@ -42,5 +54,7 @@ export const updateWardSchema = z
       .min(30, 'Alert timeout must be at least 30 seconds')
       .max(600, 'Alert timeout cannot exceed 600 seconds')
       .optional(),
+    glucoseHighlightLowMmolL: glucoseLimitSchema,
+    glucoseHighlightHighMmolL: glucoseLimitSchema,
   })
   .strict();

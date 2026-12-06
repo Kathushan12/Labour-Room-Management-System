@@ -5,6 +5,7 @@ import {
   updateAdmissionRiskFlagsSchema,
 } from '../../src/modules/admissions/admission.schemas.js';
 import { createEscalationSchema } from '../../src/modules/clinical-care/clinical-care.schemas.js';
+import { updateWardSchema } from '../../src/modules/wards/ward.schemas.js';
 
 const BED_ID = '7c9a665d-b0a6-42db-8bce-b24b13767136';
 const DOCTOR_ID = 'f3a07cc8-c6bc-4592-a94a-364b86421350';
@@ -78,6 +79,24 @@ describe('escalation request checks', () => {
   it('explains an unknown reason', () => {
     expect(messages(createEscalationSchema.safeParse({ reason: 'BORED' }))).toEqual([
       'Reason must be FETAL_DISTRESS, FAILURE_TO_PROGRESS, MATERNAL_COMPLICATION or OTHER',
+    ]);
+  });
+});
+
+describe('ward glucose range checks', () => {
+  it('accepts a limit with one decimal place, or null to switch it off', () => {
+    expect(
+      updateWardSchema.safeParse({ glucoseHighlightLowMmolL: 4.1, glucoseHighlightHighMmolL: null })
+        .success,
+    ).toBe(true);
+  });
+
+  it('refuses more than one decimal place and values that cannot be measured', () => {
+    expect(messages(updateWardSchema.safeParse({ glucoseHighlightLowMmolL: 4.15 }))).toEqual([
+      'Use at most one decimal place',
+    ]);
+    expect(messages(updateWardSchema.safeParse({ glucoseHighlightHighMmolL: 80 }))).toEqual([
+      'Glucose limit cannot exceed 50 mmol/L',
     ]);
   });
 });

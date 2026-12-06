@@ -37,6 +37,7 @@ vi.mock('../../src/modules/clinical-care/escalation-alert.service.js', () => ({
 }));
 vi.mock('../../src/modules/wards/ward.dto.js', () => ({
   toWardDto: (ward: Ward, registeredBedsCount: number) => ({ ...ward, registeredBedsCount }),
+  numberOrNull: (v: unknown) => (v == null ? null : Number(v)),
 }));
 
 const WARD_ID = 'ward-1';
@@ -114,6 +115,46 @@ describe('ward settings', () => {
       alertTimeoutSeconds: 90,
       previousAlertTimeoutSeconds: 180,
     });
+  });
+
+  it('has no glucose range until the ward sets one, and can switch it off again', async () => {
+    await updateWard(WARD_ID, { alertTimeoutSeconds: 90 }, admin, null, null);
+    expect(ward.glucoseHighlightLowMmolL ?? null).toBeNull();
+    expect(ward.glucoseHighlightHighMmolL ?? null).toBeNull();
+
+    await updateWard(
+      WARD_ID,
+      { glucoseHighlightLowMmolL: 4, glucoseHighlightHighMmolL: 9.5 },
+      admin,
+      null,
+      null,
+    );
+    expect(ward).toMatchObject({ glucoseHighlightLowMmolL: 4, glucoseHighlightHighMmolL: 9.5 });
+    expect(tm.savedOf(AuditLog)[1].details).toMatchObject({
+      glucoseHighlightMmolL: { low: 4, high: 9.5 },
+      previousGlucoseHighlightMmolL: { low: null, high: null },
+    });
+
+    await updateWard(WARD_ID, { glucoseHighlightLowMmolL: null }, admin, null, null);
+    expect(ward).toMatchObject({ glucoseHighlightLowMmolL: null, glucoseHighlightHighMmolL: 9.5 });
+  });
+
+  it('refuses a lower glucose limit that is not below the upper one, also when set separately', async () => {
+    await expect(
+      updateWard(
+        WARD_ID,
+        { glucoseHighlightLowMmolL: 8, glucoseHighlightHighMmolL: 8 },
+        admin,
+        null,
+        null,
+      ),
+    ).rejects.toMatchObject({ code: 'GLUCOSE_RANGE_INVALID' });
+
+    ward.glucoseHighlightHighMmolL = '7.0';
+    await expect(
+      updateWard(WARD_ID, { glucoseHighlightLowMmolL: 7.5 }, admin, null, null),
+    ).rejects.toMatchObject({ code: 'GLUCOSE_RANGE_INVALID' });
+    expect(tm.save).not.toHaveBeenCalled();
   });
 
   it('will not shrink capacity below the beds already registered', async () => {

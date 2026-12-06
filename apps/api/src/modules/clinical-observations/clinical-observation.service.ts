@@ -24,7 +24,9 @@ import {
   FetalObservation,
   LabourAssessment,
   MaternalObservation,
+  Ward,
 } from '../../database/entities/index.js';
+import { GlucoseRange, wardGlucoseRange } from './observation-highlights.js';
 import { BadRequestError, ConflictError, NotFoundError } from '../../common/errors/auth.errors.js';
 import { RequestUser } from '../../common/middleware/auth.middleware.js';
 import { patientAuthorizationService } from '../admissions/patient-authorization.service.js';
@@ -60,6 +62,19 @@ function toNumberOrNull(value: unknown): number | null {
 }
 
 export class ClinicalObservationService {
+  // The admission's ward decides whether glucose is highlighted (SRS Appendix C item 2).
+  private async wardFor(admissionId: string): Promise<Ward | null> {
+    const admission = await AppDataSource.getRepository(Admission).findOne({
+      where: { id: admissionId },
+    });
+    if (!admission) return null;
+    return AppDataSource.getRepository(Ward).findOne({ where: { id: admission.wardId } });
+  }
+
+  private async glucoseRangeFor(admissionId: string): Promise<GlucoseRange | null> {
+    return wardGlucoseRange(await this.wardFor(admissionId));
+  }
+
   /**
    * Helper to verify patient authorization and admission status
    */
@@ -142,7 +157,7 @@ export class ClinicalObservationService {
       relations: ['recordedByUser'],
     });
 
-    return toMaternalObservationDto(reloaded);
+    return toMaternalObservationDto(reloaded, await this.glucoseRangeFor(admissionId));
   }
 
   public async listMaternalObservations(
@@ -166,7 +181,8 @@ export class ClinicalObservationService {
     }
 
     const records = await qb.getMany();
-    return records.map(toMaternalObservationDto);
+    const glucoseRange = await this.glucoseRangeFor(admissionId);
+    return records.map((record) => toMaternalObservationDto(record, glucoseRange));
   }
 
   // =========================================================================
@@ -491,7 +507,10 @@ export class ClinicalObservationService {
             where: { id: saved.id },
             relations: ['recordedByUser'],
           });
-          amendedObservationDto = toMaternalObservationDto(reloaded);
+          amendedObservationDto = toMaternalObservationDto(
+            reloaded,
+            await this.glucoseRangeFor(admissionId),
+          );
           break;
         }
 

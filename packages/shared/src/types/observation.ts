@@ -10,9 +10,17 @@ import {
   UserRole,
 } from '../enums/index.js';
 
-// REQ-5.4 out-of-range markers, computed by the API from OBSERVATION_HIGHLIGHT.
+// REQ-5.4 out-of-range markers, computed by the API from OBSERVATION_HIGHLIGHT. The glucose
+// markers appear only when the ward has set a glucose range.
 export type ObservationHighlight =
-  'SYSTOLIC_HIGH' | 'DIASTOLIC_HIGH' | 'PULSE_LOW' | 'PULSE_HIGH' | 'FHR_LOW' | 'FHR_HIGH';
+  | 'SYSTOLIC_HIGH'
+  | 'DIASTOLIC_HIGH'
+  | 'PULSE_LOW'
+  | 'PULSE_HIGH'
+  | 'FHR_LOW'
+  | 'FHR_HIGH'
+  | 'GLUCOSE_LOW'
+  | 'GLUCOSE_HIGH';
 
 export interface UserSummaryDto {
   id: string;

@@ -5,6 +5,9 @@ export interface WardDto {
   totalPhysicalBeds: number;
   isActive: boolean;
   alertTimeoutSeconds: number;
+  // Ward-set blood glucose range in mmol/L; values outside it are highlighted. Null = no highlight.
+  glucoseHighlightLowMmolL: number | null;
+  glucoseHighlightHighMmolL: number | null;
   registeredBedsCount: number;
   createdAt: string;
   updatedAt: string;
@@ -21,6 +24,8 @@ export interface UpdateWardRequest {
   totalPhysicalBeds?: number;
   isActive?: boolean;
   alertTimeoutSeconds?: number;
+  glucoseHighlightLowMmolL?: number | null;
+  glucoseHighlightHighMmolL?: number | null;
 }
 
 export interface WardSummaryDto {

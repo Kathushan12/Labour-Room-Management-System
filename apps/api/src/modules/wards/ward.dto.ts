@@ -1,6 +1,10 @@
 import { WardDto, WardSummaryDto } from '@lrms/shared';
 import { Ward } from '../../database/entities/Ward.js';
 
+export function numberOrNull(value: string | number | null | undefined): number | null {
+  return value === null || value === undefined ? null : Number(value);
+}
+
 export function toWardDto(ward: Ward, registeredBedsCount = 0): WardDto {
   return {
     id: ward.id,
@@ -9,6 +13,8 @@ export function toWardDto(ward: Ward, registeredBedsCount = 0): WardDto {
     totalPhysicalBeds: ward.totalPhysicalBeds,
     isActive: ward.isActive,
     alertTimeoutSeconds: ward.alertTimeoutSeconds,
+    glucoseHighlightLowMmolL: numberOrNull(ward.glucoseHighlightLowMmolL),
+    glucoseHighlightHighMmolL: numberOrNull(ward.glucoseHighlightHighMmolL),
     registeredBedsCount,
     createdAt: ward.createdAt.toISOString(),
     updatedAt: ward.updatedAt.toISOString(),

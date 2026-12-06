@@ -15,7 +15,7 @@ import { AuditLog } from '../../database/entities/AuditLog.js';
 import { RequestUser } from '../../common/middleware/auth.middleware.js';
 import { IsNull } from 'typeorm';
 import { BadRequestError, ConflictError, NotFoundError } from '../../common/errors/auth.errors.js';
-import { toWardDto } from './ward.dto.js';
+import { numberOrNull, toWardDto } from './ward.dto.js';
 import {
   countActiveAllocationsByWard,
   countRegisteredBedsByWard,
@@ -142,6 +142,31 @@ export async function updateWard(
       lockedWard.alertTimeoutSeconds = input.alertTimeoutSeconds;
     }
 
+    const previousGlucose = {
+      low: numberOrNull(lockedWard.glucoseHighlightLowMmolL),
+      high: numberOrNull(lockedWard.glucoseHighlightHighMmolL),
+    };
+    const glucose = {
+      low:
+        input.glucoseHighlightLowMmolL !== undefined
+          ? input.glucoseHighlightLowMmolL
+          : previousGlucose.low,
+      high:
+        input.glucoseHighlightHighMmolL !== undefined
+          ? input.glucoseHighlightHighMmolL
+          : previousGlucose.high,
+    };
+    if (glucose.low !== null && glucose.high !== null && glucose.low >= glucose.high) {
+      throw new BadRequestError(
+        'The lower glucose limit must be below the upper limit.',
+        'GLUCOSE_RANGE_INVALID',
+      );
+    }
+    lockedWard.glucoseHighlightLowMmolL = glucose.low;
+    lockedWard.glucoseHighlightHighMmolL = glucose.high;
+    const glucoseChanged =
+      glucose.low !== previousGlucose.low || glucose.high !== previousGlucose.high;
+
     lockedWard.updatedAt = new Date();
     await tm.save(lockedWard);
 
@@ -160,6 +185,10 @@ export async function updateWard(
           ...(input.alertTimeoutSeconds !== undefined && {
             alertTimeoutSeconds: lockedWard.alertTimeoutSeconds,
             previousAlertTimeoutSeconds,
+          }),
+          ...(glucoseChanged && {
+            glucoseHighlightMmolL: glucose,
+            previousGlucoseHighlightMmolL: previousGlucose,
           }),
         },
       }),

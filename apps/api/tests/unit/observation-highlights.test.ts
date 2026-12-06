@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { OBSERVATION_HIGHLIGHT as H } from '@lrms/shared';
+import { GlucoseUnit, OBSERVATION_HIGHLIGHT as H } from '@lrms/shared';
 import {
   fetalHighlights,
+  glucoseHighlights,
   maternalHighlights,
+  wardGlucoseRange,
 } from '../../src/modules/clinical-observations/observation-highlights.js';
 
 const vitals = (over: Partial<Parameters<typeof maternalHighlights>[0]>) => ({
@@ -49,5 +51,58 @@ describe('fetalHighlights (REQ-5.5)', () => {
     [H.fetalHeartRateHigh, ['FHR_HIGH']],
   ])('FHR %s gives %j', (fetalHeartRateBpm, expected) => {
     expect(fetalHighlights({ fetalHeartRateBpm })).toEqual(expected);
+  });
+});
+
+describe('glucoseHighlights (SRS Appendix C item 2)', () => {
+  const mmol = (value: number) => ({
+    bloodGlucoseValue: value,
+    bloodGlucoseUnit: GlucoseUnit.MMOL_L,
+  });
+
+  it('marks nothing while the ward has no range', () => {
+    expect(
+      wardGlucoseRange({ glucoseHighlightLowMmolL: null, glucoseHighlightHighMmolL: null }),
+    ).toBeNull();
+    expect(glucoseHighlights(mmol(1), null)).toEqual([]);
+    expect(glucoseHighlights(mmol(40), null)).toEqual([]);
+  });
+
+  it('marks values outside the ward range, not values on a limit', () => {
+    const range = wardGlucoseRange({
+      glucoseHighlightLowMmolL: '4.0',
+      glucoseHighlightHighMmolL: '9.0',
+    });
+    expect(range).toEqual({ lowMmolL: 4, highMmolL: 9 });
+    expect(glucoseHighlights(mmol(3.9), range)).toEqual(['GLUCOSE_LOW']);
+    expect(glucoseHighlights(mmol(4), range)).toEqual([]);
+    expect(glucoseHighlights(mmol(9), range)).toEqual([]);
+    expect(glucoseHighlights(mmol(9.1), range)).toEqual(['GLUCOSE_HIGH']);
+  });
+
+  it('checks only the limit that is set', () => {
+    const highOnly = { lowMmolL: null, highMmolL: 9 };
+    expect(glucoseHighlights(mmol(1), highOnly)).toEqual([]);
+    expect(glucoseHighlights(mmol(12), highOnly)).toEqual(['GLUCOSE_HIGH']);
+  });
+
+  it('compares mg/dL readings after converting them to mmol/L', () => {
+    const range = { lowMmolL: 4, highMmolL: 9 };
+    const mgdl = (value: number) => ({
+      bloodGlucoseValue: value,
+      bloodGlucoseUnit: GlucoseUnit.MG_DL,
+    });
+    expect(glucoseHighlights(mgdl(70), range)).toEqual(['GLUCOSE_LOW']);
+    expect(glucoseHighlights(mgdl(100), range)).toEqual([]);
+    expect(glucoseHighlights(mgdl(180), range)).toEqual(['GLUCOSE_HIGH']);
+  });
+
+  it('ignores an entry without glucose', () => {
+    expect(
+      glucoseHighlights(
+        { bloodGlucoseValue: null, bloodGlucoseUnit: null },
+        { lowMmolL: 4, highMmolL: 9 },
+      ),
+    ).toEqual([]);
   });
 });

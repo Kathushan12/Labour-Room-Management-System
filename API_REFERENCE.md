@@ -141,6 +141,10 @@ All routes here need a signed-in user.
 | GET    | `/wards/:id/bed-board`   | BEDS_VIEW    |
 | GET    | `/wards/:wardId/on-duty` | SHIFTS_VIEW  |
 
+`PATCH /wards/:id` also takes `glucoseHighlightLowMmolL` and `glucoseHighlightHighMmolL` (0.5–50,
+one decimal place, `null` to switch a limit off; the lower limit must be below the upper one).
+Maternal observations then carry `GLUCOSE_LOW` or `GLUCOSE_HIGH` in `highlights`.
+
 ## Ward staff
 
 All routes here need a signed-in user.

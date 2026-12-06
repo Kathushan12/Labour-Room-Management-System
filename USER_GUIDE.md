@@ -177,6 +177,9 @@ The administrator manages the ward but **cannot see patient names or clinical de
 
 - The **alert timeout** card on the dashboard sets how long LRMS waits for a doctor's
   acknowledgement before warning the ward (default 180 seconds, the same 3-minute target the alert report uses).
+- The **Observation Settings** card holds numbers the ward decides. **Confirm them with ward staff
+  first.** Blood glucose highlight range: enter a lower and upper limit in mmol/L; readings outside
+  it are marked on the observation list. Leave both blank to switch the highlight off (the default).
 - **Reports & Analytics**: admissions, bed use, length of stay, cleaning times and alert response
   times, without patient identities. **Export CSV** or print.
 - **Security Audit Logs**: sign-ins, account changes, emergency access, care-plan changes, alerts

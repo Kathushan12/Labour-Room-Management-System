@@ -28,11 +28,13 @@ Risk = Severity × Likelihood (1–6 low, 8–12 medium, 15–25 high).
 | H-14 | Two records get the same reference number                | Wrong record found or quoted                   | Care plan, emergency, surgical review and delivery numbers from database sequences                                                                                                                                                           | U `reference-number`                                                                 | 3   | 2        | 1       | Low: newborn reference still uses a random suffix                                           |
 | H-15 | Unauthorised person signs in on a shared ward PC         | Privacy breach, false entries                  | 15-character passwords, lockout after 5 failures, 60 min idle and 12 h session limits, same answer for wrong user or password                                                                                                                | U `account-lockout`, I                                                               | 3   | 3        | 2       | Low                                                                                         |
 | H-16 | Escalation reversed by the wrong person                  | Mother taken off the emergency pathway wrongly | Only a doctor can reverse, with a reason; audited                                                                                                                                                                                            | U `clinical-escalation.service`                                                      | 5   | 2        | 1       | Low                                                                                         |
+| H-17 | Ward glucose range entered wrongly or never set          | Low or high glucose not noticed                | Range empty until the administrator sets it; values checked against possible limits and lower below upper; change audited with old and new values; marker uses symbol and text                                                               | U `observation-highlights`, `ward.service`, W `WardObservationSettingsCard`          | 4   | 3        | 2       | Medium: numbers must come from ward staff; staff still read every value                     |
 
 ## Open actions
 
 1. Hazard workshop with ward staff; agree ratings and add any hazards they raise.
-2. Confirm observation highlight thresholds and the alert timeout with ward staff.
+2. Confirm observation highlight thresholds, the alert timeout and the glucose range with ward
+   staff.
 3. Host over HTTPS so locked phones receive alerts (H-01).
 4. Run and record a backup-restore drill (H-10).
 5. Clinical safety lead to sign this log before the pilot and after each release.

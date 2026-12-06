@@ -5,6 +5,7 @@ import { AdmissionStatus, BedBoardSummaryDto, BedStatus, UserListItemDto } from 
 import { BedStatusBadge, RoleBadge } from '../../components/status/Badges.js';
 import { WardDutyStatusBanner } from './components/WardDutyStatusBanner.js';
 import { AlertTimeoutCard } from './components/AlertTimeoutCard.js';
+import { WardObservationSettingsCard } from './components/WardObservationSettingsCard.js';
 import { Button, LinkButton } from '../../components/ui/button.js';
 import { Link } from 'react-router-dom';
 import { useActiveWard } from '../../hooks/useActiveWard.js';
@@ -151,6 +152,7 @@ export const AdminDashboard: React.FC = () => {
         {/* Administration Navigation & Quick Links */}
         <div className="space-y-6">
           {ward && <AlertTimeoutCard ward={ward} />}
+          {ward && <WardObservationSettingsCard ward={ward} />}
 
           <SectionCard
             title="Administrative Control"

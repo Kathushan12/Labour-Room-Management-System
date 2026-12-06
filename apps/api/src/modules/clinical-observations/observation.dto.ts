@@ -14,7 +14,12 @@ import {
   MaternalObservation,
   User,
 } from '../../database/entities/index.js';
-import { fetalHighlights, maternalHighlights } from './observation-highlights.js';
+import {
+  fetalHighlights,
+  glucoseHighlights,
+  GlucoseRange,
+  maternalHighlights,
+} from './observation-highlights.js';
 
 export function toUserSummaryDto(user?: User | null): UserSummaryDto | undefined {
   if (!user) return undefined;
@@ -30,21 +35,26 @@ export function toUserSummaryDto(user?: User | null): UserSummaryDto | undefined
   };
 }
 
-export function toMaternalObservationDto(entity: MaternalObservation): MaternalObservationDto {
+export function toMaternalObservationDto(
+  entity: MaternalObservation,
+  glucoseRange: GlucoseRange | null = null,
+): MaternalObservationDto {
   const systolicBp = entity.systolicBp !== null ? Number(entity.systolicBp) : null;
   const diastolicBp = entity.diastolicBp !== null ? Number(entity.diastolicBp) : null;
   const pulseRateBpm = entity.pulseRateBpm !== null ? Number(entity.pulseRateBpm) : null;
+  const bloodGlucoseValue =
+    entity.bloodGlucoseValue !== null && entity.bloodGlucoseValue !== undefined
+      ? Number(entity.bloodGlucoseValue)
+      : null;
+  const bloodGlucoseUnit = entity.bloodGlucoseUnit || null;
   return {
     id: entity.id,
     admissionId: entity.admissionId,
     recordedByUserId: entity.recordedByUserId,
     systolicBp: entity.systolicBp !== null ? Number(entity.systolicBp) : null,
     diastolicBp: entity.diastolicBp !== null ? Number(entity.diastolicBp) : null,
-    bloodGlucoseValue:
-      entity.bloodGlucoseValue !== null && entity.bloodGlucoseValue !== undefined
-        ? Number(entity.bloodGlucoseValue)
-        : null,
-    bloodGlucoseUnit: entity.bloodGlucoseUnit || null,
+    bloodGlucoseValue,
+    bloodGlucoseUnit,
     temperatureCelsius:
       entity.temperatureCelsius !== null && entity.temperatureCelsius !== undefined
         ? Number(entity.temperatureCelsius)
@@ -61,9 +71,12 @@ export function toMaternalObservationDto(entity: MaternalObservation): MaternalO
     createdAt: new Date(entity.createdAt).toISOString(),
     recordedByUser: toUserSummaryDto(entity.recordedByUser),
     supersededObservation: entity.supersededObservation
-      ? toMaternalObservationDto(entity.supersededObservation)
+      ? toMaternalObservationDto(entity.supersededObservation, glucoseRange)
       : null,
-    highlights: maternalHighlights({ systolicBp, diastolicBp, pulseRateBpm }),
+    highlights: [
+      ...maternalHighlights({ systolicBp, diastolicBp, pulseRateBpm }),
+      ...glucoseHighlights({ bloodGlucoseValue, bloodGlucoseUnit }, glucoseRange),
+    ],
   };
 }
 

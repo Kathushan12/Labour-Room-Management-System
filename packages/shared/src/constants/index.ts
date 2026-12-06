@@ -217,5 +217,8 @@ export const OBSERVATION_HIGHLIGHT = {
   pulseHigh: 120,
 } as const;
 
+// Unit conversion only (glucose 180 g/mol), used to compare mg/dL readings with the ward's range.
+export const GLUCOSE_MG_DL_PER_MMOL_L = 18;
+
 // REQ-5.8: an active-labour patient is due an FHR check when none was recorded for this long.
 export const FHR_OBSERVATION_DUE_MINUTES = 30;
