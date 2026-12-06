@@ -198,9 +198,9 @@ export const NurseDashboard: React.FC = () => {
         </div>
       </SectionCard>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 2xl:grid-cols-3 gap-6">
         {/* Active Patients Table */}
-        <div className="lg:col-span-2">
+        <div className="2xl:col-span-2">
           <SectionCard
             title="Assigned Inpatient Monitoring"
             description="Active labour room admissions requiring routine nurse monitoring"
@@ -218,81 +218,80 @@ export const NurseDashboard: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="stack-table w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
-                    <th className="pb-2.5">Bed / Ref</th>
-                    <th className="pb-2.5">Care Plan</th>
-                    <th className="pb-2.5">Admitted As</th>
-                    <th className="pb-2.5">Admitted</th>
-                    <th className="pb-2.5">Risk Flags</th>
-                    <th className="pb-2.5 text-right">Actions</th>
+                  <tr className="border-b border-slate-200">
+                    <th>Bed / Ref ID</th>
+                    <th>Care plan</th>
+                    <th>Category</th>
+                    <th>Admitted at</th>
+                    <th>Risk flags</th>
+                    <th className="cell-actions">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {!loading && admissions.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="py-4 text-slate-500">
+                      <td colSpan={6} className="text-slate-500">
                         No active admissions are assigned to you.
                       </td>
                     </tr>
                   )}
-                  {admissions.map((adm) => (
-                    <tr key={adm.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td data-label="Bed / Ref" className="py-3">
-                        <div className="font-bold text-slate-900">{adm.bedNumber ?? 'No bed'}</div>
-                        <div className="text-[11px] text-slate-500 font-mono">
-                          {adm.admissionReferenceId}
-                        </div>
-                      </td>
-                      <td data-label="Care Plan" className="py-3">
-                        <CarePlanBadge carePlan={adm.currentCarePlan} />
-                      </td>
-                      <td data-label="Admitted As" className="py-3">
-                        <span className="text-slate-700">
+                  {admissions.map((adm) => {
+                    const activeFlags = adm.riskFlags.filter((rf) => rf.isActive);
+                    return (
+                      <tr key={adm.id} className="hover:bg-slate-50/80 transition-colors">
+                        <td data-label="Bed / Ref ID">
+                          <div className="font-bold text-slate-900">
+                            {adm.bedNumber ?? 'No bed'}
+                          </div>
+                          <div className="text-[11px] text-slate-500 font-mono">
+                            {adm.admissionReferenceId}
+                          </div>
+                        </td>
+                        <td data-label="Care plan">
+                          <CarePlanBadge carePlan={adm.currentCarePlan} />
+                        </td>
+                        <td data-label="Category" className="text-slate-700">
                           {humanizeEnum(adm.admissionCategory)}
-                        </span>
-                      </td>
-                      <td data-label="Admitted" className="py-3 text-slate-600">
-                        {formatColomboTime(adm.admittedAt)}
-                      </td>
-                      <td data-label="Risk Flags" className="py-3">
-                        <div className="flex flex-wrap gap-1">
-                          {adm.riskFlags
-                            .filter((rf) => rf.isActive)
-                            .map((rf) => (
-                              <RiskFlagChip key={rf.id} label={rf.label} />
-                            ))}
-                        </div>
-                      </td>
-                      <td data-label="Actions" className="py-3 text-right">
-                        <div className="flex flex-wrap justify-end gap-1.5">
-                          <LinkButton
-                            to={`/admissions/${adm.id}?tab=observations`}
-                            size="sm"
-                            variant="outline"
-                            className="text-xs px-3"
-                          >
-                            Vitals
-                          </LinkButton>
-                          <LinkButton
-                            to={`/admissions/${adm.id}?tab=care-plan`}
-                            size="sm"
-                            variant="outline"
-                            className="text-xs px-3 border-red-200 text-red-800 hover:bg-red-50"
-                          >
-                            Escalate
-                          </LinkButton>
-                          <LinkButton
-                            to={`/admissions/${adm.id}`}
-                            size="sm"
-                            variant="outline"
-                            className="text-xs px-3"
-                          >
-                            Open
-                          </LinkButton>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                        </td>
+                        <td data-label="Admitted at" className="cell-nowrap text-slate-600">
+                          {formatColomboTime(adm.admittedAt)}
+                        </td>
+                        <td data-label="Risk flags">
+                          {activeFlags.length > 0 ? (
+                            <div className="flex flex-wrap gap-1">
+                              {activeFlags.map((rf) => (
+                                <RiskFlagChip key={rf.id} label={rf.label} />
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="text-slate-500">—</span>
+                          )}
+                        </td>
+                        <td data-label="Actions" className="cell-actions">
+                          <div>
+                            <LinkButton
+                              to={`/admissions/${adm.id}?tab=observations`}
+                              size="sm"
+                              variant="outline"
+                            >
+                              Vitals
+                            </LinkButton>
+                            <LinkButton
+                              to={`/admissions/${adm.id}?tab=care-plan`}
+                              size="sm"
+                              variant="outline"
+                              className="border-red-200 text-red-800 hover:bg-red-50"
+                            >
+                              Escalate
+                            </LinkButton>
+                            <LinkButton to={`/admissions/${adm.id}`} size="sm" variant="outline">
+                              Open
+                            </LinkButton>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -300,7 +299,7 @@ export const NurseDashboard: React.FC = () => {
         </div>
 
         {/* Bed Turnover & Doctor Dispatch Status */}
-        <div className="space-y-6">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 2xl:grid-cols-1">
           <SectionCard
             title="Bed Turnover & Cleaning Status"
             description="Sanitization progress between discharges"

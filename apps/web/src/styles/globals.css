@@ -120,6 +120,50 @@ html {
   }
 }
 
+/* One padding and alignment for every stack-table, so headers sit over their cells. :where keeps
+   specificity low so a page can still override a single column. */
+@layer components {
+  .stack-table :where(th) {
+    padding: 0.625rem 0.75rem;
+    text-align: left;
+    vertical-align: middle;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #475569;
+  }
+  .stack-table :where(td) {
+    padding: 0.75rem;
+    vertical-align: middle;
+  }
+  .stack-table :where(th:first-child, td:first-child) {
+    padding-left: 0;
+  }
+  .stack-table :where(th:last-child, td:last-child) {
+    padding-right: 0;
+  }
+  .stack-table :where(td:empty)::after {
+    content: '—';
+    color: #64748b;
+  }
+  .stack-table .cell-nowrap {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .stack-table .cell-actions {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .stack-table .cell-actions > div {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.375rem;
+  }
+}
+
 /* Tables with the stack-table class become one card per row on phones; cells show their column name. */
 @media (max-width: 767px) {
   .stack-table,
@@ -172,5 +216,26 @@ html {
   }
   .stack-table tbody td[colspan]::before {
     content: none;
+  }
+  .stack-table tbody td:empty::after {
+    margin-left: auto;
+  }
+  /* Actions get their own full-width row of equal buttons instead of squeezing beside a label. */
+  .stack-table tbody td.cell-actions {
+    display: block;
+    width: 100%;
+    margin-top: 0.25rem;
+    padding-top: 0.625rem !important;
+    border-top: 1px solid #f1f5f9;
+  }
+  .stack-table tbody td.cell-actions::before {
+    content: none;
+  }
+  .stack-table tbody td.cell-actions > div {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .stack-table tbody td.cell-actions > div > * {
+    flex: 1 1 0;
   }
 }

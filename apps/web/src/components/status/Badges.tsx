@@ -70,7 +70,7 @@ export const RoleBadge: React.FC<{ role: UserRole | string; className?: string }
 };
 
 export const RiskFlagChip: React.FC<{ label: string }> = ({ label }) => (
-  <span className="inline-flex items-center gap-1 rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-900">
+  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-900">
     <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
     {label}
   </span>

@@ -173,22 +173,22 @@ export const AuditLogsPage: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="stack-table w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
-                    <th className="pb-3">Timestamp</th>
-                    <th className="pb-3">Actor / Role</th>
-                    <th className="pb-3">Action Event</th>
-                    <th className="pb-3">Target Entity</th>
-                    <th className="pb-3">Terminal Origin</th>
-                    <th className="pb-3 text-right">Integrity Status</th>
+                  <tr className="border-b border-slate-200">
+                    <th>Timestamp</th>
+                    <th>Actor / Role</th>
+                    <th>Action Event</th>
+                    <th>Target Entity</th>
+                    <th>Terminal Origin</th>
+                    <th className="text-right">Integrity Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {filteredLogs.map((log) => (
                     <tr key={log.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td data-label="Timestamp" className="py-3 font-mono text-slate-600">
+                      <td data-label="Timestamp" className="cell-nowrap font-mono text-slate-600">
                         {formatColomboDateTime(log.createdAt)}
                       </td>
-                      <td data-label="Actor / Role" className="py-3">
+                      <td data-label="Actor / Role">
                         <div className="font-semibold text-slate-900">
                           {log.actorFullName ?? log.actorUsername ?? 'System'}
                         </div>
@@ -198,22 +198,27 @@ export const AuditLogsPage: React.FC = () => {
                           </div>
                         )}
                       </td>
-                      <td data-label="Action Event" className="py-3">
+                      <td data-label="Action Event">
                         <span className="font-mono font-bold text-teal-800 text-[11px] bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
                           {log.action}
                         </span>
                       </td>
-                      <td data-label="Target Entity" className="py-3 text-slate-700">
+                      <td data-label="Target Entity" className="text-slate-700">
                         <span className="font-semibold">{log.entityName}</span>
-                        <div className="text-[11px] font-mono text-slate-500">{log.entityId}</div>
+                        <div
+                          className="max-w-[12rem] truncate text-[11px] font-mono text-slate-500"
+                          title={log.entityId ?? undefined}
+                        >
+                          {log.entityId}
+                        </div>
                       </td>
                       <td
                         data-label="Terminal Origin"
-                        className="py-3 text-[11px] text-slate-500 font-mono"
+                        className="text-[11px] text-slate-500 font-mono"
                       >
                         {log.ipAddress}
                       </td>
-                      <td data-label="Integrity Status" className="py-3 text-right">
+                      <td data-label="Integrity Status" className="text-right">
                         {isWarning(log.action) ? (
                           <span className="inline-flex items-center text-[10px] font-bold text-amber-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-300">
                             <AlertTriangle className="w-3 h-3 mr-1 text-amber-700" />
