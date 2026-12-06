@@ -1,8 +1,8 @@
 import React from 'react';
-import { DeliveryDto, DeliveryMode, DeliveryStatus } from '@lrms/shared';
+import { DeliveryDto, DeliveryStatus } from '@lrms/shared';
 import { Badge } from '../../../components/ui/badge.js';
 import { Button } from '../../../components/ui/button.js';
-import { Calendar, Clock, Edit2, CheckCircle2, Lock, AlertTriangle, UserCheck } from 'lucide-react';
+import { Clock, Edit2, CheckCircle2, Lock, AlertTriangle, UserCheck } from 'lucide-react';
 import { formatColomboDate, formatColomboDateTime } from '../../../lib/datetime.js';
 import { humanizeEnum } from '../../../lib/labels.js';
 

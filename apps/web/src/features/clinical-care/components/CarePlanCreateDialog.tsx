@@ -13,6 +13,7 @@ import { Label } from '../../../components/ui/label.js';
 import { AlertCircle, FilePlus2, Send } from 'lucide-react';
 import { clinicalCareApi } from '../../../services/clinical-care.api.js';
 import { colomboInputToIso } from '../../../lib/datetime.js';
+import { errorMessage } from '../../../services/api.js';
 
 interface CarePlanCreateDialogProps {
   admissionId: string;
@@ -56,10 +57,8 @@ export const CarePlanCreateDialog: React.FC<CarePlanCreateDialogProps> = ({
       });
       onCreated();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(
-        err.response?.data?.error?.message || err.message || 'Failed to create clinical care plan',
-      );
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Failed to create clinical care plan'));
     } finally {
       setLoading(false);
     }

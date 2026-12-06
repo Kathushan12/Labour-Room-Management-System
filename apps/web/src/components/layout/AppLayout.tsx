@@ -65,7 +65,6 @@ export const AppLayout: React.FC = () => {
             currentRole={currentRole}
             onMobileToggle={() => setMobileOpen(!mobileOpen)}
             liveState={liveState}
-            networkStatus={networkStatus}
           />
 
           {/* SAF-3: while offline every input on the screen is disabled. */}

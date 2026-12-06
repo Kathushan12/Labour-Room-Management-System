@@ -28,7 +28,7 @@ import { MaternalObservationForm } from './MaternalObservationForm.js';
 import { FetalObservationForm } from './FetalObservationForm.js';
 import { LabourAssessmentForm } from './LabourAssessmentForm.js';
 import { ContractionObservationForm } from './ContractionObservationForm.js';
-import { ObservationAmendmentDialog } from './ObservationAmendmentDialog.js';
+import { ObservationAmendmentDialog, type AmendableValues } from './ObservationAmendmentDialog.js';
 import { PartographView } from './PartographView.js';
 import { EscalationCreateDialog } from '../../clinical-care/components/EscalationCreateDialog.js';
 import { humanizeEnum } from '../../../lib/labels.js';
@@ -93,7 +93,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
   const [amendmentTarget, setAmendmentTarget] = useState<{
     id: string;
     type: ClinicalObservationType;
-    values: Record<string, any>;
+    values: AmendableValues;
   } | null>(null);
 
   // Escalation dialog states
@@ -131,11 +131,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
     loadData();
   }, [loadData]);
 
-  const handleOpenAmend = (
-    id: string,
-    type: ClinicalObservationType,
-    values: Record<string, any>,
-  ) => {
+  const handleOpenAmend = (id: string, type: ClinicalObservationType, values: AmendableValues) => {
     setAmendmentTarget({ id, type, values });
     setAmendmentOpen(true);
   };
@@ -181,24 +177,20 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
             <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
               Maternal Vitals
             </span>
-            <span className="text-sm font-bold text-slate-900">
-              {(summary as any)?.maternalCount ?? summary?.maternalObservations?.length ?? 0}
-            </span>
+            <span className="text-sm font-bold text-slate-900">{summary?.maternalCount ?? 0}</span>
           </div>
           <div className="text-center p-1.5">
             <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
               FHR Records
             </span>
-            <span className="text-sm font-bold text-indigo-700">
-              {(summary as any)?.fetalCount ?? summary?.fetalObservations?.length ?? 0}
-            </span>
+            <span className="text-sm font-bold text-indigo-700">{summary?.fetalCount ?? 0}</span>
           </div>
           <div className="text-center p-1.5">
             <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">
               Labour Checks
             </span>
             <span className="text-sm font-bold text-purple-700">
-              {(summary as any)?.labourAssessmentCount ?? summary?.labourAssessments?.length ?? 0}
+              {summary?.labourAssessmentCount ?? 0}
             </span>
           </div>
           <div className="text-center p-1.5">
@@ -214,7 +206,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
               Amendments
             </span>
             <span className="text-sm font-bold text-slate-800">
-              {(summary as any)?.amendmentsCount ?? summary?.amendments?.length ?? 0}
+              {summary?.amendments.length ?? 0}
             </span>
           </div>
         </div>
@@ -251,10 +243,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
           }`}
         >
           <HeartPulse className="w-3.5 h-3.5" />
-          <span>
-            Maternal Vitals (
-            {(summary as any)?.maternalCount ?? summary?.maternalObservations?.length ?? 0})
-          </span>
+          <span>Maternal Vitals ({summary?.maternalCount ?? 0})</span>
         </button>
 
         <button
@@ -270,10 +259,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
           }`}
         >
           <Activity className="w-3.5 h-3.5" />
-          <span>
-            Fetal Monitoring (
-            {(summary as any)?.fetalCount ?? summary?.fetalObservations?.length ?? 0})
-          </span>
+          <span>Fetal Monitoring ({summary?.fetalCount ?? 0})</span>
         </button>
 
         <button
@@ -289,10 +275,7 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
           }`}
         >
           <GitCommit className="w-3.5 h-3.5" />
-          <span>
-            Labour Progress (
-            {(summary as any)?.labourAssessmentCount ?? summary?.labourAssessments?.length ?? 0})
-          </span>
+          <span>Labour Progress ({summary?.labourAssessmentCount ?? 0})</span>
         </button>
 
         <button

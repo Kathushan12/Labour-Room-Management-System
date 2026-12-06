@@ -150,7 +150,7 @@ export class AnalyticsController {
         reportType: req.params.reportType || req.query.reportType,
       });
 
-      const userId = (req as any).user?.id || 'system-export';
+      const userId = req.user!.id;
       const ipAddress = req.ip || req.socket.remoteAddress;
 
       const result = await this.analyticsService.exportReport(query, userId, ipAddress);

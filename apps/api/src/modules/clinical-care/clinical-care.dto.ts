@@ -8,6 +8,7 @@ import {
   EmergencyOverrideDto,
   EmergencyResponseDto,
   SurgicalReviewDto,
+  UserRole,
   UserSummaryDto,
 } from '@lrms/shared';
 import {
@@ -28,7 +29,7 @@ export function toUserSummaryDto(user?: User | null): UserSummaryDto | undefined
     id: user.id,
     username: user.username,
     fullName: user.fullName,
-    role: user.role?.name as any,
+    role: user.role?.name as UserRole,
   };
 }
 

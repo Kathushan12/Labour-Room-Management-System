@@ -2,7 +2,7 @@ import React from 'react';
 import { ApgarAssessmentDto, ApgarMinute } from '@lrms/shared';
 import { Badge } from '../../../components/ui/badge.js';
 import { Button } from '../../../components/ui/button.js';
-import { AlertCircle, Award, CheckCircle, Clock } from 'lucide-react';
+import { Award } from 'lucide-react';
 import { formatColomboTime } from '../../../lib/datetime.js';
 import { humanizeEnum } from '../../../lib/labels.js';
 

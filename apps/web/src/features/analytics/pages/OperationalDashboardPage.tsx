@@ -14,7 +14,6 @@ import {
   AnalyticsFilterState,
 } from '../components/AnalyticsDateRangeFilter.js';
 import { AnalyticsKpiCard } from '../components/AnalyticsKpiCard.js';
-import { AnalyticsBarChart } from '../components/AnalyticsBarChart.js';
 import { AnalyticsDonutChart } from '../components/AnalyticsDonutChart.js';
 import { AnalyticsLoadingSkeleton, AnalyticsErrorAlert } from '../components/AnalyticsStates.js';
 import { PermissionGuard } from '../../../components/auth/PermissionGuard.js';
@@ -29,8 +28,8 @@ import {
   Download,
   Activity,
   ArrowRight,
-  ShieldCheck,
 } from 'lucide-react';
+import { errorMessage } from '../../../services/api.js';
 
 export const OperationalDashboardPage: React.FC = () => {
   const [filters, setFilters] = useState<AnalyticsFilterState>({
@@ -47,8 +46,8 @@ export const OperationalDashboardPage: React.FC = () => {
     try {
       const res = await analyticsApi.getExecutiveSummary(filters);
       setData(res);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load executive summary analytics');
+    } catch (err) {
+      setError(errorMessage(err, 'Failed to load executive summary analytics'));
     } finally {
       setIsLoading(false);
     }

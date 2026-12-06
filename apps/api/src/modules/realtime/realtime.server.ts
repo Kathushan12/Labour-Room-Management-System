@@ -49,7 +49,7 @@ export function initRealtimeServer(httpServer: HttpServer): SocketIOServer {
     // Handle room join requests
     socket.on(
       SocketEvent.JOIN_ROOM,
-      async (payload: { room: string }, callback?: (res: any) => void) => {
+      async (payload: { room: string }, callback?: (res: unknown) => void) => {
         try {
           const result = await handleRoomJoin(socket, payload.room);
           if (callback) callback(result);
@@ -62,7 +62,7 @@ export function initRealtimeServer(httpServer: HttpServer): SocketIOServer {
     // Handle room leave requests
     socket.on(
       SocketEvent.LEAVE_ROOM,
-      async (payload: { room: string }, callback?: (res: any) => void) => {
+      async (payload: { room: string }, callback?: (res: unknown) => void) => {
         try {
           const result = await handleRoomLeave(socket, payload.room);
           if (callback) callback(result);

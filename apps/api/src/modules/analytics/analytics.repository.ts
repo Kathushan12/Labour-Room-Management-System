@@ -1,26 +1,5 @@
 import { DataSource } from 'typeorm';
 import {
-  Admission,
-  Bed,
-  BedAllocationHistory,
-  BedCleaningRecord,
-  Delivery,
-  Newborn,
-  ApgarAssessment,
-  AlertRecipient,
-  EmergencyAlert,
-  ClinicalEscalation,
-  EmergencyResponse,
-  SurgicalReview,
-  NotificationOutbox,
-  User,
-  Role,
-  Shift,
-  ShiftStaffAssignment,
-  StaffWardAssignment,
-  PatientStaffAssignment,
-} from '../../database/entities/index.js';
-import {
   AdmissionAnalyticsDto,
   AlosAnalyticsDto,
   BedUtilizationAnalyticsDto,

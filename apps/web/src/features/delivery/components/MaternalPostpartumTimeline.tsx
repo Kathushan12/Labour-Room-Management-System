@@ -1,14 +1,8 @@
 import React from 'react';
-import {
-  LochiaAmount,
-  LochiaType,
-  MaternalReviewStatus,
-  PostpartumMaternalAssessmentDto,
-  UterineTone,
-} from '@lrms/shared';
+import { MaternalReviewStatus, PostpartumMaternalAssessmentDto, UterineTone } from '@lrms/shared';
 import { Badge } from '../../../components/ui/badge.js';
 import { Button } from '../../../components/ui/button.js';
-import { Activity, AlertTriangle, Clock, Heart, Plus, Thermometer, UserCheck } from 'lucide-react';
+import { Activity, Clock, Plus, UserCheck } from 'lucide-react';
 import { formatColomboDateTime } from '../../../lib/datetime.js';
 import { BLADDER_STATUS_LABELS } from './MaternalPostpartumModal.js';
 

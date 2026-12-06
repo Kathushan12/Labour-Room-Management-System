@@ -18,6 +18,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
+import { errorMessage } from '../../../services/api.js';
 
 interface ReportExportDialogProps {
   isOpen: boolean;
@@ -140,10 +141,10 @@ export const ReportExportDialog: React.FC<ReportExportDialogProps> = ({
           setStatusMessage(null);
         }
       }, 1800);
-    } catch (err: any) {
+    } catch (err) {
       setStatusMessage({
         type: 'error',
-        text: err.message || 'Failed to export report. Please try again.',
+        text: errorMessage(err, 'Failed to export report. Please try again.'),
       });
     } finally {
       setIsExporting(false);

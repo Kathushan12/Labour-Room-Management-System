@@ -11,7 +11,7 @@ import {
 import { Button } from '../../../components/ui/button.js';
 import { Input } from '../../../components/ui/input.js';
 import { Label } from '../../../components/ui/label.js';
-import { AlertCircle, Baby, CheckCircle2, Loader2 } from 'lucide-react';
+import { AlertCircle, Baby, Loader2 } from 'lucide-react';
 
 interface NewbornDischargeModalProps {
   open: boolean;
@@ -25,7 +25,6 @@ interface NewbornDischargeModalProps {
 export const NewbornDischargeModal: React.FC<NewbornDischargeModalProps> = ({
   open,
   onOpenChange,
-  newbornId,
   babyLabel,
   newbornReferenceId,
   onSubmit,

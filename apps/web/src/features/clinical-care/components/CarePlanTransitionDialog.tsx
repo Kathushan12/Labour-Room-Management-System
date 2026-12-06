@@ -13,6 +13,7 @@ import { AlertCircle, ArrowRightLeft, ShieldCheck } from 'lucide-react';
 import { CarePlanLifecycleState, UserRole } from '@lrms/shared';
 import { clinicalCareApi } from '../../../services/clinical-care.api.js';
 import { humanizeEnum } from '../../../lib/labels.js';
+import { errorMessage } from '../../../services/api.js';
 
 interface CarePlanTransitionDialogProps {
   admissionId: string;
@@ -108,10 +109,8 @@ export const CarePlanTransitionDialog: React.FC<CarePlanTransitionDialogProps> =
       });
       onTransitioned();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(
-        err.response?.data?.error?.message || err.message || 'Failed to transition care plan state',
-      );
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Failed to transition care plan state'));
     } finally {
       setLoading(false);
     }

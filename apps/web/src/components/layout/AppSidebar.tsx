@@ -17,7 +17,6 @@ import {
   Stethoscope,
   Clock,
   Baby,
-  FileSpreadsheet,
   KeyRound,
   X,
 } from 'lucide-react';

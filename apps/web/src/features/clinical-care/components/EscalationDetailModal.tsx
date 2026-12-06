@@ -12,21 +12,14 @@ import { Badge } from '../../../components/ui/badge.js';
 import { Input } from '../../../components/ui/input.js';
 import { Label } from '../../../components/ui/label.js';
 import { FieldError, errorProps } from '../../../components/ui/field-error.js';
-import {
-  AlertCircle,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  History,
-  ShieldCheck,
-  User,
-} from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, History } from 'lucide-react';
 import { ClinicalEscalationDto, EscalationStatus, UserRole } from '@lrms/shared';
 import { clinicalCareApi } from '../../../services/clinical-care.api.js';
 import { useAuth } from '../../../hooks/useAuth.js';
 import { AlertReceiptStepper } from '../../alerts/components/AlertReceiptStepper.js';
 import { formatColomboDateTime, formatColomboTime } from '../../../lib/datetime.js';
 import { humanizeEnum } from '../../../lib/labels.js';
+import { errorMessage } from '../../../services/api.js';
 
 interface EscalationDetailModalProps {
   admissionId: string;
@@ -79,8 +72,8 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
       });
       onUpdated();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.error?.message || err.message);
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Action failed. Please try again.'));
       setConfirmReverse(false);
     } finally {
       setLoading(false);
@@ -101,8 +94,8 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
       });
       onUpdated();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.error?.message || err.message);
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Action failed. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -119,8 +112,8 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
       });
       onUpdated();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.error?.message || err.message);
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Action failed. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -141,8 +134,8 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
       });
       onUpdated();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.error?.message || err.message);
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Action failed. Please try again.'));
     } finally {
       setLoading(false);
     }

@@ -20,6 +20,7 @@ import { PermissionGuard } from '../../../components/auth/PermissionGuard.js';
 import { ReportExportDialog } from '../components/ReportExportDialog.js';
 import { Baby, Scissors, HeartPulse, Download, Activity } from 'lucide-react';
 import { humanizeEnum } from '../../../lib/labels.js';
+import { errorMessage } from '../../../services/api.js';
 
 export const DeliveryAnalyticsPage: React.FC = () => {
   const [filters, setFilters] = useState<AnalyticsFilterState>({
@@ -36,8 +37,8 @@ export const DeliveryAnalyticsPage: React.FC = () => {
     try {
       const res = await analyticsApi.getDeliveryAnalytics(filters);
       setData(res);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load delivery analytics');
+    } catch (err) {
+      setError(errorMessage(err, 'Failed to load delivery analytics'));
     } finally {
       setIsLoading(false);
     }

@@ -14,6 +14,7 @@ import { AlertCircle, CheckSquare, Stethoscope } from 'lucide-react';
 import { CarePlanReviewOutcome } from '@lrms/shared';
 import { clinicalCareApi } from '../../../services/clinical-care.api.js';
 import { colomboInputToIso } from '../../../lib/datetime.js';
+import { errorMessage } from '../../../services/api.js';
 
 interface CarePlanReviewDialogProps {
   admissionId: string;
@@ -56,12 +57,8 @@ export const CarePlanReviewDialog: React.FC<CarePlanReviewDialogProps> = ({
       });
       onReviewed();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(
-        err.response?.data?.error?.message ||
-          err.message ||
-          'Failed to record clinical care plan review',
-      );
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Failed to record clinical care plan review'));
     } finally {
       setLoading(false);
     }

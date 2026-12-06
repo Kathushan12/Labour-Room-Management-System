@@ -12,6 +12,7 @@ import { Label } from '../../../components/ui/label.js';
 import { AlertCircle, Siren } from 'lucide-react';
 import { EmergencyResponseCategory } from '@lrms/shared';
 import { clinicalCareApi } from '../../../services/clinical-care.api.js';
+import { errorMessage } from '../../../services/api.js';
 
 interface EmergencyResponseDialogProps {
   admissionId: string;
@@ -54,12 +55,8 @@ export const EmergencyResponseDialog: React.FC<EmergencyResponseDialogProps> = (
       });
       onInitiated();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(
-        err.response?.data?.error?.message ||
-          err.message ||
-          'Failed to initiate emergency response',
-      );
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Failed to initiate emergency response'));
     } finally {
       setLoading(false);
     }

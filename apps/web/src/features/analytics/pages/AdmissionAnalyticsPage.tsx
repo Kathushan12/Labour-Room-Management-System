@@ -22,6 +22,7 @@ import { PermissionGuard } from '../../../components/auth/PermissionGuard.js';
 import { ReportExportDialog } from '../components/ReportExportDialog.js';
 import { Activity, UserCheck, ArrowRightLeft, UserMinus, Download } from 'lucide-react';
 import { humanizeEnum } from '../../../lib/labels.js';
+import { errorMessage } from '../../../services/api.js';
 
 export const AdmissionAnalyticsPage: React.FC = () => {
   const [filters, setFilters] = useState<AnalyticsFilterState>({
@@ -38,8 +39,8 @@ export const AdmissionAnalyticsPage: React.FC = () => {
     try {
       const res = await analyticsApi.getAdmissionAnalytics(filters);
       setData(res);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load admission analytics');
+    } catch (err) {
+      setError(errorMessage(err, 'Failed to load admission analytics'));
     } finally {
       setIsLoading(false);
     }

@@ -15,14 +15,16 @@ import { Label } from '../../../components/ui/label.js';
 import { AlertCircle, History, Loader2 } from 'lucide-react';
 import { humanizeEnum } from '../../../lib/labels.js';
 
+export type AmendableValues = Record<string, string | number | null | undefined>;
+
 interface ObservationAmendmentDialogProps {
   isOpen: boolean;
   onClose: () => void;
   admissionId?: string;
   observationId?: string;
   observationType: ClinicalObservationType;
-  currentValues?: Record<string, any>;
-  observation?: any;
+  currentValues?: AmendableValues;
+  observation?: AmendableValues & { id?: string; admissionId?: string };
   onSuccess: () => void;
 }
 
@@ -38,7 +40,7 @@ export const ObservationAmendmentDialog: React.FC<ObservationAmendmentDialogProp
 }) => {
   const [reason, setReason] = useState('');
   const initialData = currentValues || observation || {};
-  const [formValues, setFormValues] = useState<Record<string, any>>({ ...initialData });
+  const [formValues, setFormValues] = useState<AmendableValues>({ ...initialData });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -60,7 +62,7 @@ export const ObservationAmendmentDialog: React.FC<ObservationAmendmentDialogProp
     }
   };
 
-  const handleFieldChange = (key: string, value: any) => {
+  const handleFieldChange = (key: string, value: string | number | null) => {
     setFormValues((prev) => ({ ...prev, [key]: value }));
   };
 

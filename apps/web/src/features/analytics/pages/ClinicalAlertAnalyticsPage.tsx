@@ -14,7 +14,6 @@ import {
   AnalyticsFilterState,
 } from '../components/AnalyticsDateRangeFilter.js';
 import { AnalyticsKpiCard } from '../components/AnalyticsKpiCard.js';
-import { AnalyticsBarChart } from '../components/AnalyticsBarChart.js';
 import { AnalyticsDonutChart } from '../components/AnalyticsDonutChart.js';
 import { AnalyticsLoadingSkeleton, AnalyticsErrorAlert } from '../components/AnalyticsStates.js';
 import { PermissionGuard } from '../../../components/auth/PermissionGuard.js';
@@ -62,6 +61,7 @@ const RECEIPT_COLUMNS: ColumnDef<AlertReceiptReportRow>[] = [
   },
 ];
 import { BellRing, ShieldCheck, Clock, AlertTriangle, Download, Zap } from 'lucide-react';
+import { errorMessage } from '../../../services/api.js';
 
 export const ClinicalAlertAnalyticsPage: React.FC = () => {
   const [filters, setFilters] = useState<AnalyticsFilterState>({
@@ -86,8 +86,8 @@ export const ClinicalAlertAnalyticsPage: React.FC = () => {
     try {
       const res = await analyticsApi.getAlertAnalytics(filters);
       setData(res);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load clinical alert analytics');
+    } catch (err) {
+      setError(errorMessage(err, 'Failed to load clinical alert analytics'));
     } finally {
       setIsLoading(false);
     }

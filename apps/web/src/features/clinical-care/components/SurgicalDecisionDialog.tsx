@@ -12,6 +12,7 @@ import { Label } from '../../../components/ui/label.js';
 import { AlertCircle, FileCheck, Stethoscope } from 'lucide-react';
 import { CaesareanDecision } from '@lrms/shared';
 import { clinicalCareApi } from '../../../services/clinical-care.api.js';
+import { errorMessage } from '../../../services/api.js';
 
 interface SurgicalDecisionDialogProps {
   admissionId: string;
@@ -52,10 +53,8 @@ export const SurgicalDecisionDialog: React.FC<SurgicalDecisionDialogProps> = ({
       });
       onDecided();
       onClose();
-    } catch (err: any) {
-      setErrorMsg(
-        err.response?.data?.error?.message || err.message || 'Failed to record surgical decision',
-      );
+    } catch (err) {
+      setErrorMsg(errorMessage(err, 'Failed to record surgical decision'));
     } finally {
       setLoading(false);
     }

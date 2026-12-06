@@ -130,7 +130,11 @@ export const observationsApi = {
     observationType: ClinicalObservationType,
     amendmentReasonOrPayload:
       | string
-      | { amendmentReason: string; amendedValues?: Record<string, unknown>; [key: string]: any },
+      | {
+          amendmentReason: string;
+          amendedValues?: Record<string, unknown>;
+          [key: string]: unknown;
+        },
     maybeAmendedValues?: Record<string, unknown>,
   ): Promise<{
     amendment: ClinicalObservationAmendmentDto;

@@ -1,20 +1,6 @@
 import React, { useState } from 'react';
-import {
-  ClinicalEscalationDto,
-  EscalationCategory,
-  EscalationPriority,
-  EscalationStatus,
-} from '@lrms/shared';
-import {
-  AlertCircle,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  Eye,
-  Plus,
-  ShieldAlert,
-  UserCheck,
-} from 'lucide-react';
+import { ClinicalEscalationDto, EscalationPriority, EscalationStatus } from '@lrms/shared';
+import { AlertTriangle, CheckCircle2, Eye, Plus, UserCheck } from 'lucide-react';
 import { Button } from '../../../components/ui/button.js';
 import { Badge } from '../../../components/ui/badge.js';
 import { EscalationDetailModal } from './EscalationDetailModal.js';

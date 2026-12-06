@@ -13,6 +13,29 @@ import { emitToUser, emitToAdmission } from './realtime.server.js';
 import { logger } from '../../common/logging/logger.js';
 import { escalationAlertService } from '../clinical-care/escalation-alert.service.js';
 
+interface OutboxPayload {
+  priority?: NotificationPriority;
+  wardId?: string;
+  assignedRecipientUserId?: string;
+  recipientUserId?: string;
+  initiatedByUserId?: string;
+  title?: string;
+  safeMessage?: string;
+  clinicalIndication?: string;
+  reason?: string;
+  summary?: string;
+  expiresAt?: string;
+  category?: string;
+  referenceId?: string;
+  decision?: string;
+  deliveryReferenceId?: string;
+  newbornReferenceId?: string;
+  totalScore?: number;
+  assessmentMinute?: number;
+  clinicalReviewStatus?: string;
+  admissionId?: string;
+}
+
 export class NotificationDispatcherService {
   private timer: NodeJS.Timeout | null = null;
   private inFlightPromise: Promise<number> | null = null;
@@ -109,7 +132,7 @@ export class NotificationDispatcherService {
 
       for (const event of pendingEvents) {
         try {
-          const payload = event.eventPayload as Record<string, any>;
+          const payload = event.eventPayload as OutboxPayload;
           const priority: NotificationPriority = payload.priority || NotificationPriority.ROUTINE;
           const notificationType: NotificationType = event.eventType as NotificationType;
 
@@ -259,7 +282,7 @@ export class NotificationDispatcherService {
     return processedCount;
   }
 
-  private deriveTitle(type: NotificationType, payload: Record<string, any>): string {
+  private deriveTitle(type: NotificationType, payload: OutboxPayload): string {
     switch (type) {
       case NotificationType.EMERGENCY_RESPONSE_INITIATED:
         return `EMERGENCY: ${payload.category || 'Acute Obstetric Emergency'}`;

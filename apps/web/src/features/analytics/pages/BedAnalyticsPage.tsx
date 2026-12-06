@@ -14,14 +14,14 @@ import {
 } from '../components/AnalyticsDateRangeFilter.js';
 import { AnalyticsKpiCard } from '../components/AnalyticsKpiCard.js';
 import { AnalyticsBarChart } from '../components/AnalyticsBarChart.js';
-import { AnalyticsDonutChart } from '../components/AnalyticsDonutChart.js';
 import { AnalyticsDataTable, ColumnDef } from '../components/AnalyticsDataTable.js';
 import { AnalyticsLoadingSkeleton, AnalyticsErrorAlert } from '../components/AnalyticsStates.js';
 import { PermissionGuard } from '../../../components/auth/PermissionGuard.js';
 import { ReportExportDialog } from '../components/ReportExportDialog.js';
-import { BedDouble, Sparkles, CheckCircle2, Clock, Download } from 'lucide-react';
+import { BedDouble, Sparkles, CheckCircle2, Download } from 'lucide-react';
 import { Badge } from '../../../components/ui/badge.js';
 import { humanizeEnum } from '../../../lib/labels.js';
+import { errorMessage } from '../../../services/api.js';
 
 export const BedAnalyticsPage: React.FC = () => {
   const [filters, setFilters] = useState<AnalyticsFilterState>({
@@ -38,8 +38,8 @@ export const BedAnalyticsPage: React.FC = () => {
     try {
       const res = await analyticsApi.getBedAnalytics(filters);
       setData(res);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load bed utilization analytics');
+    } catch (err) {
+      setError(errorMessage(err, 'Failed to load bed utilization analytics'));
     } finally {
       setIsLoading(false);
     }
@@ -49,7 +49,7 @@ export const BedAnalyticsPage: React.FC = () => {
     loadData();
   }, [loadData]);
 
-  const bedColumns: ColumnDef<any>[] = [
+  const bedColumns: ColumnDef<BedUtilizationAnalyticsDto['bedUtilizationList'][number]>[] = [
     {
       key: 'bedNumber',
       header: 'Bed Number',

@@ -14,22 +14,9 @@ interface AppHeaderProps {
   currentRole: UserRole;
   onMobileToggle: () => void;
   liveState: LiveState;
-  networkStatus: {
-    browserOnline: boolean;
-    apiConnected: boolean;
-    dbReady: boolean;
-    dbLatencyMs: number | null;
-    loading: boolean;
-    refresh: () => void;
-  };
 }
 
-export const AppHeader: React.FC<AppHeaderProps> = ({
-  currentRole,
-  onMobileToggle,
-  liveState,
-  networkStatus,
-}) => {
+export const AppHeader: React.FC<AppHeaderProps> = ({ currentRole, onMobileToggle, liveState }) => {
   const { user, isAuthenticated, logout } = useAuth();
   const inRouter = useInRouterContext();
 

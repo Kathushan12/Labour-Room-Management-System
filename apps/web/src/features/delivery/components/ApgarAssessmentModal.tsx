@@ -12,7 +12,7 @@ import { Button } from '../../../components/ui/button.js';
 import { Input } from '../../../components/ui/input.js';
 import { Label } from '../../../components/ui/label.js';
 import { Badge } from '../../../components/ui/badge.js';
-import { AlertCircle, Award, CheckCircle2, Loader2 } from 'lucide-react';
+import { AlertCircle, Award, Loader2 } from 'lucide-react';
 import { formatColomboTime } from '../../../lib/datetime.js';
 import { humanizeEnum } from '../../../lib/labels.js';
 import { FieldError } from '../../../components/ui/field-error.js';
@@ -29,7 +29,6 @@ interface ApgarAssessmentModalProps {
 export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
   open,
   onOpenChange,
-  newbornId,
   babyLabel,
   existingAssessments = [],
   onSubmit,
