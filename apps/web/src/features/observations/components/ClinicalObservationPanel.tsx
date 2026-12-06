@@ -5,6 +5,7 @@ import {
   ObservationHighlight,
   PartographDto,
   Permission,
+  UserRole,
 } from '@lrms/shared';
 import { observationsApi } from '../../../services/observations.api.js';
 import { useAuth } from '../../../hooks/useAuth.js';
@@ -79,20 +80,26 @@ const HighlightBadges: React.FC<{ highlights: ObservationHighlight[] }> = ({ hig
 
 interface ClinicalObservationPanelProps {
   admissionId: string;
+  isActive?: boolean;
 }
 
 type TabType = 'partograph' | 'maternal' | 'fetal' | 'labour' | 'contractions' | 'history';
 
 export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> = ({
   admissionId,
+  isActive = true,
 }) => {
-  const { permissions } = useAuth();
+  const { permissions, role } = useAuth();
   const toast = useToast();
-  const canRecordBP = permissions.includes(Permission.OBSERVATIONS_RECORD_BP);
-  const canRecordFHR = permissions.includes(Permission.OBSERVATIONS_RECORD_FHR);
-  const canRecordLabour = permissions.includes(Permission.OBSERVATIONS_RECORD_LABOUR);
-  const canRecordContraction = permissions.includes(Permission.OBSERVATIONS_RECORD_CONTRACTION);
-  const canCorrect = permissions.includes(Permission.OBSERVATIONS_CORRECT);
+  // REQ-8.4: a closed admission takes no new entries; only a doctor may still correct one.
+  const canRecordBP = isActive && permissions.includes(Permission.OBSERVATIONS_RECORD_BP);
+  const canRecordFHR = isActive && permissions.includes(Permission.OBSERVATIONS_RECORD_FHR);
+  const canRecordLabour = isActive && permissions.includes(Permission.OBSERVATIONS_RECORD_LABOUR);
+  const canRecordContraction =
+    isActive && permissions.includes(Permission.OBSERVATIONS_RECORD_CONTRACTION);
+  const canEscalate = isActive && permissions.includes(Permission.ESCALATIONS_CREATE);
+  const canCorrect =
+    (isActive || role === UserRole.DOCTOR) && permissions.includes(Permission.OBSERVATIONS_CORRECT);
 
   const [activeTab, setActiveTab] = useState<TabType>('partograph');
   const [summary, setSummary] = useState<AdmissionObservationsSummaryDto | null>(null);
@@ -439,22 +446,24 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
                       </div>
 
                       <div className="flex items-center gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            handleOpenEscalate(
-                              obs.id,
-                              ClinicalObservationType.MATERNAL,
-                              `BP: ${obs.systolicBp}/${obs.diastolicBp} mmHg, Pulse: ${obs.pulseRateBpm} bpm`,
-                            )
-                          }
-                          className="text-xs text-rose-700 hover:bg-rose-50 h-7 px-2"
-                          data-testid="btn-escalate-maternal-obs"
-                        >
-                          <AlertTriangle className="w-3 h-3 mr-1" />
-                          Escalate
-                        </Button>
+                        {canEscalate && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() =>
+                              handleOpenEscalate(
+                                obs.id,
+                                ClinicalObservationType.MATERNAL,
+                                `BP: ${obs.systolicBp}/${obs.diastolicBp} mmHg, Pulse: ${obs.pulseRateBpm} bpm`,
+                              )
+                            }
+                            className="text-xs text-rose-700 hover:bg-rose-50 h-7 px-2"
+                            data-testid="btn-escalate-maternal-obs"
+                          >
+                            <AlertTriangle className="w-3 h-3 mr-1" />
+                            Escalate
+                          </Button>
+                        )}
                         {canCorrect && (
                           <Button
                             variant="ghost"
@@ -564,22 +573,24 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
                       </div>
 
                       <div className="flex items-center gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            handleOpenEscalate(
-                              obs.id,
-                              ClinicalObservationType.FETAL,
-                              `${obs.fetalHeartRateBpm != null ? `FHR: ${obs.fetalHeartRateBpm} bpm, ` : ''}Amniotic fluid: ${humanizeEnum(obs.liquorStatus) || 'not recorded'}`,
-                            )
-                          }
-                          className="text-xs text-rose-700 hover:bg-rose-50 h-7 px-2"
-                          data-testid="btn-escalate-fetal-obs"
-                        >
-                          <AlertTriangle className="w-3 h-3 mr-1" />
-                          Escalate
-                        </Button>
+                        {canEscalate && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() =>
+                              handleOpenEscalate(
+                                obs.id,
+                                ClinicalObservationType.FETAL,
+                                `${obs.fetalHeartRateBpm != null ? `FHR: ${obs.fetalHeartRateBpm} bpm, ` : ''}Amniotic fluid: ${humanizeEnum(obs.liquorStatus) || 'not recorded'}`,
+                              )
+                            }
+                            className="text-xs text-rose-700 hover:bg-rose-50 h-7 px-2"
+                            data-testid="btn-escalate-fetal-obs"
+                          >
+                            <AlertTriangle className="w-3 h-3 mr-1" />
+                            Escalate
+                          </Button>
+                        )}
                         {canCorrect && (
                           <Button
                             variant="ghost"
