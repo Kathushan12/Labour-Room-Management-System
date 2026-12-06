@@ -31,15 +31,15 @@ Result: **Pass**, **Partial** (works, with a stated limit) or **Open** (not done
 
 ## UR-2 Beds
 
-| Req | Requirement                                               | Built in                                                                                                                          | Tested by                       | Result                 |
-| --- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ---------------------- |
-| 2.1 | Admin adds beds with a unique code                        | `api/modules/beds/bed.service.ts`                                                                                                 | U `bed.service`                 | Pass                   |
-| 2.2 | One status: AVAILABLE, OCCUPIED, CLEANING, OUT_OF_SERVICE | `BedDisplayStatus` derived in `api/modules/beds/bed.dto.ts` (stored as functioning + occupancy, see `architecture.md` decision 3) | U `bed.service`, `ward.service` | Pass                   |
-| 2.3 | Admin sets and restores OUT_OF_SERVICE                    | `bed.service.ts`                                                                                                                  | U `bed.service`                 | Pass                   |
-| 2.4 | Occupied bed cannot go out of service or be removed       | `bed.service.ts`                                                                                                                  | U `bed.service`                 | Pass                   |
-| 2.5 | Nurse changes CLEANING to AVAILABLE                       | `bed.service.ts` cleaning start/complete                                                                                          | U `bed.service`; M              | Pass                   |
-| 2.6 | Board shows total, functioning, occupied, available       | `api/modules/wards/ward.service.ts` bed board                                                                                     | U `ward.service`; M             | Pass                   |
-| 2.7 | Bed changes reach open boards within 2 s                  | `bed:updated` socket event                                                                                                        | M (two browsers)                | Pass (not load tested) |
+| Req | Requirement                                               | Built in                                                                                                | Tested by                       | Result                 |
+| --- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------- | ---------------------- |
+| 2.1 | Admin adds beds with a unique code                        | `api/modules/beds/bed.service.ts`                                                                       | U `bed.service`                 | Pass                   |
+| 2.2 | One status: AVAILABLE, OCCUPIED, CLEANING, OUT_OF_SERVICE | `beds.status` (enum `lrms_bed_status`), `BedStatus` in `shared/enums`, see `architecture.md` decision 3 | U `bed.service`, `ward.service` | Pass                   |
+| 2.3 | Admin sets and restores OUT_OF_SERVICE                    | `bed.service.ts`                                                                                        | U `bed.service`                 | Pass                   |
+| 2.4 | Occupied bed cannot go out of service or be removed       | `bed.service.ts`                                                                                        | U `bed.service`                 | Pass                   |
+| 2.5 | Nurse changes CLEANING to AVAILABLE                       | `bed.service.ts` cleaning start/complete                                                                | U `bed.service`; M              | Pass                   |
+| 2.6 | Board shows total, functioning, occupied, available       | `api/modules/wards/ward.service.ts` bed board                                                           | U `ward.service`; M             | Pass                   |
+| 2.7 | Bed changes reach open boards within 2 s                  | `bed:updated` socket event                                                                              | M (two browsers)                | Pass (not load tested) |
 
 ## UR-3 Admission and triage
 

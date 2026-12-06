@@ -1,11 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  AdmissionStatus,
-  BedCleaningStatus,
-  BedFunctioningStatus,
-  BedOccupancyStatus,
-  UserRole,
-} from '@lrms/shared';
+import { AdmissionStatus, BedStatus, UserRole } from '@lrms/shared';
 import { createFakeManager, makeEntity, type FakeManager } from './helpers/fake-entity-manager.js';
 
 const mocks = vi.hoisted(() => ({
@@ -63,9 +57,7 @@ beforeEach(() => {
     id: 'bed-1',
     bedNumber: 'B-03',
     wardId: 'ward-18',
-    functioningStatus: BedFunctioningStatus.FUNCTIONING,
-    cleaningStatus: BedCleaningStatus.CLEAN,
-    occupancyStatus: BedOccupancyStatus.AVAILABLE,
+    status: BedStatus.AVAILABLE,
   });
   admission = makeEntity(Admission, {
     id: 'admission-1',
@@ -106,7 +98,7 @@ describe('allocateBed', () => {
       admissionId: 'admission-1',
       assignedByUserId: 'nurse-1',
     });
-    expect(bed.occupancyStatus).toBe(BedOccupancyStatus.OCCUPIED);
+    expect(bed.status).toBe(BedStatus.OCCUPIED);
     expect(tm.savedOf(AuditLog)[0]).toMatchObject({
       action: 'BED_ALLOCATED',
       ipAddress: '10.0.0.5',
@@ -121,14 +113,10 @@ describe('allocateBed', () => {
   });
 
   it.each([
-    [
-      'the bed is not clean',
-      () => (bed.cleaningStatus = BedCleaningStatus.CLEANING_REQUIRED),
-      'BED_NOT_CLEAN',
-    ],
+    ['the bed is not clean', () => (bed.status = BedStatus.CLEANING), 'BED_NOT_CLEAN'],
     [
       'the bed is out of service',
-      () => (bed.functioningStatus = BedFunctioningStatus.OUT_OF_SERVICE),
+      () => (bed.status = BedStatus.OUT_OF_SERVICE),
       'BED_OUT_OF_SERVICE',
     ],
     [
@@ -168,14 +156,12 @@ describe('moving and releasing a patient', () => {
   let current: BedAllocationHistory;
 
   beforeEach(() => {
-    bed.occupancyStatus = BedOccupancyStatus.OCCUPIED;
+    bed.status = BedStatus.OCCUPIED;
     target = makeEntity(Bed, {
       id: 'bed-2',
       bedNumber: 'B-04',
       wardId: 'ward-18',
-      functioningStatus: BedFunctioningStatus.FUNCTIONING,
-      cleaningStatus: BedCleaningStatus.CLEAN,
-      occupancyStatus: BedOccupancyStatus.AVAILABLE,
+      status: BedStatus.AVAILABLE,
     });
     current = makeEntity(BedAllocationHistory, {
       id: 'allocation-1',
@@ -207,11 +193,8 @@ describe('moving and releasing a patient', () => {
     expect(dto).toMatchObject({ bedId: 'bed-2', admissionId: 'admission-1' });
     expect(current.releasedAt).toBeInstanceOf(Date);
     expect(current.releaseReason).toBe('Closer to theatre');
-    expect(bed).toMatchObject({
-      occupancyStatus: BedOccupancyStatus.AVAILABLE,
-      cleaningStatus: BedCleaningStatus.CLEANING_REQUIRED,
-    });
-    expect(target.occupancyStatus).toBe(BedOccupancyStatus.OCCUPIED);
+    expect(bed.status).toBe(BedStatus.CLEANING);
+    expect(target.status).toBe(BedStatus.OCCUPIED);
     expect(tm.savedOf(AuditLog)[0]).toMatchObject({ action: 'BED_TRANSFERRED' });
     expect(mocks.assertCanAccessAdmission).toHaveBeenCalledWith(
       nurse,
@@ -223,16 +206,8 @@ describe('moving and releasing a patient', () => {
   });
 
   it.each([
-    [
-      'is not clean',
-      () => (target.cleaningStatus = BedCleaningStatus.IN_PROGRESS),
-      'BED_NOT_CLEAN',
-    ],
-    [
-      'is out of service',
-      () => (target.functioningStatus = BedFunctioningStatus.OUT_OF_SERVICE),
-      'BED_OUT_OF_SERVICE',
-    ],
+    ['is not clean', () => (target.status = BedStatus.CLEANING), 'BED_NOT_CLEAN'],
+    ['is out of service', () => (target.status = BedStatus.OUT_OF_SERVICE), 'BED_OUT_OF_SERVICE'],
     [
       'already has a patient',
       () => (activeForBed = makeEntity(BedAllocationHistory, { id: 'a-9' })),
@@ -245,7 +220,7 @@ describe('moving and releasing a patient', () => {
       arrange();
       await expect(transfer()).rejects.toMatchObject({ code });
       expect(current.releasedAt).toBeNull();
-      expect(bed.occupancyStatus).toBe(BedOccupancyStatus.OCCUPIED);
+      expect(bed.status).toBe(BedStatus.OCCUPIED);
     },
   );
 
@@ -260,10 +235,7 @@ describe('moving and releasing a patient', () => {
 
     expect(dto.releasedAt).not.toBeNull();
     expect(current.releaseReason).toBe('BED_RELEASED');
-    expect(bed).toMatchObject({
-      occupancyStatus: BedOccupancyStatus.AVAILABLE,
-      cleaningStatus: BedCleaningStatus.CLEANING_REQUIRED,
-    });
+    expect(bed.status).toBe(BedStatus.CLEANING);
     expect(tm.savedOf(AuditLog)[0]).toMatchObject({ action: 'BED_RELEASED' });
     expect(mocks.emitBedUpdated).toHaveBeenCalledWith('ward-18', 'bed-1');
   });

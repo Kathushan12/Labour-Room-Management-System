@@ -4,11 +4,8 @@ import { FilterBar } from '../../components/shared/FilterBar.js';
 import {
   AdmissionStatus,
   AdmissionSummaryDto,
-  BedCleaningStatus,
-  BedDisplayStatus,
   BedDto,
-  BedFunctioningStatus,
-  BedOccupancyStatus,
+  BedStatus,
   Permission,
   UserRole,
   WardDto,
@@ -96,9 +93,7 @@ export const BedBoardPage: React.FC = () => {
   // Maintenance Dialog State
   const [maintenanceOpen, setMaintenanceOpen] = useState(false);
   const [bedForMaintenance, setBedForMaintenance] = useState<BedDto | null>(null);
-  const [maintenanceStatus, setMaintenanceStatus] = useState<BedFunctioningStatus>(
-    BedFunctioningStatus.OUT_OF_SERVICE,
-  );
+  const [maintenanceOutOfService, setMaintenanceOutOfService] = useState(true);
   const [maintenanceReason, setMaintenanceReason] = useState<string>('');
 
   // Add Bed Dialog State (Admin)
@@ -179,23 +174,11 @@ export const BedBoardPage: React.FC = () => {
 
   // Dynamic KPI counts (never hardcoded)
   const totalBeds = beds.length;
-  const functioningBeds = beds.filter(
-    (b) => b.functioningStatus === BedFunctioningStatus.FUNCTIONING,
-  ).length;
-  const outOfServiceBeds = beds.filter(
-    (b) => b.functioningStatus === BedFunctioningStatus.OUT_OF_SERVICE,
-  ).length;
-  const occupiedBeds = beds.filter(
-    (b) =>
-      b.displayStatus === BedDisplayStatus.OCCUPIED ||
-      b.occupancyStatus === BedOccupancyStatus.OCCUPIED,
-  ).length;
-  const availableBeds = beds.filter((b) => b.displayStatus === BedDisplayStatus.AVAILABLE).length;
-  const cleaningBeds = beds.filter(
-    (b) =>
-      b.displayStatus === BedDisplayStatus.CLEANING ||
-      b.occupancyStatus === BedOccupancyStatus.CLEANING,
-  ).length;
+  const outOfServiceBeds = beds.filter((b) => b.status === BedStatus.OUT_OF_SERVICE).length;
+  const functioningBeds = totalBeds - outOfServiceBeds;
+  const occupiedBeds = beds.filter((b) => b.status === BedStatus.OCCUPIED).length;
+  const availableBeds = beds.filter((b) => b.status === BedStatus.AVAILABLE).length;
+  const cleaningBeds = beds.filter((b) => b.status === BedStatus.CLEANING).length;
 
   // Filtered beds
   const filteredBeds = useMemo(() => {
@@ -208,16 +191,7 @@ export const BedBoardPage: React.FC = () => {
         currentRef.toLowerCase().includes(search.toLowerCase()) ||
         patientName.toLowerCase().includes(search.toLowerCase());
 
-      let matchesFilter = true;
-      if (filter === 'AVAILABLE') {
-        matchesFilter = b.displayStatus === BedDisplayStatus.AVAILABLE;
-      } else if (filter === 'OCCUPIED') {
-        matchesFilter = b.displayStatus === BedDisplayStatus.OCCUPIED;
-      } else if (filter === 'CLEANING') {
-        matchesFilter = b.displayStatus === BedDisplayStatus.CLEANING;
-      } else if (filter === 'OUT_OF_SERVICE') {
-        matchesFilter = b.displayStatus === BedDisplayStatus.OUT_OF_SERVICE;
-      }
+      const matchesFilter = filter === 'ALL' || b.status === filter;
 
       return matchesSearch && matchesFilter;
     });
@@ -376,11 +350,7 @@ export const BedBoardPage: React.FC = () => {
   // Maintenance Toggle Action
   const handleOpenMaintenance = (bed: BedDto) => {
     setBedForMaintenance(bed);
-    setMaintenanceStatus(
-      bed.functioningStatus === BedFunctioningStatus.FUNCTIONING
-        ? BedFunctioningStatus.OUT_OF_SERVICE
-        : BedFunctioningStatus.FUNCTIONING,
-    );
+    setMaintenanceOutOfService(bed.status !== BedStatus.OUT_OF_SERVICE);
     setMaintenanceReason('');
     setActionError(null);
     setMaintenanceOpen(true);
@@ -393,7 +363,7 @@ export const BedBoardPage: React.FC = () => {
     setActionError(null);
     try {
       const res = await updateBedMaintenance(bedForMaintenance.id, {
-        functioningStatus: maintenanceStatus,
+        outOfService: maintenanceOutOfService,
         reason: maintenanceReason.trim() || undefined,
       });
       if (!res.success) {
@@ -402,9 +372,9 @@ export const BedBoardPage: React.FC = () => {
       }
       setMaintenanceOpen(false);
       toast.success(
-        maintenanceStatus === BedFunctioningStatus.FUNCTIONING
-          ? `Bed ${bedForMaintenance.bedNumber} is back in service.`
-          : `Bed ${bedForMaintenance.bedNumber} is out of service.`,
+        maintenanceOutOfService
+          ? `Bed ${bedForMaintenance.bedNumber} is out of service.`
+          : `Bed ${bedForMaintenance.bedNumber} is back in service.`,
       );
       if (activeWardId) await loadBedBoard(activeWardId);
     } catch {
@@ -440,12 +410,7 @@ export const BedBoardPage: React.FC = () => {
   // Available beds in ward for transfer destination
   const availableTransferBeds = useMemo(() => {
     if (!sourceBedForTransfer) return [];
-    return beds.filter(
-      (b) =>
-        b.id !== sourceBedForTransfer.id &&
-        b.functioningStatus === BedFunctioningStatus.FUNCTIONING &&
-        b.displayStatus === BedDisplayStatus.AVAILABLE,
-    );
+    return beds.filter((b) => b.id !== sourceBedForTransfer.id && b.status === BedStatus.AVAILABLE);
   }, [beds, sourceBedForTransfer]);
 
   // Active ward metadata
@@ -617,16 +582,11 @@ export const BedBoardPage: React.FC = () => {
           {/* Grid of Bed Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {filteredBeds.map((bed) => {
-              const isOutOfService =
-                bed.displayStatus === BedDisplayStatus.OUT_OF_SERVICE ||
-                bed.functioningStatus === BedFunctioningStatus.OUT_OF_SERVICE;
-              const isCleaning =
-                bed.displayStatus === BedDisplayStatus.CLEANING ||
-                bed.occupancyStatus === BedOccupancyStatus.CLEANING;
-              const isOccupied =
-                bed.displayStatus === BedDisplayStatus.OCCUPIED ||
-                bed.occupancyStatus === BedOccupancyStatus.OCCUPIED;
-              const isAvailable = bed.displayStatus === BedDisplayStatus.AVAILABLE;
+              const isOutOfService = bed.status === BedStatus.OUT_OF_SERVICE;
+              const isCleaning = bed.status === BedStatus.CLEANING;
+              const isOccupied = bed.status === BedStatus.OCCUPIED;
+              const isAvailable = bed.status === BedStatus.AVAILABLE;
+              const cleaningInProgress = isCleaning && bed.lastCleaning?.status === 'IN_PROGRESS';
 
               let cardBorder = 'border-slate-200 bg-white';
               if (isOutOfService) cardBorder = 'border-red-300 bg-red-50/30';
@@ -660,7 +620,7 @@ export const BedBoardPage: React.FC = () => {
                           {bed.bedNumber}
                         </h3>
                       </div>
-                      <BedStatusBadge displayStatus={bed.displayStatus} />
+                      <BedStatusBadge status={bed.status} />
                     </div>
 
                     <div className="mt-3 space-y-2 text-xs">
@@ -727,7 +687,7 @@ export const BedBoardPage: React.FC = () => {
                           <p className="text-[10px] text-amber-700 mt-0.5">
                             Discharge complete. Disinfection in progress.
                           </p>
-                          {bed.cleaningStatus === BedCleaningStatus.IN_PROGRESS && (
+                          {cleaningInProgress && (
                             <p className="text-[10px] font-medium text-amber-800 mt-1">
                               Cleaning in progress by ward staff
                             </p>
@@ -801,7 +761,7 @@ export const BedBoardPage: React.FC = () => {
 
                       {isCleaning && (
                         <>
-                          {bed.cleaningStatus === BedCleaningStatus.CLEANING_REQUIRED && (
+                          {!cleaningInProgress && (
                             <PermissionGuard permission={Permission.BEDS_CLEANING_START}>
                               <Button
                                 size="sm"
@@ -1209,13 +1169,19 @@ export const BedBoardPage: React.FC = () => {
                 id="maintenance-status-select"
                 aria-label="Target Operational State"
                 className="mt-1 w-full rounded-md border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800 shadow-sm focus:border-teal-500 focus:outline-none"
-                value={maintenanceStatus}
-                onChange={(e) => setMaintenanceStatus(e.target.value as BedFunctioningStatus)}
+                value={maintenanceOutOfService ? 'OUT_OF_SERVICE' : 'IN_SERVICE'}
+                onChange={(e) => setMaintenanceOutOfService(e.target.value === 'OUT_OF_SERVICE')}
               >
-                <option value={BedFunctioningStatus.OUT_OF_SERVICE}>
+                <option
+                  value="OUT_OF_SERVICE"
+                  disabled={bedForMaintenance?.status === BedStatus.OUT_OF_SERVICE}
+                >
                   OUT_OF_SERVICE — Defective / Maintenance Required
                 </option>
-                <option value={BedFunctioningStatus.FUNCTIONING}>
+                <option
+                  value="IN_SERVICE"
+                  disabled={bedForMaintenance?.status !== BedStatus.OUT_OF_SERVICE}
+                >
                   FUNCTIONING — Operational and Ready for Turnover
                 </option>
               </select>

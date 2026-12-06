@@ -10,7 +10,7 @@ import {
   Unique,
   Index,
 } from 'typeorm';
-import { BedFunctioningStatus, BedOccupancyStatus, BedCleaningStatus } from '@lrms/shared';
+import { BedStatus } from '@lrms/shared';
 import type { Ward } from './Ward.js';
 import type { BedStatusHistory } from './BedStatusHistory.js';
 import type { BedAllocationHistory } from './BedAllocationHistory.js';
@@ -28,32 +28,10 @@ export class Bed {
   @Column({ name: 'bed_number', type: 'varchar', length: 20 })
   bedNumber!: string;
 
-  @Column({
-    name: 'functioning_status',
-    type: 'varchar',
-    length: 30,
-    default: BedFunctioningStatus.FUNCTIONING,
-  })
-  @Index('idx_beds_functioning_status')
-  functioningStatus!: BedFunctioningStatus;
-
-  @Column({
-    name: 'occupancy_status',
-    type: 'varchar',
-    length: 30,
-    default: BedOccupancyStatus.AVAILABLE,
-  })
-  @Index('idx_beds_occupancy_status')
-  occupancyStatus!: BedOccupancyStatus;
-
-  @Column({
-    name: 'cleaning_status',
-    type: 'varchar',
-    length: 30,
-    default: BedCleaningStatus.CLEAN,
-  })
-  @Index('idx_beds_cleaning_status')
-  cleaningStatus!: BedCleaningStatus;
+  // Stored as the PostgreSQL enum lrms_bed_status (REQ-2.2).
+  @Column({ type: 'varchar', length: 30, default: BedStatus.AVAILABLE })
+  @Index('idx_beds_status')
+  status!: BedStatus;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;

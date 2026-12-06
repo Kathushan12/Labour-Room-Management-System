@@ -4,9 +4,8 @@ import {
   AdmissionDto,
   AdmissionStatus,
   BedAllocationHistoryDto,
-  BedDisplayStatus,
   BedDto,
-  BedFunctioningStatus,
+  BedStatus,
   Permission,
   RiskFlagDefinitionDto,
   RiskFlagKey,
@@ -180,13 +179,7 @@ export const AdmissionDetailPage: React.FC = () => {
     try {
       const res = await fetchBedsByWard(admission.wardId);
       if (res.success && res.data) {
-        setAvailableBeds(
-          res.data.items.filter(
-            (b) =>
-              b.functioningStatus === BedFunctioningStatus.FUNCTIONING &&
-              b.displayStatus === BedDisplayStatus.AVAILABLE,
-          ),
-        );
+        setAvailableBeds(res.data.items.filter((b) => b.status === BedStatus.AVAILABLE));
       }
     } catch {
       // Fallback
@@ -521,7 +514,7 @@ export const AdmissionDetailPage: React.FC = () => {
                         </span>
                       </div>
                     </div>
-                    <BedStatusBadge displayStatus={BedDisplayStatus.OCCUPIED} />
+                    <BedStatusBadge status={BedStatus.OCCUPIED} />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] pt-1 border-t border-teal-100 text-teal-900">

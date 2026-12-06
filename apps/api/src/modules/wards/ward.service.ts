@@ -1,10 +1,7 @@
 import {
   BedBoardSummaryDto,
-  BedCleaningStatus,
-  BedDisplayStatus,
   BedDto,
-  BedFunctioningStatus,
-  BedOccupancyStatus,
+  BedStatus,
   CreateWardRequest,
   UpdateWardRequest,
   WardDto,
@@ -219,27 +216,15 @@ export async function getWardBedBoard(
       relations: ['startedByUser', 'completedByUser'],
     });
 
-    // 3. Compute separated Display Status
-    // Priority: OUT_OF_SERVICE > OCCUPIED > CLEANING > AVAILABLE
-    let displayStatus: BedDisplayStatus;
-    if (bed.functioningStatus === BedFunctioningStatus.OUT_OF_SERVICE) {
-      displayStatus = BedDisplayStatus.OUT_OF_SERVICE;
+    // 3. An open allocation always counts as occupied
+    const status = activeAllocation ? BedStatus.OCCUPIED : bed.status;
+    if (status === BedStatus.OUT_OF_SERVICE) {
       outOfServiceCount++;
     } else {
       functioningCount++;
-      if (activeAllocation) {
-        displayStatus = BedDisplayStatus.OCCUPIED;
-        occupiedCount++;
-      } else if (
-        bed.cleaningStatus === BedCleaningStatus.CLEANING_REQUIRED ||
-        bed.cleaningStatus === BedCleaningStatus.IN_PROGRESS
-      ) {
-        displayStatus = BedDisplayStatus.CLEANING;
-        cleaningCount++;
-      } else {
-        displayStatus = BedDisplayStatus.AVAILABLE;
-        availableCount++;
-      }
+      if (status === BedStatus.OCCUPIED) occupiedCount++;
+      else if (status === BedStatus.CLEANING) cleaningCount++;
+      else availableCount++;
     }
 
     // Determine patient display name
@@ -295,10 +280,7 @@ export async function getWardBedBoard(
       wardCode: ward.code,
       wardName: ward.name,
       bedNumber: bed.bedNumber,
-      functioningStatus: bed.functioningStatus,
-      occupancyStatus: activeAllocation ? BedOccupancyStatus.OCCUPIED : bed.occupancyStatus,
-      cleaningStatus: bed.cleaningStatus,
-      displayStatus,
+      status,
       currentAllocation: activeAllocationDto,
       lastCleaning: lastCleaningDto,
       activeAlert: null,

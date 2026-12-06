@@ -1,11 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  BedCleaningStatus,
-  BedDisplayStatus,
-  BedFunctioningStatus,
-  BedOccupancyStatus,
-  UserRole,
-} from '@lrms/shared';
+import { BedStatus, UserRole } from '@lrms/shared';
 import { Ward } from '../../src/database/entities/Ward.js';
 import { Bed } from '../../src/database/entities/Bed.js';
 import { BedAllocationHistory } from '../../src/database/entities/BedAllocationHistory.js';
@@ -58,9 +52,7 @@ function bed(n: number, over: Partial<Bed> = {}): Bed {
     id: `bed-${n}`,
     wardId: WARD_ID,
     bedNumber: `BED-0${n}`,
-    functioningStatus: BedFunctioningStatus.FUNCTIONING,
-    occupancyStatus: BedOccupancyStatus.AVAILABLE,
-    cleaningStatus: BedCleaningStatus.CLEAN,
+    status: BedStatus.AVAILABLE,
     createdAt: created,
     updatedAt: created,
     ...over,
@@ -176,22 +168,22 @@ describe('bed board', () => {
   it('shows out of service first, then occupied, cleaning and available, with counts', async () => {
     setUpBoard(
       [
-        bed(1, { functioningStatus: BedFunctioningStatus.OUT_OF_SERVICE }),
+        bed(1, { status: BedStatus.OUT_OF_SERVICE }),
         bed(2),
-        bed(3, { cleaningStatus: BedCleaningStatus.CLEANING_REQUIRED }),
-        bed(4, { cleaningStatus: BedCleaningStatus.IN_PROGRESS }),
+        bed(3, { status: BedStatus.CLEANING }),
+        bed(4, { status: BedStatus.CLEANING }),
         bed(5),
       ],
       { 'bed-2': allocation('admission-1') },
     );
 
     const board = await getWardBedBoard(WARD_ID, admin);
-    expect(board.beds.map((b) => b.displayStatus)).toEqual([
-      BedDisplayStatus.OUT_OF_SERVICE,
-      BedDisplayStatus.OCCUPIED,
-      BedDisplayStatus.CLEANING,
-      BedDisplayStatus.CLEANING,
-      BedDisplayStatus.AVAILABLE,
+    expect(board.beds.map((b) => b.status)).toEqual([
+      BedStatus.OUT_OF_SERVICE,
+      BedStatus.OCCUPIED,
+      BedStatus.CLEANING,
+      BedStatus.CLEANING,
+      BedStatus.AVAILABLE,
     ]);
     expect(board).toMatchObject({
       registeredBedsCount: 5,
@@ -212,7 +204,7 @@ describe('bed board', () => {
       riskFlags: ['Hypertension'],
       assignedByUserName: 'Staff',
     });
-    expect(board.beds[0].occupancyStatus).toBe(BedOccupancyStatus.OCCUPIED);
+    expect(board.beds[0].status).toBe(BedStatus.OCCUPIED);
   });
 
   it('puts the open doctor alert on the bed of that patient', async () => {

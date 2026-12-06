@@ -1,12 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { PageHeader, StatCard, SectionCard } from '../../components/shared/HeadersAndCards.js';
 import { BedDouble, Users, UserPlus, ShieldAlert, FileBarChart2, Activity } from 'lucide-react';
-import {
-  AdmissionStatus,
-  BedBoardSummaryDto,
-  BedFunctioningStatus,
-  UserListItemDto,
-} from '@lrms/shared';
+import { AdmissionStatus, BedBoardSummaryDto, BedStatus, UserListItemDto } from '@lrms/shared';
 import { BedStatusBadge, RoleBadge } from '../../components/status/Badges.js';
 import { WardDutyStatusBanner } from './components/WardDutyStatusBanner.js';
 import { AlertTimeoutCard } from './components/AlertTimeoutCard.js';
@@ -134,14 +129,14 @@ export const AdminDashboard: React.FC = () => {
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-sm text-slate-900">{bed.bedNumber}</span>
-                    <BedStatusBadge displayStatus={bed.displayStatus} />
+                    <BedStatusBadge status={bed.status} />
                   </div>
                   <div className="mt-3 text-xs text-slate-500">
                     {bed.currentAllocation ? (
                       <span className="font-medium text-slate-800">
                         {bed.currentAllocation.admissionReferenceId}
                       </span>
-                    ) : bed.functioningStatus === BedFunctioningStatus.OUT_OF_SERVICE ? (
+                    ) : bed.status === BedStatus.OUT_OF_SERVICE ? (
                       <span className="text-red-700 font-medium">Under Maintenance</span>
                     ) : (
                       <span>Ready for intake</span>

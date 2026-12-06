@@ -1,12 +1,4 @@
-import {
-  BedFunctioningStatus,
-  BedOccupancyStatus,
-  BedCleaningStatus,
-  BedDisplayStatus,
-  AdmissionCategory,
-  CarePlanState,
-  AlertReceiptState,
-} from '../enums/index.js';
+import { BedStatus, AdmissionCategory, CarePlanState, AlertReceiptState } from '../enums/index.js';
 
 // Doctor alert summary for the ward board. No patient identifiers beyond the ref IDs.
 export interface BedActiveAlertDto {
@@ -55,10 +47,7 @@ export interface BedDto {
   wardCode?: string;
   wardName?: string;
   bedNumber: string;
-  functioningStatus: BedFunctioningStatus;
-  occupancyStatus: BedOccupancyStatus;
-  cleaningStatus: BedCleaningStatus;
-  displayStatus: BedDisplayStatus;
+  status: BedStatus;
   currentAllocation: BedActiveAllocationDto | null;
   lastCleaning: BedCleaningRecordDto | null;
   // Only populated by the ward bed board endpoint.
@@ -102,7 +91,7 @@ export interface CreateBedRequest {
 }
 
 export interface UpdateBedMaintenanceRequest {
-  functioningStatus: BedFunctioningStatus;
+  outOfService: boolean;
   reason?: string;
 }
 

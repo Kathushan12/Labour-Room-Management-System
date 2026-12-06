@@ -4,24 +4,7 @@ export enum UserRole {
   NURSE_STAFF = 'NURSE_STAFF',
 }
 
-export enum BedFunctioningStatus {
-  FUNCTIONING = 'FUNCTIONING',
-  OUT_OF_SERVICE = 'OUT_OF_SERVICE',
-}
-
-export enum BedOccupancyStatus {
-  AVAILABLE = 'AVAILABLE',
-  OCCUPIED = 'OCCUPIED',
-  CLEANING = 'CLEANING',
-}
-
-export enum BedCleaningStatus {
-  CLEAN = 'CLEAN',
-  CLEANING_REQUIRED = 'CLEANING_REQUIRED',
-  IN_PROGRESS = 'IN_PROGRESS',
-}
-
-export enum BedDisplayStatus {
+export enum BedStatus {
   AVAILABLE = 'AVAILABLE',
   OCCUPIED = 'OCCUPIED',
   CLEANING = 'CLEANING',

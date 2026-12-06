@@ -2,8 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AdmissionStatus,
   ApgarMinute,
-  BedCleaningStatus,
-  BedOccupancyStatus,
+  BedStatus,
   BirthOutcome,
   CarePlanState,
   CreateDeliveryInput,
@@ -433,8 +432,7 @@ describe('discharge', () => {
       id: 'bed-1',
       wardId: 'ward-1',
       bedNumber: 'BED-01',
-      occupancyStatus: BedOccupancyStatus.OCCUPIED,
-      cleaningStatus: BedCleaningStatus.CLEAN,
+      status: BedStatus.OCCUPIED,
     });
     tm.onFindOne(BedAllocationHistory, () => allocation).onFindOne(Bed, () => bed);
   });
@@ -448,10 +446,7 @@ describe('discharge', () => {
       releasedByUserId: nurse.id,
       releaseReason: 'MATERNAL_DISCHARGE',
     });
-    expect(bed).toMatchObject({
-      occupancyStatus: BedOccupancyStatus.AVAILABLE,
-      cleaningStatus: BedCleaningStatus.CLEANING_REQUIRED,
-    });
+    expect(bed.status).toBe(BedStatus.CLEANING);
     expect(mocks.changeCarePlanState).toHaveBeenCalledWith(
       tm,
       admission,

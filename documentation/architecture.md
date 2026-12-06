@@ -49,12 +49,12 @@ PostgreSQL 16 (encrypted personal details, audit log, sequences, check constrain
 
 1. **Monorepo with a shared package** so the API and web cannot disagree on enums and limits.
 2. **Server-issued time only**: devices' clocks are never trusted for clinical times.
-3. **Bed status (REQ-2.2)** is stored as two fields (functioning / out of service, and
-   available / occupied / cleaning) and returned to clients as the single SRS status
-   `AVAILABLE | OCCUPIED | CLEANING | OUT_OF_SERVICE`. This keeps "out of service" independent of
-   occupancy history and needs no data migration. Clients only ever see the single status.
+3. **Bed status (REQ-2.2)** is one column, `beds.status`, of the PostgreSQL enum
+   `AVAILABLE | OCCUPIED | CLEANING | OUT_OF_SERVICE`. Whether cleaning has started comes from the
+   open row in `bed_cleaning_records`; the state a bed was in before it went out of service comes
+   from `bed_status_history`, so a bed that still needed cleaning returns to `CLEANING`.
 4. **Coded values are enforced in the database.** The SRS values (care pathway, care plan state,
-   admission status, bed functioning and occupancy, escalation reason, delivery mode, amniotic
+   admission status, bed status, escalation reason, delivery mode, amniotic
    fluid) are PostgreSQL enum types; other coded fields use check constraints.
 5. **Reference numbers come from database sequences** so two people saving at the same moment
    never get the same number.

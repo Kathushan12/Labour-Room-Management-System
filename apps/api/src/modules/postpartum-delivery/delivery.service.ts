@@ -4,8 +4,7 @@ import {
   ApgarAssessmentDto,
   AuthorizeMaternalDischargeInput,
   AuthorizeNewbornDischargeInput,
-  BedCleaningStatus,
-  BedOccupancyStatus,
+  BedStatus,
   CarePlanState,
   CreateDeliveryInput,
   CreatePostpartumMaternalAssessmentInput,
@@ -924,8 +923,7 @@ export class DeliveryService {
           });
 
           if (lockedBed) {
-            lockedBed.occupancyStatus = BedOccupancyStatus.AVAILABLE;
-            lockedBed.cleaningStatus = BedCleaningStatus.CLEANING_REQUIRED;
+            lockedBed.status = BedStatus.CLEANING;
             lockedBed.updatedAt = now;
             await tm.save(lockedBed);
             releasedBed = lockedBed;

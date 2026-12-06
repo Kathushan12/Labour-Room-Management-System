@@ -73,6 +73,7 @@ import { Phase18EscalationReferenceSequence1796457631362 } from '../database/mig
 import { Phase19PushSubscriptions1796474438679 } from '../database/migrations/1796474438679-Phase19PushSubscriptions.js';
 import { Phase20ClinicalReferenceSequences1796526075311 } from '../database/migrations/1796526075311-Phase20ClinicalReferenceSequences.js';
 import { Phase21AlertTimeout1801796600000 } from '../database/migrations/1796600000000-Phase21AlertTimeout180.js';
+import { Phase22SingleBedStatus1801796700000 } from '../database/migrations/1801796700000-Phase22SingleBedStatus.js';
 
 export const entities = [
   Role,
@@ -147,6 +148,7 @@ export const migrations = [
   Phase19PushSubscriptions1796474438679,
   Phase20ClinicalReferenceSequences1796526075311,
   Phase21AlertTimeout1801796600000,
+  Phase22SingleBedStatus1801796700000,
 ];
 
 export const AppDataSource = new DataSource({

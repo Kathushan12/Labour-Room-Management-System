@@ -1,10 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  BedCleaningStatus,
-  BedFunctioningStatus,
-  BedOccupancyStatus,
-  UserRole,
-} from '@lrms/shared';
+import { BedStatus, UserRole } from '@lrms/shared';
 import { Bed } from '../../src/database/entities/Bed.js';
 import { Ward } from '../../src/database/entities/Ward.js';
 import { BedStatusHistory } from '../../src/database/entities/BedStatusHistory.js';
@@ -47,9 +42,7 @@ vi.mock('../../src/modules/beds/bed.dto.js', () => ({
   toBedDto: (bed: Bed, allocation: unknown, cleaning: unknown) => ({
     id: bed.id,
     bedNumber: bed.bedNumber,
-    occupancyStatus: bed.occupancyStatus,
-    cleaningStatus: bed.cleaningStatus,
-    functioningStatus: bed.functioningStatus,
+    status: bed.status,
     allocation,
     cleaning,
   }),
@@ -72,6 +65,7 @@ let bedCount: number;
 let duplicate: Bed | null;
 let allocation: BedAllocationHistory | null;
 let openCleaning: BedCleaningRecord | null;
+let lastRemoval: BedStatusHistory | null;
 
 function auditActions(): string[] {
   return tm.savedOf(AuditLog).map((a) => a.action);
@@ -84,14 +78,13 @@ beforeEach(() => {
     id: BED_ID,
     wardId: WARD_ID,
     bedNumber: 'BED-01',
-    functioningStatus: BedFunctioningStatus.FUNCTIONING,
-    occupancyStatus: BedOccupancyStatus.AVAILABLE,
-    cleaningStatus: BedCleaningStatus.CLEANING_REQUIRED,
+    status: BedStatus.CLEANING,
   });
   bedCount = 5;
   duplicate = null;
   allocation = null;
   openCleaning = null;
+  lastRemoval = null;
 
   tm = createFakeManager()
     .onFindOne(Ward, () => ward)
@@ -100,6 +93,7 @@ beforeEach(() => {
     )
     .onFindOne(BedAllocationHistory, () => allocation)
     .onFindOne(BedCleaningRecord, () => openCleaning)
+    .onFindOne(BedStatusHistory, () => lastRemoval)
     .onCount(Bed, () => bedCount);
   mocks.dataSource.transaction.mockImplementation(async (work: (m: FakeManager) => unknown) =>
     work(tm),
@@ -136,12 +130,11 @@ describe('adding a bed', () => {
 
     expect(dto).toMatchObject({
       bedNumber: 'BED-06',
-      functioningStatus: BedFunctioningStatus.FUNCTIONING,
-      occupancyStatus: BedOccupancyStatus.AVAILABLE,
-      cleaningStatus: BedCleaningStatus.CLEAN,
+      status: BedStatus.AVAILABLE,
     });
     expect(tm.savedOf(BedStatusHistory)[0]).toMatchObject({
-      previousFunctioningStatus: null,
+      previousStatus: null,
+      newStatus: BedStatus.AVAILABLE,
       reason: 'Initial bed registration',
     });
     expect(auditActions()).toEqual(['BED_REGISTERED']);
@@ -173,39 +166,68 @@ describe('adding a bed', () => {
 
 describe('out of service', () => {
   it('takes a free bed out of service and back, recording both', async () => {
+    bed!.status = BedStatus.AVAILABLE;
     await updateBedMaintenance(
       BED_ID,
-      { functioningStatus: BedFunctioningStatus.OUT_OF_SERVICE, reason: 'Broken rail' },
+      { outOfService: true, reason: 'Broken rail' },
       admin,
       null,
       null,
     );
-    expect(bed!.functioningStatus).toBe(BedFunctioningStatus.OUT_OF_SERVICE);
+    expect(bed!.status).toBe(BedStatus.OUT_OF_SERVICE);
+    lastRemoval = tm.savedOf(BedStatusHistory)[0];
 
     await updateBedMaintenance(
       BED_ID,
-      { functioningStatus: BedFunctioningStatus.FUNCTIONING, reason: 'Repaired' },
+      { outOfService: false, reason: 'Repaired' },
       admin,
       null,
       null,
     );
-    expect(bed!.functioningStatus).toBe(BedFunctioningStatus.FUNCTIONING);
+    expect(bed!.status).toBe(BedStatus.AVAILABLE);
     expect(auditActions()).toEqual(['BED_MARKED_OUT_OF_SERVICE', 'BED_RETURNED_TO_SERVICE']);
-    expect(tm.savedOf(BedStatusHistory).map((h) => h.reason)).toEqual(['Broken rail', 'Repaired']);
+    expect(tm.savedOf(BedStatusHistory)).toMatchObject([
+      {
+        previousStatus: BedStatus.AVAILABLE,
+        newStatus: BedStatus.OUT_OF_SERVICE,
+        reason: 'Broken rail',
+      },
+      {
+        previousStatus: BedStatus.OUT_OF_SERVICE,
+        newStatus: BedStatus.AVAILABLE,
+        reason: 'Repaired',
+      },
+    ]);
+  });
+
+  it('returns a bed that still needed cleaning to cleaning, not to available', async () => {
+    await updateBedMaintenance(BED_ID, { outOfService: true }, admin, null, null);
+    lastRemoval = tm.savedOf(BedStatusHistory)[0];
+    expect(lastRemoval.previousStatus).toBe(BedStatus.CLEANING);
+
+    await updateBedMaintenance(BED_ID, { outOfService: false }, admin, null, null);
+    expect(bed!.status).toBe(BedStatus.CLEANING);
+  });
+
+  it('refuses to repeat the current state, so the history keeps the state before removal', async () => {
+    await expect(
+      updateBedMaintenance(BED_ID, { outOfService: false }, admin, null, null),
+    ).rejects.toMatchObject({ code: 'BED_IN_SERVICE' });
+
+    bed!.status = BedStatus.OUT_OF_SERVICE;
+    await expect(
+      updateBedMaintenance(BED_ID, { outOfService: true }, admin, null, null),
+    ).rejects.toMatchObject({ code: 'BED_OUT_OF_SERVICE' });
+    expect(tm.save).not.toHaveBeenCalled();
   });
 
   it('refuses to take an occupied bed out of service', async () => {
+    bed!.status = BedStatus.OCCUPIED;
     allocation = makeEntity(BedAllocationHistory, { id: 'allocation-1', bedId: BED_ID });
     await expect(
-      updateBedMaintenance(
-        BED_ID,
-        { functioningStatus: BedFunctioningStatus.OUT_OF_SERVICE },
-        admin,
-        null,
-        null,
-      ),
+      updateBedMaintenance(BED_ID, { outOfService: true }, admin, null, null),
     ).rejects.toMatchObject({ code: 'BED_OCCUPIED_CONFLICT' });
-    expect(bed!.functioningStatus).toBe(BedFunctioningStatus.FUNCTIONING);
+    expect(bed!.status).toBe(BedStatus.OCCUPIED);
   });
 });
 
@@ -213,10 +235,7 @@ describe('cleaning', () => {
   it('starts cleaning a freed bed and opens a cleaning record', async () => {
     await startBedCleaning(BED_ID, 'Turnover', nurse, null, null);
 
-    expect(bed).toMatchObject({
-      cleaningStatus: BedCleaningStatus.IN_PROGRESS,
-      occupancyStatus: BedOccupancyStatus.CLEANING,
-    });
+    expect(bed!.status).toBe(BedStatus.CLEANING);
     expect(tm.savedOf(BedCleaningRecord)[0]).toMatchObject({
       startedByUserId: nurse.id,
       status: 'IN_PROGRESS',
@@ -226,13 +245,13 @@ describe('cleaning', () => {
   });
 
   it('refuses to start cleaning twice, on an occupied bed or out of service', async () => {
-    bed!.cleaningStatus = BedCleaningStatus.IN_PROGRESS;
+    openCleaning = makeEntity(BedCleaningRecord, { id: 'cleaning-1', status: 'IN_PROGRESS' });
     await expect(startBedCleaning(BED_ID, undefined, nurse, null, null)).rejects.toMatchObject({
       code: 'CLEANING_IN_PROGRESS',
     });
 
-    bed!.cleaningStatus = BedCleaningStatus.CLEANING_REQUIRED;
-    bed!.functioningStatus = BedFunctioningStatus.OUT_OF_SERVICE;
+    openCleaning = null;
+    bed!.status = BedStatus.OUT_OF_SERVICE;
     await expect(startBedCleaning(BED_ID, undefined, nurse, null, null)).rejects.toMatchObject({
       code: 'BED_OUT_OF_SERVICE',
     });
@@ -251,9 +270,6 @@ describe('cleaning', () => {
       status: 'IN_PROGRESS',
       notes: 'Turnover',
     });
-    bed!.cleaningStatus = BedCleaningStatus.IN_PROGRESS;
-    bed!.occupancyStatus = BedOccupancyStatus.CLEANING;
-
     await completeBedCleaning(BED_ID, 'Linen changed', nurse, null, null);
 
     expect(openCleaning).toMatchObject({
@@ -261,10 +277,7 @@ describe('cleaning', () => {
       completedByUserId: nurse.id,
       notes: 'Turnover; Linen changed',
     });
-    expect(bed).toMatchObject({
-      cleaningStatus: BedCleaningStatus.CLEAN,
-      occupancyStatus: BedOccupancyStatus.AVAILABLE,
-    });
+    expect(bed!.status).toBe(BedStatus.AVAILABLE);
     expect(auditActions()).toEqual(['BED_CLEANING_COMPLETED']);
   });
 
@@ -276,7 +289,15 @@ describe('cleaning', () => {
       status: 'COMPLETED',
       notes: 'Turnover cleaning completed',
     });
-    expect(bed!.occupancyStatus).toBe(BedOccupancyStatus.AVAILABLE);
+    expect(bed!.status).toBe(BedStatus.AVAILABLE);
+  });
+
+  it('refuses to mark a bed clean while it is out of service', async () => {
+    bed!.status = BedStatus.OUT_OF_SERVICE;
+    await expect(completeBedCleaning(BED_ID, undefined, nurse, null, null)).rejects.toMatchObject({
+      code: 'BED_OUT_OF_SERVICE',
+    });
+    expect(bed!.status).toBe(BedStatus.OUT_OF_SERVICE);
   });
 
   it('refuses to mark an occupied bed clean', async () => {

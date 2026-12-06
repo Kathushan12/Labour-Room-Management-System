@@ -180,6 +180,11 @@ All routes here need a signed-in user.
 | POST   | `/beds/:id/cleaning/complete` | BEDS_CLEANING_COMPLETE   |
 | GET    | `/beds/:id/cleaning-history`  | BEDS_VIEW                |
 
+Each bed has one `status`: `AVAILABLE`, `OCCUPIED`, `CLEANING` or `OUT_OF_SERVICE`. The
+maintenance body is `{ "outOfService": true | false, "reason"?: string }`. A bed restored to
+service goes back to `CLEANING` if it was waiting for cleaning when it was taken out, otherwise
+to `AVAILABLE`. Cleaning has started when `lastCleaning.status` is `IN_PROGRESS`.
+
 ## Bed allocation
 
 | Method | Path                             | Access        |

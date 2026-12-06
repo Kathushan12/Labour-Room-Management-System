@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AdmissionCategory,
-  BedDisplayStatus,
+  BedStatus,
   BedUnavailableDetails,
   CreateTriageResponse,
   Permission,
@@ -132,7 +132,7 @@ export const RapidTriageDialog: React.FC<RapidTriageDialogProps> = ({
         if (cancelled) return;
         setFreeBeds(
           (board.data?.beds ?? [])
-            .filter((b) => b.displayStatus === BedDisplayStatus.AVAILABLE)
+            .filter((b) => b.status === BedStatus.AVAILABLE)
             .map((b) => ({ id: b.id, label: b.bedNumber })),
         );
         setDoctors(

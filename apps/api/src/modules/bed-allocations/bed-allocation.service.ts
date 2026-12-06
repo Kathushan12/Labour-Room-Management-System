@@ -1,10 +1,4 @@
-import {
-  AdmissionStatus,
-  BedAllocationHistoryDto,
-  BedCleaningStatus,
-  BedFunctioningStatus,
-  BedOccupancyStatus,
-} from '@lrms/shared';
+import { AdmissionStatus, BedAllocationHistoryDto, BedStatus } from '@lrms/shared';
 import { AppDataSource } from '../../config/database.js';
 import { Bed } from '../../database/entities/Bed.js';
 import { Admission } from '../../database/entities/Admission.js';
@@ -80,16 +74,16 @@ export async function allocateBed(
       }
 
       // 4. Validate Bed operational condition and cleaning state
-      if (lockedBed.functioningStatus !== BedFunctioningStatus.FUNCTIONING) {
+      if (lockedBed.status === BedStatus.OUT_OF_SERVICE) {
         throw new ConflictError(
           `Bed '${lockedBed.bedNumber}' is currently marked OUT_OF_SERVICE for maintenance and cannot be allocated.`,
           'BED_OUT_OF_SERVICE',
         );
       }
 
-      if (lockedBed.cleaningStatus !== BedCleaningStatus.CLEAN) {
+      if (lockedBed.status === BedStatus.CLEANING) {
         throw new ConflictError(
-          `Bed '${lockedBed.bedNumber}' currently has cleaning status '${lockedBed.cleaningStatus}'. Beds must be cleaned and certified CLEAN before allocating a patient.`,
+          `Bed '${lockedBed.bedNumber}' is waiting for cleaning. Mark it clean before allocating a patient.`,
           'BED_NOT_CLEAN',
         );
       }
@@ -98,7 +92,7 @@ export async function allocateBed(
       const existingBedAlloc = await tm.findOne(BedAllocationHistory, {
         where: { bedId, releasedAt: IsNull() },
       });
-      if (existingBedAlloc) {
+      if (existingBedAlloc || lockedBed.status === BedStatus.OCCUPIED) {
         throw new ConflictError(
           `Bed '${lockedBed.bedNumber}' is already allocated to another active patient.`,
           'BED_ALREADY_OCCUPIED',
@@ -116,8 +110,8 @@ export async function allocateBed(
       });
       await tm.save(allocation);
 
-      // 7. Update Bed occupancy status
-      lockedBed.occupancyStatus = BedOccupancyStatus.OCCUPIED;
+      // 7. Update Bed status
+      lockedBed.status = BedStatus.OCCUPIED;
       lockedBed.updatedAt = now;
       await tm.save(lockedBed);
 
@@ -258,16 +252,16 @@ export async function transferBed(
         );
       }
 
-      if (targetBed.functioningStatus !== BedFunctioningStatus.FUNCTIONING) {
+      if (targetBed.status === BedStatus.OUT_OF_SERVICE) {
         throw new ConflictError(
           `Destination bed '${targetBed.bedNumber}' is OUT_OF_SERVICE and cannot accept transfers.`,
           'BED_OUT_OF_SERVICE',
         );
       }
 
-      if (targetBed.cleaningStatus !== BedCleaningStatus.CLEAN) {
+      if (targetBed.status === BedStatus.CLEANING) {
         throw new ConflictError(
-          `Destination bed '${targetBed.bedNumber}' is not CLEAN (current status: '${targetBed.cleaningStatus}').`,
+          `Destination bed '${targetBed.bedNumber}' is waiting for cleaning.`,
           'BED_NOT_CLEAN',
         );
       }
@@ -275,7 +269,7 @@ export async function transferBed(
       const activeTargetAlloc = await tm.findOne(BedAllocationHistory, {
         where: { bedId: targetBedId, releasedAt: IsNull() },
       });
-      if (activeTargetAlloc) {
+      if (activeTargetAlloc || targetBed.status === BedStatus.OCCUPIED) {
         throw new ConflictError(
           `Destination bed '${targetBed.bedNumber}' is already occupied.`,
           'BED_ALREADY_OCCUPIED',
@@ -290,9 +284,8 @@ export async function transferBed(
       currentAllocation.releaseReason = reason || 'BED_TRANSFER';
       await tm.save(currentAllocation);
 
-      // 5. Update source bed: set occupancy AVAILABLE and cleaningStatus CLEANING_REQUIRED
-      sourceBed.occupancyStatus = BedOccupancyStatus.AVAILABLE;
-      sourceBed.cleaningStatus = BedCleaningStatus.CLEANING_REQUIRED;
+      // 5. Source bed needs cleaning before the next patient
+      sourceBed.status = BedStatus.CLEANING;
       sourceBed.updatedAt = now;
       await tm.save(sourceBed);
 
@@ -306,8 +299,8 @@ export async function transferBed(
       });
       await tm.save(createdTargetAlloc);
 
-      // 7. Update target bed: set occupancy OCCUPIED
-      targetBed.occupancyStatus = BedOccupancyStatus.OCCUPIED;
+      // 7. Update target bed
+      targetBed.status = BedStatus.OCCUPIED;
       targetBed.updatedAt = now;
       await tm.save(targetBed);
 
@@ -395,8 +388,7 @@ export async function releaseBed(
     await tm.save(allocation);
 
     if (lockedBed) {
-      lockedBed.occupancyStatus = BedOccupancyStatus.AVAILABLE;
-      lockedBed.cleaningStatus = BedCleaningStatus.CLEANING_REQUIRED;
+      lockedBed.status = BedStatus.CLEANING;
       lockedBed.updatedAt = now;
       await tm.save(lockedBed);
       allocation.bed = lockedBed;

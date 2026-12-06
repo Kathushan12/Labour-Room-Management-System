@@ -320,7 +320,7 @@ export const NurseDashboard: React.FC = () => {
                       {bed.currentAllocation?.admissionReferenceId || 'No active patient'}
                     </div>
                   </div>
-                  <BedStatusBadge displayStatus={bed.displayStatus} />
+                  <BedStatusBadge status={bed.status} />
                 </div>
               ))}
             </div>

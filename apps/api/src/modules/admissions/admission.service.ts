@@ -1,9 +1,7 @@
 import { EntityManager, In, IsNull } from 'typeorm';
 import {
   AdmissionCategory,
-  BedCleaningStatus,
-  BedFunctioningStatus,
-  BedOccupancyStatus,
+  BedStatus,
   BedUnavailableDetails,
   AdmissionDto,
   AdmissionStatus,
@@ -249,9 +247,7 @@ export async function performRapidTriage(
         throw new BadRequestError('Selected bed does not exist', 'BED_NOT_FOUND');
       }
       const bedTaken =
-        lockedBed.functioningStatus !== BedFunctioningStatus.FUNCTIONING ||
-        lockedBed.occupancyStatus !== BedOccupancyStatus.AVAILABLE ||
-        lockedBed.cleaningStatus !== BedCleaningStatus.CLEAN ||
+        lockedBed.status !== BedStatus.AVAILABLE ||
         (await tm.count(BedAllocationHistory, {
           where: { bedId: lockedBed.id, releasedAt: IsNull() },
         })) > 0;
@@ -363,7 +359,7 @@ export async function performRapidTriage(
           assignedAt: now,
         }),
       );
-      lockedBed.occupancyStatus = BedOccupancyStatus.OCCUPIED;
+      lockedBed.status = BedStatus.OCCUPIED;
       lockedBed.updatedAt = now;
       await tm.save(lockedBed);
       await tm.save(
@@ -573,9 +569,7 @@ async function bedUnavailableError(tm: EntityManager, bed: Bed): Promise<Conflic
   const free = await tm
     .createQueryBuilder(Bed, 'b')
     .where('b.wardId = :wardId', { wardId: bed.wardId })
-    .andWhere('b.functioningStatus = :f', { f: BedFunctioningStatus.FUNCTIONING })
-    .andWhere('b.occupancyStatus = :o', { o: BedOccupancyStatus.AVAILABLE })
-    .andWhere('b.cleaningStatus = :c', { c: BedCleaningStatus.CLEAN })
+    .andWhere('b.status = :s', { s: BedStatus.AVAILABLE })
     .andWhere(
       'NOT EXISTS (SELECT 1 FROM bed_allocation_history h WHERE h.bed_id = b.id AND h.released_at IS NULL)',
     )
