@@ -229,11 +229,11 @@ export const AdmissionStaffResponsibilityCard: React.FC<Props> = ({
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
         {/* Attending Doctor Card */}
         <div className="p-3.5 rounded-lg border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div className="flex items-center space-x-1.5 text-xs font-semibold text-slate-700">
                 <Stethoscope className="w-4 h-4 text-teal-700" />
                 <span>Attending Doctor</span>
@@ -300,7 +300,7 @@ export const AdmissionStaffResponsibilityCard: React.FC<Props> = ({
         {/* Primary Nurse Card */}
         <div className="p-3.5 rounded-lg border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div className="flex items-center space-x-1.5 text-xs font-semibold text-slate-700">
                 <UserCheck className="w-4 h-4 text-teal-700" />
                 <span>Primary Nurse / Midwife</span>
