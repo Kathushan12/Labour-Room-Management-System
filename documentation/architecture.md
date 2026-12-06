@@ -44,6 +44,9 @@ PostgreSQL 16 (encrypted personal details, audit log, sequences, check constrain
    user). Events: `alert:new`, `alert:state`, `alert:receipt`, `bed:updated`, `notification:*`.
 9. Notifications are written to an outbox table in the same transaction and sent by a worker, so a
    crash cannot lose them.
+10. Run **one API instance per database**. Socket.IO rooms live in that process's memory; a second
+    instance on the same database can take an alert from the outbox and send it to its own
+    (empty) sockets. Scaling out would need a Socket.IO adapter (for example Redis) first.
 
 ## Design decisions
 

@@ -5,12 +5,18 @@ PowerShell; on Linux use the same commands in a shell.
 
 ## Start and stop
 
-| Task                    | How                                                                                  |
-| ----------------------- | ------------------------------------------------------------------------------------ |
-| Start database (Docker) | `docker compose up -d`                                                               |
-| Start API               | `pnpm --filter @lrms/api start` (or the service manager: `systemctl start lrms-api`) |
-| Stop API                | stop the service, or Ctrl+C in its window                                            |
-| Web app                 | static files; served by the reverse proxy, nothing to start                          |
+| Task                       | How                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------ |
+| Start database (Docker)    | `docker compose up -d` (container `lrms-postgres-dev`, port 5433 on this PC only)    |
+| Check database             | `docker compose ps` shows `healthy`                                                  |
+| Start API (server)         | `pnpm --filter @lrms/api start` (or the service manager: `systemctl start lrms-api`) |
+| Start API and web (laptop) | `pnpm run dev` (web on 5173, API on 4000)                                            |
+| Stop API                   | stop the service (`systemctl stop lrms-api`), or Ctrl+C in its window                |
+| Stop database              | `docker compose stop` (data is kept in the `lrms_postgres_dev_data` volume)          |
+| Web app                    | static files (`apps/web/dist`); served by the reverse proxy, nothing to start        |
+
+Order: database first, then API, then web. Stop in the reverse order. Never run
+`docker compose down -v`: `-v` deletes the database volume.
 
 Stopping the API stops alerts. Tell the ward first and switch to the paper procedure
 (`downtime-procedure.md`).
@@ -33,21 +39,53 @@ details are redacted. Keep logs for 30 days (confirm with the hospital). Useful 
 
 ## Backups and restore
 
-Daily backup (keep 30 days; copy off the server; encrypt the copy):
+Scripts (PowerShell, repository root): `scripts/db-backup.ps1` and `scripts/db-restore.ps1`. They
+run `pg_dump`/`pg_restore` inside the database container, so nothing else needs installing.
+Backups are written to `backups/` (git-ignored: they contain patient data).
+
+**Daily backup** (schedule it with Task Scheduler; keep 30 days; copy each file off the server
+and encrypt the copy):
 
 ```powershell
-docker exec lrms-postgres-dev pg_dump -U postgres -Fc lrms > lrms-$(Get-Date -Format yyyyMMdd).dump
+powershell -NoProfile -File scripts/db-backup.ps1 -Database lrms_dev -KeepDays 30
 ```
 
-Restore into an empty database (test this every month on a spare database, never on the live one
-unless recovering):
+The script dumps in custom format (`-Fc`), checks that `pg_restore` can read the file, and deletes
+backups of that database older than `-KeepDays`.
+
+**Monthly restore drill** (never into the live database). Restores into a new empty database,
+compares the row count of every table with the source, then drops the copy:
 
 ```powershell
-docker exec -i lrms-postgres-dev pg_restore -U postgres -d lrms_restore --no-owner < lrms-20261206.dump
+powershell -NoProfile -File scripts/db-restore.ps1 -File backups\lrms_dev-20261206-182304.dump `
+  -Database lrms_restore_check -CompareWith lrms_dev -DropAfter
 ```
+
+It exits with code 1 if any count differs. Run it straight after the backup: the live database
+keeps changing (sign-ins, audit entries), so later counts drift. Drill on 6 December 2026: 49
+tables and 13,292 rows restored, all counts matched.
+
+**Recovering after data loss:** stop the API, restore the latest good backup into an empty
+database (for example `lrms_recovered`, without `-CompareWith`), point `DATABASE_URL` at it, run
+the migrations (below), start the API and check `/health/ready`. The restore script refuses a
+database that already has tables, so it cannot overwrite data.
 
 A backup is useless without `LRMS_ENCRYPTION_KEY` and `LRMS_HMAC_KEY`; keep those separately.
 Target (to agree with the hospital): lose at most 24 hours of data, restore within 4 hours.
+
+## Migrations
+
+Schema changes ship as TypeORM migrations in `apps/api/src/database/migrations`.
+
+1. Back up the database (above).
+2. `pnpm --filter @lrms/shared build`
+3. `pnpm --filter @lrms/api db:migrate` (uses `DATABASE_URL`; prints each migration applied, or
+   "No pending migrations").
+4. Start the API and check `/api/v1/health/ready`.
+
+Migrations run in one transaction, so a failed migration leaves the schema unchanged. Never run
+`db:seed:demo` or `db:seed:demo-admissions` on a hospital database: they reset demo passwords and
+add made-up patients.
 
 ## Accounts
 
@@ -60,12 +98,33 @@ Target (to agree with the hospital): lose at most 24 hours of data, restore with
 
 ## Rotating secrets
 
+Secrets live only in the server's environment (`.env` or the service manager), never in the
+repository. After any change, restart the API and run the health checks.
+
 | Secret                                 | How                                                                                                          | Effect                                 |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
 | Database password                      | change in PostgreSQL and in `DATABASE_URL`, restart API                                                      | none for users                         |
 | `CSRF_SECRET`, JWT keys                | change in the environment, restart API                                                                       | everyone signs in again                |
 | VAPID keys                             | new pair, restart API                                                                                        | doctors must allow notifications again |
 | `LRMS_ENCRYPTION_KEY`, `LRMS_HMAC_KEY` | do not change on a live system without a re-encryption plan; stored personal details would become unreadable | —                                      |
+
+## Access from phones (Tailscale)
+
+Phones reach the laptop or server through Tailscale Serve, which gives one fixed HTTPS address
+with a real certificate, visible only to devices signed in to the same tailnet.
+
+| Task                 | How                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| First set-up         | Tailscale on the PC and each phone, same tailnet; MagicDNS and HTTPS Certificates on |
+| Serve the web app    | `pnpm run tailscale:serve` (prints `https://<pc>.<tailnet>.ts.net`)                  |
+| Check                | `tailscale serve status`                                                             |
+| Stop serving         | `tailscale serve reset`                                                              |
+| Remove a lost phone  | Tailscale admin console → Machines → remove the device; deactivate the user in LRMS  |
+| Add a doctor's phone | invite the user to the tailnet; they sign in to Tailscale, then open the address     |
+
+Only port 5173 (the web server) is served; `/api` and `/socket.io` go through it, so the API and
+database are never exposed. Locked-phone alerts need this HTTPS address (or another trusted HTTPS
+host).
 
 ## Common faults
 
