@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { pinoHttp } from 'pino-http';
 import { webOriginCors } from './common/web-origin.js';
+import { env } from './config/env.js';
 import { logger } from './common/logging/logger.js';
 import { requestIdMiddleware } from './common/middleware/request-id.js';
 import { errorHandler, notFoundHandler } from './common/middleware/error-handler.js';
@@ -26,6 +27,14 @@ import { pushRoutes } from './modules/push/push.routes.js';
 
 export function createApp(): Express {
   const app = express();
+
+  // Behind a reverse proxy, client IPs (lockout, audit) come from X-Forwarded-For only when trusted.
+  if (env.TRUST_PROXY) {
+    app.set(
+      'trust proxy',
+      /^\d+$/.test(env.TRUST_PROXY) ? Number(env.TRUST_PROXY) : env.TRUST_PROXY,
+    );
+  }
 
   // Basic security headers
   app.use(helmet());

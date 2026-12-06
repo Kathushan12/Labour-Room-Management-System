@@ -147,6 +147,7 @@ const baseEnvSchema = z
       .min(32, 'CSRF_SECRET must be at least 32 characters')
       .default(DEV_DEFAULT_CSRF_SECRET),
     COOKIE_SECURE: z.enum(['true', 'false']).optional(),
+    TRUST_PROXY: optionalTrimmed,
     VAPID_PUBLIC_KEY: optionalTrimmed,
     VAPID_PRIVATE_KEY: optionalTrimmed,
     VAPID_SUBJECT: optionalTrimmed,
