@@ -280,9 +280,10 @@ pnpm run test
 pnpm run build
 ```
 
-API unit tests use Vitest and live in `apps/api/tests/unit/`. So far they cover the admission and
-escalation services. For a coverage report of the service layer (text summary, plus HTML and lcov
-in `apps/api/coverage/`):
+API unit tests use Vitest and live in `apps/api/tests/unit/` (280 tests in 21 files). They cover
+admission and triage, risk flags, bed allocation, escalation and doctor alerts, emergency access,
+patient access rules, role permissions, account lockout, request validation and web push. For a
+coverage report of the service layer (text summary, plus HTML and lcov in `apps/api/coverage/`):
 
 ```powershell
 pnpm --filter @lrms/api test:coverage
@@ -291,8 +292,8 @@ pnpm --filter @lrms/api test:coverage
 The browser checks in `apps/web/e2e/` (phone layout and usability) need Playwright installed
 separately; see the comment at the top of each script.
 
-Tests for the other services are still being added. The SRS target is at least 70% coverage of the
-service layer.
+Service-layer line coverage is about 29% (6 December 2026). The SRS target is at least 70%; the
+bed, ward, shift, user, observation and delivery services have no unit tests yet.
 
 ## Security and privacy
 
@@ -324,7 +325,9 @@ All nine SRS feature groups are implemented. Work in progress before any pilot:
 - More automated tests (other services, API integration, browser flows) toward the SRS coverage
   target.
 - Bed status stored as one value (SRS REQ-2.2) and remaining status columns as PostgreSQL enums.
-- Remaining dependency security updates (SRS SEC-9).
+- Remaining dependency security updates (SRS SEC-9). `pnpm audit` reports no high or critical
+  issues; the remaining moderate ones are in the test runner and in file-matching libraries
+  that run at start-up, not in request handling.
 - API collection for the REST endpoints.
 - Hosting with HTTPS, daily backups and a tested restore.
 - Hospital approval, clinical safety review and user acceptance testing with Ward 18 staff.
