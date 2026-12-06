@@ -34,7 +34,7 @@ Each requirement and the test that covers it is listed in `traceability.md`.
    escalation (nurse escalates, second escalation refused, nurse cannot acknowledge, doctor
    acknowledges, receipt shows ACKNOWLEDGED) and the audit entry without clinical notes.
    These run in CI on every push.
-3. **Web tests** (`apps/web/tests`, Vitest with Testing Library): Colombo time display, labels,
+3. **Web tests** (`apps/web/test`, Vitest with Testing Library): Colombo time display, labels,
    alert feed rules, the API client (tokens, CSRF, refresh on 401, offline refusal of changes, error
    status), the route guard (signed out, password change, role, permission), the connection status
    badge, the escalation dialog (confirmation names Ref ID and bed, reason "Other" needs text,

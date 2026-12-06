@@ -7,7 +7,7 @@ Test codes:
 
 - **U** API unit test, `apps/api/tests/unit/<file>`
 - **I** API integration test on a real database, `apps/api/tests/integration/api-flow.test.ts`
-- **W** web component or unit test, `apps/web/tests/<file>`
+- **W** web component or unit test, `apps/web/test/<file>`
 - **M** manual check in the browser on a test copy of the database, desktop (1366 px) and phone (390 px) widths
 
 Result: **Pass**, **Partial** (works, with a stated limit) or **Open** (not done yet).
