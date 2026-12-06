@@ -38,14 +38,14 @@ import {
 } from '../common/errors/auth.errors.js';
 import { env } from '../config/env.js';
 
-const loginSchema = z
+export const loginSchema = z
   .object({
     username: z.string().min(1, 'Username is required'),
     password: z.string().min(1, 'Password is required'),
   })
   .strict();
 
-const changePasswordSchema = z
+export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, 'Current password is required'),
     newPassword: z

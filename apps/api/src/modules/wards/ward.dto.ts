@@ -16,6 +16,7 @@ export function toWardDto(ward: Ward, registeredBedsCount = 0): WardDto {
     glucoseHighlightLowMmolL: numberOrNull(ward.glucoseHighlightLowMmolL),
     glucoseHighlightHighMmolL: numberOrNull(ward.glucoseHighlightHighMmolL),
     observationIntervals: ward.observationIntervals ?? {},
+    observationSettingsNote: ward.observationSettingsNote ?? null,
     registeredBedsCount,
     createdAt: ward.createdAt.toISOString(),
     updatedAt: ward.updatedAt.toISOString(),

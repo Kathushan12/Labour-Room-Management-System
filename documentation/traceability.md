@@ -9,6 +9,7 @@ Test codes:
 - **I** API integration test on a real database, `apps/api/tests/integration/api-flow.test.ts`
 - **W** web component or unit test, `apps/web/test/<file>`
 - **M** manual check in the browser on a test copy of the database, desktop (1366 px) and phone (390 px) widths
+- **L** load test against the test database, `apps/api/tests/load/load-test.mjs`
 
 Result: **Pass**, **Partial** (works, with a stated limit) or **Open** (not done yet).
 
@@ -69,16 +70,16 @@ Result: **Pass**, **Partial** (works, with a stated limit) or **Open** (not done
 
 ## UR-5 Observations
 
-| Req | Requirement                                                                                                           | Built in                                                | Tested by                                                                            | Result |
-| --- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------ |
-| 5.1 | BP, pulse, glucose, FHR, amniotic fluid                                                                               | `clinical-observation.service.ts`                       | U `clinical-observation.service`; M                                                  | Pass   |
-| 5.2 | At least one value per entry                                                                                          | schema                                                  | U `request-schemas`                                                                  | Pass   |
-| 5.3 | Reject impossible values                                                                                              | `shared/constants` limits                               | U `request-schemas`, `postpartum-maternal-schema`                                    | Pass   |
-| 5.4 | Highlight abnormal values; glucose by the ward's range (App. C item 2, CR-04)                                         | `observation-highlights.ts`, ward settings              | U `observation-highlights`, `ward.service`, W `WardObservationSettingsCard`          | Pass   |
-| 5.5 | Never auto-escalate from observations                                                                                 | `clinical-observation.service.ts`                       | U `observation-highlights`, `clinical-observation.service`                           | Pass   |
-| 5.6 | Observations immutable; corrections are linked entries                                                                | amendments, database rule                               | U `clinical-observation.service`                                                     | Pass   |
-| 5.7 | Latest first                                                                                                          | `clinical-observation.service.ts`                       | U; M                                                                                 | Pass   |
-| 5.8 | "Observation due" after 30 min without FHR; ward intervals per care plan incl. maternal vitals (App. C item 3, CR-05) | `observation-due.ts`, `clinical-observation.service.ts` | U `observation-due`, `clinical-observation.service`, W `WardObservationSettingsCard` | Pass   |
+| Req | Requirement                                                                                                                              | Built in                                                | Tested by                                                                            | Result |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------ |
+| 5.1 | BP, pulse, glucose, FHR, amniotic fluid                                                                                                  | `clinical-observation.service.ts`                       | U `clinical-observation.service`; M                                                  | Pass   |
+| 5.2 | At least one value per entry                                                                                                             | schema                                                  | U `request-schemas`                                                                  | Pass   |
+| 5.3 | Reject impossible values                                                                                                                 | `shared/constants` limits                               | U `request-schemas`, `postpartum-maternal-schema`                                    | Pass   |
+| 5.4 | Highlight abnormal values; glucose by the ward's range (App. C item 2, CR-04)                                                            | `observation-highlights.ts`, ward settings              | U `observation-highlights`, `ward.service`, W `WardObservationSettingsCard`          | Pass   |
+| 5.5 | Never auto-escalate from observations                                                                                                    | `clinical-observation.service.ts`                       | U `observation-highlights`, `clinical-observation.service`                           | Pass   |
+| 5.6 | Observations immutable; corrections are linked entries                                                                                   | amendments, database rule                               | U `clinical-observation.service`                                                     | Pass   |
+| 5.7 | Latest first                                                                                                                             | `clinical-observation.service.ts`                       | U; M                                                                                 | Pass   |
+| 5.8 | "Observation due" after 30 min without FHR; ward intervals per care plan, per vital sign and for the second stage (App. C item 3, CR-05) | `observation-due.ts`, `clinical-observation.service.ts` | U `observation-due`, `clinical-observation.service`, W `WardObservationSettingsCard` | Pass   |
 
 ## UR-6 Escalation
 
@@ -118,31 +119,34 @@ Result: **Pass**, **Partial** (works, with a stated limit) or **Open** (not done
 
 ## UR-9 Reports and audit
 
-| Req | Requirement                              | Built in                          | Tested by                     | Result                                                          |
-| --- | ---------------------------------------- | --------------------------------- | ----------------------------- | --------------------------------------------------------------- |
-| 9.1 | Admissions by pathway, daily and monthly | `analytics.repository.ts`         | U `report-export.service`; M  | Pass                                                            |
-| 9.2 | Occupancy, length of stay, cleaning time | `analytics.repository.ts`         | U `analytics-occupancy`; I; M | Pass                                                            |
-| 9.3 | Alert counts and times                   | `analytics.repository.ts`         | I (per-alert times); M        | Pass                                                            |
-| 9.4 | No names, NIC or phone in reports        | `report-export.service.ts`        | U `report-export.service`     | Pass                                                            |
-| 9.5 | Export PDF and CSV                       | `report-export.service.ts`        | U `report-export.service`; M  | Partial: PDF is the browser's "Save as PDF" from the print view |
-| 9.6 | Immutable audit log                      | `audit.service.ts`, database rule | U `audit.service`; I          | Pass                                                            |
+| Req | Requirement                              | Built in                          | Tested by                                                   | Result                                                                       |
+| --- | ---------------------------------------- | --------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 9.1 | Admissions by pathway, daily and monthly | `analytics.repository.ts`         | U `report-export.service`; M                                | Pass                                                                         |
+| 9.2 | Occupancy, length of stay, cleaning time | `analytics.repository.ts`         | U `analytics-occupancy`; I; M                               | Pass                                                                         |
+| 9.3 | Alert counts and times                   | `analytics.repository.ts`         | I (per-alert times); M                                      | Pass                                                                         |
+| 9.4 | No names, NIC or phone in reports        | `report-export.service.ts`        | U `report-export.service`                                   | Pass                                                                         |
+| 9.5 | Export PDF and CSV                       | `report-export.service.ts`        | U `report-export.service`; M (13 reports printed to A4 PDF) | Pass: PDF via the browser's print to PDF, A4, no cut tables (test report §5) |
+| 9.6 | Immutable audit log                      | `audit.service.ts`, database rule | U `audit.service`; I                                        | Pass                                                                         |
 
 ## Non-functional
 
-| Req     | Requirement                                               | Built in                                                        | Tested by                     | Result                                     |
-| ------- | --------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------- | ------------------------------------------ |
-| PER-1/3 | Alerts and boards within 2 s                              | Socket.IO                                                       | M on a laptop and phone       | Partial: no load test yet                  |
-| PER-6   | Reconnect and missed alerts within 5 s                    | `web/services/realtime.ts`, resend                              | M                             | Pass                                       |
-| PER-7   | No double booking                                         | locked transaction (3.10)                                       | U; M                          | Pass                                       |
-| SAF-3   | Offline banner, inputs disabled                           | `AppLayout.tsx`, `web/services/api.ts`                          | W `api` (offline refusal); M  | Pass                                       |
-| SAF-4/5 | Confirmations show Ref ID and bed                         | dialogs                                                         | W `EscalationCreateDialog`; M | Pass                                       |
-| SAF-6   | Status shown as symbol and text                           | status badges                                                   | W `NetworkStatusIndicator`; M | Pass                                       |
-| SEC-3   | Keys only in environment                                  | `api/config/env.ts`                                             | U `env`                       | Pass                                       |
-| SEC-4   | Role and patient checks on every request and socket event | middleware, `patient-authorization.service.ts`, socket handlers | U; I                          | Pass                                       |
-| SEC-5   | Server-side validation                                    | zod schemas                                                     | U `request-schemas`           | Pass                                       |
-| SEC-7   | No PII or tokens in logs                                  | logger redaction                                                | M (log review)                | Pass                                       |
-| SEC-8   | No stack traces to users                                  | `error-handler.ts`                                              | U `error-handler`; M          | Pass                                       |
-| —       | Privacy notice on login                                   | `PrivacyNoticePage.tsx`                                         | M                             | Pass                                       |
-| —       | Help on each screen                                       | `HelpButton` in the top bar                                     | M                             | Pass                                       |
-| —       | API documentation (Postman in SRS)                        | `API_REFERENCE.md`                                              | —                             | Pass (reference instead of a Postman file) |
-| DEP-4   | Service tests about 70 %                                  | `apps/api/tests`                                                | coverage 82.9 % lines         | Pass                                       |
+| Req     | Requirement                                               | Built in                                                        | Tested by                     | Result                                |
+| ------- | --------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------- | ------------------------------------- |
+| PER-1/3 | Alerts and boards within 2 s                              | Socket.IO                                                       | L `load-test.mjs`; M          | Pass: p95 ≤ 0.9 s (test report §4)    |
+| PER-2   | 95 % of requests within 1 s, 30 users                     | —                                                               | L `load-test.mjs`             | Pass, sign-in borderline (0.6–1.06 s) |
+| PER-6   | Reconnect and missed alerts within 5 s                    | `web/services/realtime.ts`, resend                              | M                             | Pass                                  |
+| PER-7   | No double booking                                         | locked transaction (3.10)                                       | U; M                          | Pass                                  |
+| SAF-3   | Offline banner, inputs disabled                           | `AppLayout.tsx`, `web/services/api.ts`                          | W `api` (offline refusal); M  | Pass                                  |
+| SAF-4/5 | Confirmations show Ref ID and bed                         | dialogs                                                         | W `EscalationCreateDialog`; M | Pass                                  |
+| SAF-6   | Status shown as symbol and text                           | status badges                                                   | W `NetworkStatusIndicator`; M | Pass                                  |
+| SEC-3   | Keys only in environment                                  | `api/config/env.ts`                                             | U `env`                       | Pass                                  |
+| SEC-4   | Role and patient checks on every request and socket event | middleware, `patient-authorization.service.ts`, socket handlers | U; I                          | Pass                                  |
+| SEC-5   | Server-side validation                                    | zod schemas                                                     | U `request-schemas`           | Pass                                  |
+| SEC-7   | No PII or tokens in logs                                  | logger redaction                                                | M (log review)                | Pass                                  |
+| SEC-8   | No stack traces to users                                  | `error-handler.ts`                                              | U `error-handler`; M          | Pass                                  |
+| —       | Privacy notice on login                                   | `PrivacyNoticePage.tsx`                                         | M                             | Pass                                  |
+| —       | Help on each screen                                       | `HelpButton` in the top bar                                     | M                             | Pass                                  |
+| DEP-5   | API documentation (Postman in SRS)                        | `documentation/api/openapi.json` (imports into Postman)         | U `openapi-spec`              | Pass                                  |
+| SEC-9   | Dependencies kept up to date                              | vite 8, vitest 5, zod 4; `pnpm audit` clean                     | `pnpm audit`                  | Pass                                  |
+| —       | Backup and tested restore                                 | `scripts/db-backup.ps1`, `scripts/db-restore.ps1`               | restore drill, 6 Dec 2026     | Pass                                  |
+| DEP-4   | Service tests about 70 %                                  | `apps/api/tests`                                                | coverage 82.9 % lines         | Pass                                  |

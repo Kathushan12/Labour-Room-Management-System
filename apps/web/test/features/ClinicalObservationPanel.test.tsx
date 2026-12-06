@@ -56,6 +56,9 @@ const summary: AdmissionObservationsSummaryDto = {
   lastMaternalVitalsAt: vitals.observationTimestamp,
   maternalVitalsDue: false,
   maternalVitalsDueAfterMinutes: null,
+  vitalSignReminders: [],
+  secondStageOfLabour: false,
+  wardObservationSettingsNote: null,
   maternalObservations: [vitals],
   fetalObservations: [],
   labourAssessments: [],
@@ -104,5 +107,31 @@ describe('ClinicalObservationPanel (REQ-8.4 closed admissions)', () => {
   it('does not offer escalation to a role without the escalation permission', async () => {
     await openMaternalTab(UserRole.ADMIN, true);
     expect(screen.queryByTestId('btn-escalate-maternal-obs')).not.toBeInTheDocument();
+  });
+});
+
+describe('ClinicalObservationPanel observation reminders', () => {
+  it('shows each due vital sign, the second-stage FHR reminder and the ward settings source', async () => {
+    api.getObservationsSummary.mockResolvedValue({
+      ...summary,
+      fhrObservationDue: true,
+      fhrObservationDueAfterMinutes: 5,
+      secondStageOfLabour: true,
+      vitalSignReminders: [
+        { vitalSign: 'PULSE', dueAfterMinutes: 60, lastRecordedAt: null, due: true },
+        { vitalSign: 'TEMPERATURE', dueAfterMinutes: 240, lastRecordedAt: null, due: false },
+      ],
+      wardObservationSettingsNote: 'provisional, confirm with ward staff',
+    });
+    await openMaternalTab(UserRole.NURSE_STAFF, true);
+
+    expect(
+      screen.getByText(/no fetal heart rate \(second stage\) recorded in the last 5 minutes/),
+    ).toBeVisible();
+    expect(screen.getByText(/no pulse recorded in the last 60 minutes/)).toBeVisible();
+    expect(screen.queryByText(/no temperature recorded/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Ward observation settings: provisional, confirm with ward staff'),
+    ).toBeVisible();
   });
 });

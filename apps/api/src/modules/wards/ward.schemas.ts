@@ -3,6 +3,7 @@ import {
   OBSERVATION_INTERVAL_MINUTES,
   OBSERVATION_INTERVAL_PLANS,
   OBSERVATION_LIMITS,
+  OBSERVATION_SETTINGS_NOTE_MAX_LENGTH,
 } from '@lrms/shared';
 
 const { min: GLUCOSE_MIN, max: GLUCOSE_MAX } = OBSERVATION_LIMITS.bloodGlucoseMmolL;
@@ -29,15 +30,31 @@ const intervalMinutesSchema = z
   )
   .nullable();
 
+// The first two keys predate the others and stay required so older clients keep working.
 const observationIntervalsSchema = z.partialRecord(
   z.enum(OBSERVATION_INTERVAL_PLANS, { error: 'Unknown care plan for an observation interval' }),
   z
     .object({
       fetalHeartRateMinutes: intervalMinutesSchema,
       maternalVitalsMinutes: intervalMinutesSchema,
+      fetalHeartRateSecondStageMinutes: intervalMinutesSchema.optional(),
+      pulseMinutes: intervalMinutesSchema.optional(),
+      bloodPressureMinutes: intervalMinutesSchema.optional(),
+      temperatureMinutes: intervalMinutesSchema.optional(),
     })
     .strict(),
 );
+
+const observationSettingsNoteSchema = z
+  .string()
+  .trim()
+  .max(
+    OBSERVATION_SETTINGS_NOTE_MAX_LENGTH,
+    `Note cannot exceed ${OBSERVATION_SETTINGS_NOTE_MAX_LENGTH} characters`,
+  )
+  .transform((v) => (v === '' ? null : v))
+  .nullable()
+  .optional();
 
 export const wardIdParamSchema = z
   .object({
@@ -84,5 +101,6 @@ export const updateWardSchema = z
     glucoseHighlightLowMmolL: glucoseLimitSchema,
     glucoseHighlightHighMmolL: glucoseLimitSchema,
     observationIntervals: observationIntervalsSchema.optional(),
+    observationSettingsNote: observationSettingsNoteSchema,
   })
   .strict();

@@ -1,22 +1,23 @@
 # Test report
 
 System: LRMS, Ward 18 labour room, Colombo South Teaching Hospital
-Version: 0.1.0, branch `thilan/final-audit`, 6 December 2026
+Version: 0.1.0, branch `thilan/final-gaps`, 6 December 2026
 Data: made-up patients and staff only. No real patient data was used.
 
 ## 1. Summary
 
-| Check                                   | Result                                                                                                                                 |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| API unit tests                          | 529 passed, 0 failed (44 files)                                                                                                        |
-| API integration tests (real PostgreSQL) | 16 passed, 0 failed                                                                                                                    |
-| Web unit and component tests            | 55 passed, 0 failed (12 files)                                                                                                         |
-| Service code coverage (lines)           | 82.9 % (SRS DEP-4 target: 70 %)                                                                                                        |
-| TypeScript typecheck                    | passes (shared, api, web)                                                                                                              |
-| ESLint                                  | 0 errors, 0 warnings                                                                                                                   |
-| Prettier format check                   | passes                                                                                                                                 |
-| Production build                        | passes (api and web, PWA service worker built)                                                                                         |
-| Manual browser checks                   | every screen opened for each role on desktop (1366 px) and phone (390 px) widths; every form saved once on a test copy of the database |
+| Check                                   | Result                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API unit tests                          | 544 passed, 0 failed (45 files)                                                                                                                                                                                                                                                                                                                                                                                              |
+| API integration tests (real PostgreSQL) | 16 passed, 0 failed                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Web unit and component tests            | 58 passed, 0 failed (12 files)                                                                                                                                                                                                                                                                                                                                                                                               |
+| Service code coverage (lines)           | 84.8 % (statements 84.2 %; SRS DEP-4 target: 70 %)                                                                                                                                                                                                                                                                                                                                                                           |
+| TypeScript typecheck                    | passes (shared, api, web)                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ESLint                                  | 0 errors, 0 warnings                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Prettier format check                   | passes                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Dependency audit (`pnpm audit`)         | no known vulnerabilities (zod 4, vite 8)                                                                                                                                                                                                                                                                                                                                                                                     |
+| Production build                        | passes (api and web, PWA service worker built)                                                                                                                                                                                                                                                                                                                                                                               |
+| Manual browser checks                   | every screen opened for each role on desktop (1366 px) and phone (390 px) widths; every form saved once on a test copy of the database. 6 December 2026: responsive audit (`apps/web/e2e/mobile-audit.mjs`) as nurse and doctor at 390 and 1366 px, 298 checks, 0 failures after fixing two phone overflows; provisional ward settings checked on screen as nurse and doctor (due reminders, glucose marker, settings label) |
 
 Each requirement and the test that covers it is listed in `traceability.md`.
 
@@ -65,7 +66,71 @@ $env:INTEGRATION_DATABASE_URL = "postgresql://<user>:<password>@127.0.0.1:5433/l
 pnpm --filter @lrms/api test:integration
 ```
 
-## 4. Defects found and fixed during testing (November–December 2026)
+## 4. Load test (PER-1, PER-2, PER-3, REQ-2.7, REQ-7.9)
+
+`apps/api/tests/load/load-test.mjs` (autocannon and Socket.IO clients). Run it against the test
+database only; it signs in many times, saves observations, escalates and reverses one admission
+and cycles cleaning on one free bed:
+
+```powershell
+$env:LOAD_API = "http://localhost:4100/api/v1"   # API on lrms_test
+$env:LOAD_NURSE_USER = "nurse.fernando"; $env:LOAD_NURSE_PASSWORD = "<demo password>"
+$env:LOAD_DOCTOR_USER = "dr.perera";     $env:LOAD_DOCTOR_PASSWORD = "<demo password>"
+pnpm --filter @lrms/api test:load
+```
+
+What it does, with 30 connections (PER-2: "30 users online"):
+
+1. **Sign in:** `POST /auth/login` for 15 s.
+2. **Bed board:** `GET /wards/{id}/bed-board` for 15 s.
+3. **Observation save:** 300 maternal observations (`POST /admissions/{id}/observations/maternal`).
+4. **Alert delivery:** 20 escalations while the bed board is under the same 30-connection load.
+   A doctor client confirms receipt as the app does; the time is measured from sending the
+   escalation to the ward board (nurse socket in the ward room) receiving `alert:state`
+   DELIVERED; then from the doctor's Acknowledge to the board receiving ACKNOWLEDGED. Each
+   escalation is reversed by the doctor before the next one.
+5. **Bed change:** 20 cleaning start and finish cycles on one free bed, timed until the ward board
+   receives `bed:updated`.
+
+p95 is calculated from every response time. Result on 6 December 2026: the API in development
+mode (`tsx`, not the compiled build) on the same laptop as PostgreSQL, the web server and a second
+API, database `lrms_test`. Two runs, same settings:
+
+| Scenario                                    | SRS target (p95)       | Run 1 p95 | Run 2 p95 | Errors | Result                 |
+| ------------------------------------------- | ---------------------- | --------- | --------- | ------ | ---------------------- |
+| Sign in                                     | ≤ 1 s (PER-2)          | 1,058 ms  | 620 ms    | 0      | Borderline (see below) |
+| Bed board                                   | ≤ 1 s (PER-2)          | 595 ms    | 604 ms    | 0      | Pass                   |
+| Observation save                            | ≤ 1 s (PER-2)          | 400 ms    | 477 ms    | 0      | Pass                   |
+| Escalation reaches the doctor (`alert:new`) | ≤ 2 s (PER-1)          | 781 ms    | 751 ms    | 0      | Pass                   |
+| Alert Delivered shown on the ward board     | ≤ 2 s (PER-1, 7.9)     | 872 ms    | 832 ms    | 0      | Pass                   |
+| Acknowledged shown on the ward board        | ≤ 2 s (REQ-7.9)        | 290 ms    | 317 ms    | 0      | Pass                   |
+| Bed change shown on the ward board          | ≤ 2 s (REQ-2.7, PER-3) | 198 ms    | 243 ms    | 0      | Pass                   |
+
+Requests per run: about 450–760 sign-ins, 780–900 bed board reads, 300 observation saves,
+20 alerts, 40 bed changes; no errors in either run.
+
+**Sign-in:** 30 people signing in at the same instant is far above real use (a shift change is a
+handful of sign-ins a minute). Passwords are hashed with Argon2id, which is deliberately slow to
+resist guessing, so sign-in is the slowest request. Run 1 was 58 ms over the target. Production
+hardware and the compiled build will be faster. Re-run on the hospital server before the pilot.
+
+An earlier attempt with two API instances on the same database lost alerts to the other instance,
+which had no doctor connected. LRMS supports one API instance per database; see `architecture.md`
+before scaling out.
+
+## 5. PDF export (REQ-9.5)
+
+PDF is produced by the browser's print from the report's print view (no PDF library). All 13
+report types were printed to PDF with headless Microsoft Edge on 6 December 2026:
+
+- Page size A4 portrait (`@page { size: A4 }`; before this change it printed on US Letter).
+- The widest report (clinical alert response, 9 columns, 100 alerts, 6 pages) fits the page width:
+  every alert row and every column, including the last two, is in the PDF text; the table header
+  repeats on each page and rows are not split across pages.
+- To save: open the report, choose **Print**, select **Save as PDF**, paper A4, margins Default,
+  and leave **Headers and footers** off.
+
+## 6. Defects found and fixed during testing (November–December 2026)
 
 | Area                         | Defect                                                                                                  | Fix                                                                |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -84,18 +149,19 @@ pnpm --filter @lrms/api test:integration
 | Bed reports                  | Current-month occupancy divided by the whole month; daily trend shifted a day and ran into the future   | Divided by time passed; Colombo days up to today                   |
 | Partograph                   | Reference-line switch smaller than 44 px on phones                                                      | Full-size touch target                                             |
 
-## 5. Known limits and open items
+## 7. Known limits and open items
 
 1. **Phone alerts while the screen is locked** need the system to be served over HTTPS from a host
    the phones trust. On the laptop demo, alerts arrive while the app is open.
-2. **Load and soak testing** (20 users, 50 alerts, 12 hours) is not done yet; alert timing was
-   checked by hand on one laptop and one phone.
-3. **PDF export** uses the browser's print to PDF from the print view.
-4. **Usability testing with ward staff, device matrix on the ward's own PCs and phones, OWASP ZAP
-   scan and backup-restore drill** are planned for the pilot phase (see `handover.md`).
-5. Changed in code and waiting for ward approval (see `change-requests.md`): the bed board shows
-   the current care plan; the alert timeout and the report target are both 180 s; clinical
-   decisions start blank.
+2. **Load test** done on one laptop (section 4). A 12-hour soak test and a re-run on the hospital
+   server are still to do.
+3. **PDF export** uses the browser's print to PDF from the print view (section 5).
+4. **Usability testing with ward staff, device matrix on the ward's own PCs and phones and an
+   OWASP ZAP scan** are planned for the pilot phase (see `handover.md`). The backup-restore drill
+   was done on 6 December 2026 (`runbook.md`).
+5. Proposed and waiting for ward approval (see `change-requests.md`): the bed board shows the
+   current care plan; the alert timeout and the report target are both 180 s; clinical decisions
+   start blank; the provisional glucose range and observation intervals (NICE NG235, NG229, NG3).
 6. Minor, recorded for later: ending a ward-staff assignment does not end that person's patient
    assignments; cancelling an emergency response sends no live update; the newborn reference uses a
    random suffix rather than a sequence.

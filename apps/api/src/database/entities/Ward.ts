@@ -54,6 +54,9 @@ export class Ward {
   @Column({ name: 'observation_intervals', type: 'jsonb', default: () => "'{}'::jsonb" })
   observationIntervals!: ObservationIntervals;
 
+  @Column({ name: 'observation_settings_note', type: 'varchar', length: 200, nullable: true })
+  observationSettingsNote!: string | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 

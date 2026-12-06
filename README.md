@@ -124,7 +124,7 @@ Commands are for PowerShell. On macOS or Linux use `cp` instead of `Copy-Item`.
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) 20 or later (CI uses Node.js 24)
+- [Node.js](https://nodejs.org/) 22.12 or later (CI uses Node.js 24)
 - pnpm 12.18.0: `npm install -g pnpm@12.18.0`
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for the development database)
 - Git
@@ -370,14 +370,14 @@ All nine SRS feature groups are implemented and tested; see the
 Delivery documents (installation, runbook, downtime procedure, hazard log, handover and more) are in
 [`documentation/`](documentation/README.md); the REST API is listed in [API_REFERENCE.md](API_REFERENCE.md).
 
-Before any pilot:
+Status of the remaining items: [open items](documentation/open-items.md). Before any pilot:
 
-- Hosting with HTTPS (also needed for alerts on locked phones), daily backups and a tested restore.
-- Load and soak testing of alerts; checks on the ward's own PCs and doctors' phones.
-- Remaining dependency security updates (SRS SEC-9). `pnpm audit` reports no high or critical
-  issues; the remaining moderate ones are in the test runner and in file-matching libraries
-  that run at start-up, not in request handling.
-- Hospital approval, clinical safety review and user acceptance testing with Ward 18 staff.
+- Hosting with HTTPS (also needed for alerts on locked phones), with the daily backup scheduled and
+  copied off site. Backup and restore scripts exist and a restore was tested.
+- Ward confirmation of the provisional settings, hazard ratings and change requests
+  ([sign-off sheet](documentation/ward-signoff.md)).
+- Hospital approval, clinical safety review and user acceptance testing with Ward 18 staff
+  ([UAT plan](documentation/uat-plan.md)); checks on the ward's own PCs and doctors' phones.
 
 ## Team
 

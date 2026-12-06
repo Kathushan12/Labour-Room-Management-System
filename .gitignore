@@ -16,6 +16,10 @@ build/
 certs/
 *.pem
 
+# Database backups (contain patient data)
+backups/
+*.dump
+
 # Logs
 logs/
 *.log

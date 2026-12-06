@@ -195,6 +195,15 @@ export interface AmendClinicalObservationRequest {
 // ============================================================================
 // COMPOSITE CLINICAL OBSERVATION HISTORY
 // ============================================================================
+export type VitalSign = 'PULSE' | 'BLOOD_PRESSURE' | 'TEMPERATURE';
+
+export interface VitalSignReminderDto {
+  vitalSign: VitalSign;
+  dueAfterMinutes: number;
+  lastRecordedAt: string | null;
+  due: boolean;
+}
+
 export interface AdmissionObservationsSummaryDto {
   admissionId: string;
   maternalCount: number;
@@ -211,6 +220,11 @@ export interface AdmissionObservationsSummaryDto {
   maternalVitalsDue: boolean;
   // Only set when the ward has chosen an interval for the current care plan.
   maternalVitalsDueAfterMinutes: number | null;
+  // One entry per vital sign the ward has set its own interval for.
+  vitalSignReminders: VitalSignReminderDto[];
+  // Latest labour assessment shows full cervical dilatation.
+  secondStageOfLabour: boolean;
+  wardObservationSettingsNote: string | null;
   maternalObservations: MaternalObservationDto[];
   fetalObservations: FetalObservationDto[];
   labourAssessments: LabourAssessmentDto[];

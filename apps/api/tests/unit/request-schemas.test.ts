@@ -112,6 +112,44 @@ describe('ward observation interval checks', () => {
     ).toBe(true);
   });
 
+  it('accepts separate intervals per vital sign and for the second stage, and a source note', () => {
+    const parsed = updateWardSchema.safeParse({
+      observationIntervals: {
+        NORMAL_DELIVERY: {
+          fetalHeartRateMinutes: 15,
+          maternalVitalsMinutes: null,
+          fetalHeartRateSecondStageMinutes: 5,
+          pulseMinutes: 60,
+          bloodPressureMinutes: 240,
+          temperatureMinutes: 240,
+        },
+      },
+      observationSettingsNote: '  provisional, confirm with ward staff ',
+    });
+    expect(parsed.success).toBe(true);
+    expect(parsed.data?.observationSettingsNote).toBe('provisional, confirm with ward staff');
+    expect(updateWardSchema.parse({ observationSettingsNote: '  ' }).observationSettingsNote).toBe(
+      null,
+    );
+  });
+
+  it('refuses an unknown interval key and an over-long note', () => {
+    expect(
+      updateWardSchema.safeParse({
+        observationIntervals: {
+          NORMAL_DELIVERY: {
+            fetalHeartRateMinutes: 15,
+            maternalVitalsMinutes: null,
+            respirationMinutes: 240,
+          },
+        },
+      }).success,
+    ).toBe(false);
+    expect(updateWardSchema.safeParse({ observationSettingsNote: 'x'.repeat(201) }).success).toBe(
+      false,
+    );
+  });
+
   it('refuses a care plan without observations and intervals out of bounds', () => {
     expect(
       updateWardSchema.safeParse({

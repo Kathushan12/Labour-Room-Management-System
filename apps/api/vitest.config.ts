@@ -7,11 +7,7 @@ export default defineConfig({
     include: ['tests/**/*.test.ts', 'src/**/*.test.ts'],
     fileParallelism: false, // Run database test files sequentially to avoid cross-suite race conditions
     pool: 'threads',
-    poolOptions: {
-      threads: {
-        singleThread: true,
-      },
-    },
+    maxWorkers: 1,
     testTimeout: 30000,
     hookTimeout: 30000,
     coverage: {

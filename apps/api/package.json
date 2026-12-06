@@ -15,10 +15,12 @@
     "db:seed:demo-admissions": "tsx src/cli/seed-demo-admissions.ts",
     "auth:bootstrap-admin": "tsx src/cli/bootstrap-admin.ts",
     "push:vapid": "tsx src/cli/generate-vapid-keys.ts",
+    "docs:openapi": "tsx src/cli/generate-openapi.ts",
     "test": "vitest run --no-file-parallelism",
     "test:watch": "vitest",
     "test:integration": "vitest run tests/integration",
     "test:coverage": "vitest run --no-file-parallelism --coverage",
+    "test:load": "node tests/load/load-test.mjs",
     "clean": "rimraf dist"
   },
   "dependencies": {
@@ -48,12 +50,13 @@
     "@types/pg": "^8.11.10",
     "@types/supertest": "^6.0.2",
     "@types/web-push": "^3.6.4",
-    "@vitest/coverage-v8": "^3.2.7",
+    "@vitest/coverage-v8": "^5.1.2",
+    "autocannon": "^8.0.0",
     "rimraf": "^6.0.1",
     "socket.io-client": "^4.8.4",
     "supertest": "^7.0.0",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
   }
 }
