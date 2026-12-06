@@ -73,8 +73,18 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     { to: '/admissions', label: 'Admissions & Triage', icon: UserPlus },
     { to: '/beds', label: 'Bed Board', icon: BedDouble },
     { to: '/shifts', label: 'Duty Roster & Shifts', icon: Clock },
-    { to: '/observations/maternal', label: 'Maternal Vitals', icon: Activity },
-    { to: '/observations/fetal', label: 'Fetal Vitals', icon: Baby },
+    {
+      to: '/observations/maternal',
+      label: 'Maternal Vitals',
+      icon: Activity,
+      permission: Permission.OBSERVATIONS_VIEW,
+    },
+    {
+      to: '/observations/fetal',
+      label: 'Fetal Vitals',
+      icon: Baby,
+      permission: Permission.OBSERVATIONS_VIEW,
+    },
     { to: '/alerts', label: 'Emergency Alerts', icon: BellRing, badge: 'Priority' },
     {
       to: '/analytics',

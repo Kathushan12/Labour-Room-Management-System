@@ -33,6 +33,15 @@ First complete version for review by the supervisor and Ward 18.
 - New `TRUST_PROXY` setting for running behind a reverse proxy.
 - Faster start-up: each page loads on first visit.
 
+### Fixed in the final check
+
+- After discharge the patient screen no longer offers new observations or escalation; a doctor
+  can still correct an entry (REQ-8.4). The server already refused these.
+- The administrator's menu no longer links to the observation pages they cannot open.
+- Bed reports: occupancy for the current month or week counts only the time already passed, the
+  daily trend is labelled by Colombo day and stops at today (REQ-9.2).
+- The partograph's reference-line switch is a full-size touch target on phones.
+
 ### Upgrade steps
 
 Run `pnpm --filter @lrms/api db:migrate` (adds the reference-number sequences), then restart.

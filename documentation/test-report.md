@@ -1,17 +1,17 @@
 # Test report
 
 System: LRMS, Ward 18 labour room, Colombo South Teaching Hospital
-Version: 0.1.0, branch `thilan/fix-ui-audit`, 6 December 2026
+Version: 0.1.0, branch `thilan/final-audit`, 6 December 2026
 Data: made-up patients and staff only. No real patient data was used.
 
 ## 1. Summary
 
 | Check                                   | Result                                                                                                                                 |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| API unit tests                          | 491 passed, 0 failed (39 files)                                                                                                        |
-| API integration tests (real PostgreSQL) | 13 passed, 0 failed                                                                                                                    |
-| Web unit and component tests            | 39 passed, 0 failed (8 files)                                                                                                          |
-| Service code coverage (lines)           | 81.9 % (SRS DEP-4 target: 70 %)                                                                                                        |
+| API unit tests                          | 529 passed, 0 failed (44 files)                                                                                                        |
+| API integration tests (real PostgreSQL) | 16 passed, 0 failed                                                                                                                    |
+| Web unit and component tests            | 55 passed, 0 failed (12 files)                                                                                                         |
+| Service code coverage (lines)           | 82.9 % (SRS DEP-4 target: 70 %)                                                                                                        |
 | TypeScript typecheck                    | passes (shared, api, web)                                                                                                              |
 | ESLint                                  | 0 errors, 0 warnings                                                                                                                   |
 | Prettier format check                   | passes                                                                                                                                 |
@@ -79,6 +79,10 @@ pnpm --filter @lrms/api test:integration
 | Postpartum check             | Respiratory rate and fundal height were sent but had no input                                           | Inputs added                                                       |
 | Web client                   | Every failed call reported HTTP 400, so "access denied" was never shown                                 | Real HTTP status kept                                              |
 | Sign-in                      | Unknown username answered slightly differently from a wrong password                                    | Same message and same work for both                                |
+| Patient screen               | After discharge the observation tab still offered new entries and escalation (the server refused them)  | Buttons hidden on closed admissions; doctors keep "Amend"          |
+| Navigation                   | Administrator's dashboard linked to observation pages they are not allowed to open                      | Menu items follow the page's permission                            |
+| Bed reports                  | Current-month occupancy divided by the whole month; daily trend shifted a day and ran into the future   | Divided by time passed; Colombo days up to today                   |
+| Partograph                   | Reference-line switch smaller than 44 px on phones                                                      | Full-size touch target                                             |
 
 ## 5. Known limits and open items
 

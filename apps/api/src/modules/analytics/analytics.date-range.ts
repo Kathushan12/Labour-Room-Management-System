@@ -175,6 +175,16 @@ export function resolveDateRange(
   };
 }
 
+// Hours of the period that have already passed: "this month" must not count days still to come,
+// because occupied time is only known up to now.
+export function elapsedHours(
+  interval: { startDate: Date; endDate: Date },
+  now: number = Date.now(),
+): number {
+  const end = Math.min(interval.endDate.getTime(), now);
+  return Math.max(0, (end - interval.startDate.getTime()) / (3600 * 1000));
+}
+
 /**
  * Calculates a comparison between current and previous values.
  * Handles zero denominators without producing NaN or Infinity.

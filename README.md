@@ -314,7 +314,7 @@ pnpm run test
 pnpm run build
 ```
 
-API unit tests use Vitest and live in `apps/api/tests/unit/` (494 tests in 40 files). They cover the
+API unit tests use Vitest and live in `apps/api/tests/unit/` (529 tests in 44 files). They cover the
 services for admission and triage, risk flags, beds and bed allocation, observations and the
 partograph, escalation and doctor alerts, emergency access and emergency response, care plans,
 surgical review, delivery, newborns and discharge, care teams, ward rosters, shifts and handover,
@@ -326,7 +326,7 @@ coverage report of the service layer (text summary, plus HTML and lcov in `apps/
 pnpm --filter @lrms/api test:coverage
 ```
 
-API integration tests (`apps/api/tests/integration/`, 13 tests) run the real API against an empty
+API integration tests (`apps/api/tests/integration/`, 16 tests) run the real API against an empty
 PostgreSQL database that they rebuild from the migrations on every run. They are skipped unless
 `INTEGRATION_DATABASE_URL` names a database ending in `_it` or `_test`; CI sets it.
 
