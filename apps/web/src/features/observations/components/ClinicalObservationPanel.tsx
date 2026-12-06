@@ -6,6 +6,7 @@ import {
   PartographDto,
   Permission,
   UserRole,
+  VitalSign,
 } from '@lrms/shared';
 import { observationsApi } from '../../../services/observations.api.js';
 import { useAuth } from '../../../hooks/useAuth.js';
@@ -47,6 +48,12 @@ const HIGHLIGHT_LABELS: Record<ObservationHighlight, string> = {
 };
 
 // REQ-5.8 and the ward's own intervals: a reminder only, never an alert (REQ-5.5).
+const VITAL_SIGN_LABELS: Record<VitalSign, string> = {
+  PULSE: 'pulse',
+  BLOOD_PRESSURE: 'blood pressure',
+  TEMPERATURE: 'temperature',
+};
+
 const ObservationDueNotice: React.FC<{ what: string; minutes: number | null }> = ({
   what,
   minutes,
@@ -347,7 +354,9 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
         <div>
           {summary?.fhrObservationDue && (
             <ObservationDueNotice
-              what="fetal heart rate"
+              what={
+                summary.secondStageOfLabour ? 'fetal heart rate (second stage)' : 'fetal heart rate'
+              }
               minutes={summary.fhrObservationDueAfterMinutes}
             />
           )}
@@ -356,6 +365,20 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
               what="maternal vital signs"
               minutes={summary.maternalVitalsDueAfterMinutes}
             />
+          )}
+          {summary?.vitalSignReminders
+            ?.filter((r) => r.due)
+            .map((r) => (
+              <ObservationDueNotice
+                key={r.vitalSign}
+                what={VITAL_SIGN_LABELS[r.vitalSign]}
+                minutes={r.dueAfterMinutes}
+              />
+            ))}
+          {summary?.wardObservationSettingsNote && (
+            <p className="mb-3 text-[11px] text-slate-600">
+              Ward observation settings: {summary.wardObservationSettingsNote}
+            </p>
           )}
           {/* TAB 1: PARTOGRAPH */}
           {activeTab === 'partograph' && partograph && (

@@ -2,11 +2,14 @@ import React, { useEffect, useState } from 'react';
 import {
   CarePlanState,
   FHR_OBSERVATION_DUE_MINUTES,
+  OBSERVATION_INTERVAL_FIELDS,
   OBSERVATION_INTERVAL_MINUTES,
   OBSERVATION_INTERVAL_PLANS,
   OBSERVATION_LIMITS,
+  OBSERVATION_SETTINGS_NOTE_MAX_LENGTH,
   ObservationIntervalPlan,
   ObservationIntervals,
+  ObservationIntervalSetting,
   WardDto,
 } from '@lrms/shared';
 import { SectionCard } from '../../../components/shared/HeadersAndCards.js';
@@ -25,17 +28,26 @@ const PLAN_LABELS: Record<ObservationIntervalPlan, string> = {
   [CarePlanState.EMERGENCY_CESAREAN]: 'Emergency cesarean',
 };
 
-type IntervalText = Record<ObservationIntervalPlan, { fhr: string; vitals: string }>;
+type IntervalField = (typeof OBSERVATION_INTERVAL_FIELDS)[number];
+type IntervalText = Record<ObservationIntervalPlan, Record<IntervalField, string>>;
+
+const FIELD_LABELS: Record<IntervalField, string> = {
+  fetalHeartRateMinutes: 'Fetal heart rate',
+  fetalHeartRateSecondStageMinutes: 'Fetal heart rate, second stage',
+  maternalVitalsMinutes: 'Any maternal vital sign',
+  pulseMinutes: 'Pulse',
+  bloodPressureMinutes: 'Blood pressure',
+  temperatureMinutes: 'Temperature',
+};
 
 const asText = (value: number | null | undefined) => (value == null ? '' : String(value));
 
 function intervalText(intervals: ObservationIntervals): IntervalText {
   const out = {} as IntervalText;
   for (const plan of OBSERVATION_INTERVAL_PLANS) {
-    out[plan] = {
-      fhr: asText(intervals[plan]?.fetalHeartRateMinutes),
-      vitals: asText(intervals[plan]?.maternalVitalsMinutes),
-    };
+    const row = {} as Record<IntervalField, string>;
+    for (const field of OBSERVATION_INTERVAL_FIELDS) row[field] = asText(intervals[plan]?.[field]);
+    out[plan] = row;
   }
   return out;
 }
@@ -60,23 +72,25 @@ function parseMinutes(text: string): number | null | undefined {
 function toIntervals(text: IntervalText): ObservationIntervals | undefined {
   const out: ObservationIntervals = {};
   for (const plan of OBSERVATION_INTERVAL_PLANS) {
-    const fetalHeartRateMinutes = parseMinutes(text[plan].fhr);
-    const maternalVitalsMinutes = parseMinutes(text[plan].vitals);
-    if (fetalHeartRateMinutes === undefined || maternalVitalsMinutes === undefined) {
-      return undefined;
+    const setting: ObservationIntervalSetting = {
+      fetalHeartRateMinutes: null,
+      maternalVitalsMinutes: null,
+    };
+    for (const field of OBSERVATION_INTERVAL_FIELDS) {
+      const minutes = parseMinutes(text[plan][field]);
+      if (minutes === undefined) return undefined;
+      setting[field] = minutes;
     }
-    if (fetalHeartRateMinutes !== null || maternalVitalsMinutes !== null) {
-      out[plan] = { fetalHeartRateMinutes, maternalVitalsMinutes };
-    }
+    if (OBSERVATION_INTERVAL_FIELDS.some((field) => setting[field] !== null)) out[plan] = setting;
   }
   return out;
 }
 
 const sameIntervals = (a: ObservationIntervals, b: ObservationIntervals) =>
-  OBSERVATION_INTERVAL_PLANS.every(
-    (plan) =>
-      (a[plan]?.fetalHeartRateMinutes ?? null) === (b[plan]?.fetalHeartRateMinutes ?? null) &&
-      (a[plan]?.maternalVitalsMinutes ?? null) === (b[plan]?.maternalVitalsMinutes ?? null),
+  OBSERVATION_INTERVAL_PLANS.every((plan) =>
+    OBSERVATION_INTERVAL_FIELDS.every(
+      (field) => (a[plan]?.[field] ?? null) === (b[plan]?.[field] ?? null),
+    ),
   );
 
 // SRS Appendix C items 2 and 3. No default numbers: the ward enters its own after confirming them.
@@ -85,10 +99,12 @@ export const WardObservationSettingsCard: React.FC<{ ward: WardDto }> = ({ ward 
     low: ward.glucoseHighlightLowMmolL,
     high: ward.glucoseHighlightHighMmolL,
     intervals: ward.observationIntervals ?? {},
+    note: ward.observationSettingsNote ?? '',
   });
   const [low, setLow] = useState(asText(ward.glucoseHighlightLowMmolL));
   const [high, setHigh] = useState(asText(ward.glucoseHighlightHighMmolL));
   const [intervals, setIntervals] = useState(intervalText(ward.observationIntervals ?? {}));
+  const [note, setNote] = useState(ward.observationSettingsNote ?? '');
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
@@ -98,15 +114,18 @@ export const WardObservationSettingsCard: React.FC<{ ward: WardDto }> = ({ ward 
       low: ward.glucoseHighlightLowMmolL,
       high: ward.glucoseHighlightHighMmolL,
       intervals: fromWard,
+      note: ward.observationSettingsNote ?? '',
     });
     setLow(asText(ward.glucoseHighlightLowMmolL));
     setHigh(asText(ward.glucoseHighlightHighMmolL));
     setIntervals(intervalText(fromWard));
+    setNote(ward.observationSettingsNote ?? '');
   }, [
     ward.id,
     ward.glucoseHighlightLowMmolL,
     ward.glucoseHighlightHighMmolL,
     ward.observationIntervals,
+    ward.observationSettingsNote,
   ]);
 
   const lowValue = parseLimit(low);
@@ -126,6 +145,7 @@ export const WardObservationSettingsCard: React.FC<{ ward: WardDto }> = ({ ward 
   const changed =
     lowValue !== saved.low ||
     highValue !== saved.high ||
+    note.trim() !== saved.note ||
     (intervalValue !== undefined && !sameIntervals(intervalValue, saved.intervals));
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -138,12 +158,14 @@ export const WardObservationSettingsCard: React.FC<{ ward: WardDto }> = ({ ward 
         glucoseHighlightLowMmolL: lowValue,
         glucoseHighlightHighMmolL: highValue,
         observationIntervals: intervalValue,
+        observationSettingsNote: note.trim() === '' ? null : note.trim(),
       });
       if (res.success && res.data) {
         setSaved({
           low: res.data.glucoseHighlightLowMmolL,
           high: res.data.glucoseHighlightHighMmolL,
           intervals: res.data.observationIntervals ?? {},
+          note: res.data.observationSettingsNote ?? '',
         });
         setMessage({
           kind: 'ok',
@@ -190,7 +212,7 @@ export const WardObservationSettingsCard: React.FC<{ ward: WardDto }> = ({ ward 
     </div>
   );
 
-  const setInterval = (plan: ObservationIntervalPlan, field: 'fhr' | 'vitals') => (v: string) =>
+  const setInterval = (plan: ObservationIntervalPlan, field: IntervalField) => (v: string) =>
     setIntervals((prev) => ({ ...prev, [plan]: { ...prev[plan], [field]: v } }));
 
   return (
@@ -238,43 +260,58 @@ export const WardObservationSettingsCard: React.FC<{ ward: WardDto }> = ({ ward 
             <div key={plan} className="space-y-1">
               <p className="text-[11px] font-semibold text-slate-700">{PLAN_LABELS[plan]}</p>
               <div className="flex flex-wrap items-end gap-2">
-                {numberInput(
-                  `interval-${plan}-fhr`,
-                  'Fetal heart rate',
-                  intervals[plan].fhr,
-                  setInterval(plan, 'fhr'),
-                  {
-                    step: 1,
-                    min: MINUTES_MIN,
-                    max: MINUTES_MAX,
-                    describedBy: 'interval-help',
-                    error: Boolean(intervalError),
-                  },
-                )}
-                {numberInput(
-                  `interval-${plan}-vitals`,
-                  'Maternal vitals',
-                  intervals[plan].vitals,
-                  setInterval(plan, 'vitals'),
-                  {
-                    step: 1,
-                    min: MINUTES_MIN,
-                    max: MINUTES_MAX,
-                    describedBy: 'interval-help',
-                    error: Boolean(intervalError),
-                  },
-                )}
+                {OBSERVATION_INTERVAL_FIELDS.map((field) => (
+                  <React.Fragment key={field}>
+                    {numberInput(
+                      `interval-${plan}-${field}`,
+                      FIELD_LABELS[field],
+                      intervals[plan][field],
+                      setInterval(plan, field),
+                      {
+                        step: 1,
+                        min: MINUTES_MIN,
+                        max: MINUTES_MAX,
+                        describedBy: 'interval-help',
+                        error: Boolean(intervalError),
+                      },
+                    )}
+                  </React.Fragment>
+                ))}
               </div>
             </div>
           ))}
           <p id="interval-help" className="text-[11px] text-slate-600">
             &quot;Observation due&quot; shows on the patient&apos;s observations when nothing was
-            recorded for this long. Maternal vitals: blank means no reminder. Fetal heart rate:
+            recorded for this long. Maternal vital signs: blank means no reminder. Fetal heart rate:
             blank keeps the SRS rule ({FHR_OBSERVATION_DUE_MINUTES} minutes in normal delivery and
-            emergency cesarean, none otherwise).
+            emergency cesarean, none otherwise). The second-stage interval applies once the latest
+            labour assessment records full dilatation (10 cm).
             {intervalError && <span className="block text-red-700">{intervalError}</span>}
           </p>
         </fieldset>
+
+        <div>
+          <Label
+            htmlFor="observation-settings-note"
+            className="text-xs font-semibold text-slate-800"
+          >
+            Source and status of these settings
+          </Label>
+          <Input
+            id="observation-settings-note"
+            value={note}
+            maxLength={OBSERVATION_SETTINGS_NOTE_MAX_LENGTH}
+            placeholder="e.g. confirmed by ward staff on ..."
+            onChange={(e) => {
+              setNote(e.target.value);
+              setMessage(null);
+            }}
+            className="mt-1 h-11 text-sm"
+          />
+          <p className="mt-1 text-[11px] text-slate-600">
+            Shown to nurses and doctors with the observation reminders.
+          </p>
+        </div>
 
         <Button type="submit" className="h-11 text-xs" disabled={saving || invalid || !changed}>
           {saving ? 'Saving...' : 'Save'}

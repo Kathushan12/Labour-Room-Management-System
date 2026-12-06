@@ -29,7 +29,9 @@ import {
   fhrDueAfterMinutes,
   hasMaternalVitals,
   isObservationDue,
+  isSecondStageOfLabour,
   maternalVitalsDueAfterMinutes,
+  vitalSignReminders,
 } from './observation-due.js';
 import { BadRequestError, ConflictError, NotFoundError } from '../../common/errors/auth.errors.js';
 import { RequestUser } from '../../common/middleware/auth.middleware.js';
@@ -782,13 +784,19 @@ export class ClinicalObservationService {
     });
     const intervals = ward?.observationIntervals;
     const lastFhr = fetal.length > 0 ? fetal[fetal.length - 1].observationTimestamp : null;
-    const fhrObservationDueAfterMinutes = fhrDueAfterMinutes(admission.currentCarePlan, intervals);
+    const secondStageOfLabour = isSecondStageOfLabour(labour);
+    const fhrObservationDueAfterMinutes = fhrDueAfterMinutes(
+      admission.currentCarePlan,
+      intervals,
+      secondStageOfLabour,
+    );
     const lastVitals = [...maternal].reverse().find(hasMaternalVitals);
     const lastMaternalVitalsAt = lastVitals ? lastVitals.observationTimestamp : null;
     const vitalsDueAfterMinutes = maternalVitalsDueAfterMinutes(
       admission.currentCarePlan,
       intervals,
     );
+    const vitalReminders = vitalSignReminders(admission, intervals, maternal);
 
     // REQ-5.7: newest entries first.
     maternal.reverse();
@@ -810,6 +818,9 @@ export class ClinicalObservationService {
       lastMaternalVitalsAt,
       maternalVitalsDue: isObservationDue(admission, vitalsDueAfterMinutes, lastMaternalVitalsAt),
       maternalVitalsDueAfterMinutes: vitalsDueAfterMinutes,
+      vitalSignReminders: vitalReminders,
+      secondStageOfLabour,
+      wardObservationSettingsNote: ward?.observationSettingsNote ?? null,
       maternalObservations: maternal,
       fetalObservations: fetal,
       labourAssessments: labour,

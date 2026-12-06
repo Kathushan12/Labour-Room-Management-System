@@ -4,7 +4,9 @@ import {
   fhrDueAfterMinutes,
   hasMaternalVitals,
   isObservationDue,
+  isSecondStageOfLabour,
   maternalVitalsDueAfterMinutes,
+  vitalSignReminders,
 } from '../../src/modules/clinical-observations/observation-due.js';
 
 const NOW = new Date('2026-12-06T10:00:00Z').getTime();
@@ -71,5 +73,115 @@ describe('observation intervals (REQ-5.8, SRS Appendix C item 3)', () => {
     expect(hasMaternalVitals(none)).toBe(false);
     expect(hasMaternalVitals({ ...none, pulseRateBpm: 88 })).toBe(true);
     expect(hasMaternalVitals({ ...none, temperatureCelsius: 36.8 })).toBe(true);
+  });
+
+  it('stays in the first stage until the latest recorded dilatation is 10 cm', () => {
+    expect(isSecondStageOfLabour([])).toBe(false);
+    expect(isSecondStageOfLabour([{ cervicalDilationCm: 6 }])).toBe(false);
+    expect(isSecondStageOfLabour([{ cervicalDilationCm: 6 }, { cervicalDilationCm: 10 }])).toBe(
+      true,
+    );
+    // An assessment without dilatation does not move the stage back.
+    expect(isSecondStageOfLabour([{ cervicalDilationCm: 10 }, { cervicalDilationCm: null }])).toBe(
+      true,
+    );
+  });
+
+  it('uses the second-stage fetal heart rate interval only when the ward has set one', () => {
+    const intervals = {
+      [CarePlanState.NORMAL_DELIVERY]: {
+        fetalHeartRateMinutes: 15,
+        maternalVitalsMinutes: null,
+        fetalHeartRateSecondStageMinutes: 5,
+      },
+      [CarePlanState.EMERGENCY_CESAREAN]: {
+        fetalHeartRateMinutes: 20,
+        maternalVitalsMinutes: null,
+      },
+    };
+    expect(fhrDueAfterMinutes(CarePlanState.NORMAL_DELIVERY, intervals, false)).toBe(15);
+    expect(fhrDueAfterMinutes(CarePlanState.NORMAL_DELIVERY, intervals, true)).toBe(5);
+    expect(fhrDueAfterMinutes(CarePlanState.EMERGENCY_CESAREAN, intervals, true)).toBe(20);
+    expect(fhrDueAfterMinutes(CarePlanState.NORMAL_DELIVERY, {}, true)).toBe(
+      FHR_OBSERVATION_DUE_MINUTES,
+    );
+  });
+
+  describe('separate vital sign intervals', () => {
+    const none = {
+      systolicBp: null,
+      diastolicBp: null,
+      pulseRateBpm: null,
+      temperatureCelsius: null,
+      respiratoryRate: null,
+      oxygenSaturationPercent: null,
+    };
+    const labour = { ...admitted, currentCarePlan: CarePlanState.NORMAL_DELIVERY };
+
+    it('has no reminder for any vital sign while the ward has set nothing', () => {
+      expect(vitalSignReminders(labour, {}, [], NOW)).toEqual([]);
+      expect(
+        vitalSignReminders(
+          labour,
+          { NORMAL_DELIVERY: { fetalHeartRateMinutes: 15, maternalVitalsMinutes: 60 } },
+          [],
+          NOW,
+        ),
+      ).toEqual([]);
+    });
+
+    it('tracks pulse, blood pressure and temperature each against its own last reading', () => {
+      const intervals = {
+        NORMAL_DELIVERY: {
+          fetalHeartRateMinutes: null,
+          maternalVitalsMinutes: null,
+          pulseMinutes: 60,
+          bloodPressureMinutes: 240,
+          temperatureMinutes: 240,
+        },
+      };
+      const maternal = [
+        { ...none, temperatureCelsius: 36.9, observationTimestamp: minutesAgo(300) },
+        { ...none, systolicBp: 120, diastolicBp: 80, observationTimestamp: minutesAgo(200) },
+        { ...none, pulseRateBpm: 84, observationTimestamp: minutesAgo(90) },
+      ];
+      expect(vitalSignReminders(labour, intervals, maternal, NOW)).toEqual([
+        { vitalSign: 'PULSE', dueAfterMinutes: 60, lastRecordedAt: minutesAgo(90), due: true },
+        {
+          vitalSign: 'BLOOD_PRESSURE',
+          dueAfterMinutes: 240,
+          lastRecordedAt: minutesAgo(200),
+          due: false,
+        },
+        {
+          vitalSign: 'TEMPERATURE',
+          dueAfterMinutes: 240,
+          lastRecordedAt: minutesAgo(300),
+          due: true,
+        },
+      ]);
+    });
+
+    it('is not due for a discharged mother or another care plan', () => {
+      const intervals = {
+        NORMAL_DELIVERY: {
+          fetalHeartRateMinutes: null,
+          maternalVitalsMinutes: null,
+          pulseMinutes: 60,
+        },
+      };
+      expect(
+        vitalSignReminders({ ...labour, status: AdmissionStatus.DISCHARGED }, intervals, [], NOW)[0]
+          .due,
+      ).toBe(false);
+      expect(
+        vitalSignReminders(
+          { ...labour, currentCarePlan: CarePlanState.PLANNED_CESAREAN },
+          intervals,
+          [],
+          NOW,
+        ),
+      ).toEqual([]);
+    });
   });
 });

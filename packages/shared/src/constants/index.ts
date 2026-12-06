@@ -232,3 +232,14 @@ export const OBSERVATION_INTERVAL_PLANS = [
   CarePlanState.EMERGENCY_CESAREAN,
 ] as const;
 export const OBSERVATION_INTERVAL_MINUTES = { min: 5, max: 1440 } as const;
+export const OBSERVATION_INTERVAL_FIELDS = [
+  'fetalHeartRateMinutes',
+  'fetalHeartRateSecondStageMinutes',
+  'maternalVitalsMinutes',
+  'pulseMinutes',
+  'bloodPressureMinutes',
+  'temperatureMinutes',
+] as const;
+// Full cervical dilatation, the start of the second stage of labour (NICE NG235 1.9.1).
+export const SECOND_STAGE_CERVICAL_DILATION_CM = 10;
+export const OBSERVATION_SETTINGS_NOTE_MAX_LENGTH = 200;

@@ -76,6 +76,7 @@ import { Phase21AlertTimeout1801796600000 } from '../database/migrations/1796600
 import { Phase22SingleBedStatus1801796700000 } from '../database/migrations/1801796700000-Phase22SingleBedStatus.js';
 import { Phase23WardGlucoseHighlight1801796800000 } from '../database/migrations/1801796800000-Phase23WardGlucoseHighlight.js';
 import { Phase24WardObservationIntervals1801796900000 } from '../database/migrations/1801796900000-Phase24WardObservationIntervals.js';
+import { Phase25WardObservationSettingsNote1801797000000 } from '../database/migrations/1801797000000-Phase25WardObservationSettingsNote.js';
 
 export const entities = [
   Role,
@@ -153,6 +154,7 @@ export const migrations = [
   Phase22SingleBedStatus1801796700000,
   Phase23WardGlucoseHighlight1801796800000,
   Phase24WardObservationIntervals1801796900000,
+  Phase25WardObservationSettingsNote1801797000000,
 ];
 
 export const AppDataSource = new DataSource({

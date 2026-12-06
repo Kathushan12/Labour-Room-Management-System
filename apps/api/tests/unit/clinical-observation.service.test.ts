@@ -530,12 +530,54 @@ describe('observation summary', () => {
     expect(summary.lastMaternalVitalsAt).not.toBeNull();
   });
 
+  it('switches to the second-stage FHR interval at full dilatation and tracks each vital sign', async () => {
+    admission.wardId = 'ward-18';
+    rowsOf(Ward).push({
+      id: 'ward-18',
+      observationSettingsNote: 'provisional, confirm with ward staff',
+      observationIntervals: {
+        [CarePlanState.NORMAL_DELIVERY]: {
+          fetalHeartRateMinutes: 15,
+          fetalHeartRateSecondStageMinutes: 5,
+          maternalVitalsMinutes: null,
+          pulseMinutes: 60,
+          bloodPressureMinutes: 240,
+        },
+      },
+    });
+
+    let summary = await service.getAdmissionObservationsSummary(ADMISSION_ID, nurse);
+    expect(summary).toMatchObject({
+      secondStageOfLabour: false,
+      fhrObservationDueAfterMinutes: 15,
+      wardObservationSettingsNote: 'provisional, confirm with ward staff',
+    });
+    expect(summary.vitalSignReminders.map((r) => [r.vitalSign, r.dueAfterMinutes, r.due])).toEqual([
+      // Admitted 2 hours ago: pulse is due, the 4-hourly blood pressure not yet.
+      ['PULSE', 60, true],
+      ['BLOOD_PRESSURE', 240, false],
+    ]);
+
+    await service.recordLabourAssessment(ADMISSION_ID, nurse, { cervicalDilationCm: 10 });
+    await service.recordMaternalObservation(ADMISSION_ID, nurse, { pulseRateBpm: 88 });
+    summary = await service.getAdmissionObservationsSummary(ADMISSION_ID, nurse);
+    expect(summary.secondStageOfLabour).toBe(true);
+    expect(summary.fhrObservationDueAfterMinutes).toBe(5);
+    expect(summary.vitalSignReminders.map((r) => [r.vitalSign, r.due])).toEqual([
+      ['PULSE', false],
+      ['BLOOD_PRESSURE', false],
+    ]);
+  });
+
   it('shows no maternal vitals reminder while the ward has set no interval', async () => {
     const summary = await service.getAdmissionObservationsSummary(ADMISSION_ID, nurse);
     expect(summary).toMatchObject({
       maternalVitalsDue: false,
       maternalVitalsDueAfterMinutes: null,
       fhrObservationDueAfterMinutes: 30,
+      vitalSignReminders: [],
+      secondStageOfLabour: false,
+      wardObservationSettingsNote: null,
     });
   });
 

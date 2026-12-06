@@ -182,6 +182,54 @@ describe('ward settings', () => {
     });
   });
 
+  it('keeps per-vital and second-stage intervals and audits the source note', async () => {
+    const setting = {
+      fetalHeartRateMinutes: 15,
+      maternalVitalsMinutes: null,
+      fetalHeartRateSecondStageMinutes: 5,
+      pulseMinutes: 60,
+      bloodPressureMinutes: 240,
+      temperatureMinutes: 240,
+    };
+    await updateWard(
+      WARD_ID,
+      {
+        observationIntervals: {
+          [CarePlanState.NORMAL_DELIVERY]: setting,
+          [CarePlanState.OBSERVATION_20PLUS]: {
+            fetalHeartRateMinutes: null,
+            maternalVitalsMinutes: null,
+            pulseMinutes: 60,
+          },
+        },
+        observationSettingsNote: 'provisional',
+      },
+      admin,
+      null,
+      null,
+    );
+    expect(ward.observationIntervals).toEqual({
+      [CarePlanState.NORMAL_DELIVERY]: setting,
+      [CarePlanState.OBSERVATION_20PLUS]: {
+        fetalHeartRateMinutes: null,
+        maternalVitalsMinutes: null,
+        pulseMinutes: 60,
+      },
+    });
+    expect(ward.observationSettingsNote).toBe('provisional');
+    expect(tm.savedOf(AuditLog)[0].details).toMatchObject({
+      observationSettingsNote: 'provisional',
+      previousObservationSettingsNote: null,
+    });
+  });
+
+  it('leaves the note alone when a change does not mention it', async () => {
+    ward.observationSettingsNote = 'confirmed';
+    await updateWard(WARD_ID, { alertTimeoutSeconds: 200 }, admin, null, null);
+    expect(ward.observationSettingsNote).toBe('confirmed');
+    expect(tm.savedOf(AuditLog)[0].details).not.toHaveProperty('observationSettingsNote');
+  });
+
   it('will not shrink capacity below the beds already registered', async () => {
     await expect(
       updateWard(WARD_ID, { totalPhysicalBeds: 4 }, admin, null, null),

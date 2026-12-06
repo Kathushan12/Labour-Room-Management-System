@@ -3,6 +3,7 @@ import {
   BedDto,
   BedStatus,
   CreateWardRequest,
+  OBSERVATION_INTERVAL_FIELDS,
   ObservationIntervalPlan,
   ObservationIntervals,
   ObservationIntervalSetting,
@@ -92,17 +93,14 @@ export async function createWard(
   return toWardDto(ward, 0);
 }
 
-// A plan with neither interval set is the same as no entry, so it is not stored.
+// A plan with no interval set is the same as no entry, so it is not stored.
 function withoutEmptyIntervals(intervals: ObservationIntervals): ObservationIntervals {
   const kept: ObservationIntervals = {};
   for (const [plan, setting] of Object.entries(intervals) as [
     ObservationIntervalPlan,
     ObservationIntervalSetting | undefined,
   ][]) {
-    if (
-      setting &&
-      (setting.fetalHeartRateMinutes !== null || setting.maternalVitalsMinutes !== null)
-    ) {
+    if (setting && OBSERVATION_INTERVAL_FIELDS.some((field) => setting[field] != null)) {
       kept[plan] = setting;
     }
   }
@@ -192,6 +190,11 @@ export async function updateWard(
       lockedWard.observationIntervals = withoutEmptyIntervals(input.observationIntervals);
     }
 
+    const previousObservationSettingsNote = lockedWard.observationSettingsNote ?? null;
+    if (input.observationSettingsNote !== undefined) {
+      lockedWard.observationSettingsNote = input.observationSettingsNote;
+    }
+
     lockedWard.updatedAt = new Date();
     await tm.save(lockedWard);
 
@@ -214,6 +217,10 @@ export async function updateWard(
           ...(input.observationIntervals !== undefined && {
             observationIntervals: lockedWard.observationIntervals,
             previousObservationIntervals: previousIntervals,
+          }),
+          ...(input.observationSettingsNote !== undefined && {
+            observationSettingsNote: lockedWard.observationSettingsNote,
+            previousObservationSettingsNote,
           }),
           ...(glucoseChanged && {
             glucoseHighlightMmolL: glucose,
