@@ -59,7 +59,7 @@ Each feature maps to a user requirement (UR) in the Software Requirements Specif
 | UR-8 | Delivery, discharge and bed turnover | Delivery mode and time, newborn record and APGAR score, postpartum checks, discharge or transfer with a destination. On discharge the bed moves to Cleaning, then back to Available.                                                                                                          |
 | UR-9 | Reports and audit log                | Admissions, bed use, average length of stay, cleaning time and alert response times, without patient identities. Export as CSV or a printable page. Important actions are written to an audit log that cannot be edited.                                                                      |
 
-The ward's alert timeout (default 120 seconds, adjustable by the administrator) and observation
+The ward's alert timeout (default 180 seconds, adjustable by the administrator) and observation
 intervals are still to be confirmed with Ward 18 staff (SRS Appendix C). Clinical thresholds used
 for highlighting come from SRS REQ-5.4 and must be confirmed with ward staff before clinical use.
 

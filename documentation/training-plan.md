@@ -18,7 +18,7 @@ the bed cleaned.
 Doctor: receive and acknowledge the alert; review the patient; reverse an escalation with a reason;
 open an unassigned patient with emergency access.
 Administrator: create a nurse account; reissue a password; put a bed out of service and back; set
-the alert timeout to 120 s; export last month's admissions report.
+the alert timeout to 180 s; export last month's admissions report.
 
 ## Sign-off
 

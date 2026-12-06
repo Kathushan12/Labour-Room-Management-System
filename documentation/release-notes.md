@@ -13,7 +13,7 @@ First complete version for review by the supervisor and Ward 18.
   corrections as linked entries; "observation due" reminder.
 - Escalation to the attending doctor with one confirmation; full-screen alert on the doctor's
   device; Dispatched → Delivered → Acknowledged with times; resend every 15 s; "call doctor"
-  warning after the timeout (default 120 s, set by the administrator).
+  warning after the timeout (default 180 s, set by the administrator).
 - Care plans, surgical review, emergency response and doctor emergency access (audited).
 - Delivery, newborn, Apgar, postpartum checks, discharge and bed turnover.
 - Shifts, ward rosters, care teams and shift handover.

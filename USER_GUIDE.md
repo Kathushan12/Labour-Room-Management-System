@@ -76,7 +76,7 @@ The **WHO Partograph** sub-tab draws the labour chart from these entries.
 2. Press **Trigger Escalation**, choose the reason, add a short note if useful, and confirm.
 3. The alert goes to the attending doctor. Watch the steps on the escalation:
    **Dispatched → Delivered → Acknowledged**, each with its time.
-4. If the doctor has not acknowledged in time (2 minutes by default), the screen shows that the
+4. If the doctor has not acknowledged in time (3 minutes by default), the screen shows that the
    alert timed out with the doctor's phone number. **Phone the doctor.**
 
 Escalation is only possible while the patient is admitted.
@@ -176,7 +176,7 @@ The administrator manages the ward but **cannot see patient names or clinical de
 ### Alert timeout, reports and audit
 
 - The **alert timeout** card on the dashboard sets how long LRMS waits for a doctor's
-  acknowledgement before warning the ward (default 120 seconds; agree the value with the ward).
+  acknowledgement before warning the ward (default 180 seconds, the same 3-minute target the alert report uses).
 - **Reports & Analytics**: admissions, bed use, length of stay, cleaning times and alert response
   times, without patient identities. **Export CSV** or print.
 - **Security Audit Logs**: sign-ins, account changes, emergency access, care-plan changes, alerts

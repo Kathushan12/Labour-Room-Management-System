@@ -89,9 +89,9 @@ pnpm --filter @lrms/api test:integration
 3. **PDF export** uses the browser's print to PDF from the print view.
 4. **Usability testing with ward staff, device matrix on the ward's own PCs and phones, OWASP ZAP
    scan and backup-restore drill** are planned for the pilot phase (see `handover.md`).
-5. Waiting on the ward (change requests, not changed in code): whether the bed board should show
-   the admission pathway or the current care plan; the report target of 180 s versus the ward
-   alert timeout of 120 s; which form fields start blank.
+5. Changed in code and waiting for ward approval (see `change-requests.md`): the bed board shows
+   the current care plan; the alert timeout and the report target are both 180 s; clinical
+   decisions start blank.
 6. Minor, recorded for later: ending a ward-staff assignment does not end that person's patient
    assignments; cancelling an emergency response sends no live update; the newborn reference uses a
    random suffix rather than a sequence.

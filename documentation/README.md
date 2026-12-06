@@ -15,4 +15,5 @@
 | [Hazard log (draft)](hazard-log.md)                 | Clinical safety lead           |
 | [Privacy and security summary](privacy-security.md) | Hospital                       |
 | [Release notes](release-notes.md)                   | Everyone                       |
+| [Change requests](change-requests.md)               | Supervisor, ward               |
 | [Handover document](handover.md)                    | Hospital, maintainer           |

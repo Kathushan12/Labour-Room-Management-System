@@ -48,8 +48,8 @@ No real patient data, production secret or real staff password is in the reposit
 
 1. Hosting decision and HTTPS setup (needed for locked-phone alerts and phone install).
 2. Hazard workshop and clinical safety sign-off (`hazard-log.md`).
-3. Ward decisions recorded as change requests: bed board pathway vs care plan; report alert
-   target 180 s vs ward timeout 120 s; which fields start blank.
+3. Ward approval of the change requests in `change-requests.md` (care plan on the bed board,
+   180 s alert timeout, clinical decisions start blank).
 4. Load and soak test, device matrix on ward PCs and doctors' phones, security scan,
    backup-restore drill.
 5. Usability sessions with 3–5 staff; training; pilot plan with paper in parallel.
