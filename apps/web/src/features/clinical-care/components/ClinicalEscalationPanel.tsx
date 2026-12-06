@@ -163,7 +163,11 @@ export const ClinicalEscalationPanel: React.FC<ClinicalEscalationPanelProps> = (
                       {esc.escalationReferenceId}
                     </span>
                     {getPriorityBadge(esc.priority)}
-                    {getStatusBadge(esc.status)}
+                    {esc.reversedAt ? (
+                      <Badge className="bg-slate-700 text-white">REVERSED</Badge>
+                    ) : (
+                      getStatusBadge(esc.status)
+                    )}
                     <Badge variant="outline" className="text-[11px]">
                       {humanizeEnum(esc.category)}
                     </Badge>
