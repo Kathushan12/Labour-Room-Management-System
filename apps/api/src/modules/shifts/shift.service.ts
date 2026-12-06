@@ -1,3 +1,4 @@
+import { Not } from 'typeorm';
 import { AppDataSource } from '../../config/database.js';
 import { Shift } from '../../database/entities/Shift.js';
 import { ShiftStaffAssignment } from '../../database/entities/ShiftStaffAssignment.js';
@@ -249,16 +250,15 @@ export class ShiftService {
       }
 
       // 4. Verify user not already assigned to THIS shift
+      // A cancelled assignment may sit next to a newer active one, so ask for active rows only.
       const existingInSameShift = await tm.findOne(ShiftStaffAssignment, {
         where: {
           shiftId: shift.id,
           userId: user.id,
+          status: Not(ShiftStaffAssignmentStatus.CANCELLED),
         },
       });
-      if (
-        existingInSameShift &&
-        existingInSameShift.status !== ShiftStaffAssignmentStatus.CANCELLED
-      ) {
+      if (existingInSameShift) {
         throw new ConflictError(
           'Staff member is already assigned to this shift',
           'STAFF_ALREADY_ASSIGNED_TO_SHIFT',
