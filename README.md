@@ -282,7 +282,7 @@ pnpm run test
 pnpm run build
 ```
 
-API unit tests use Vitest and live in `apps/api/tests/unit/` (488 tests in 38 files). They cover the
+API unit tests use Vitest and live in `apps/api/tests/unit/` (494 tests in 40 files). They cover the
 services for admission and triage, risk flags, beds and bed allocation, observations and the
 partograph, escalation and doctor alerts, emergency access and emergency response, care plans,
 surgical review, delivery, newborns and discharge, care teams, ward rosters, shifts and handover,
@@ -292,6 +292,15 @@ coverage report of the service layer (text summary, plus HTML and lcov in `apps/
 
 ```powershell
 pnpm --filter @lrms/api test:coverage
+```
+
+API integration tests (`apps/api/tests/integration/`, 13 tests) run the real API against an empty
+PostgreSQL database that they rebuild from the migrations on every run. They are skipped unless
+`INTEGRATION_DATABASE_URL` names a database ending in `_it` or `_test`; CI sets it.
+
+```powershell
+$env:INTEGRATION_DATABASE_URL = "postgresql://<user>:<password>@127.0.0.1:5433/lrms_it"
+pnpm --filter @lrms/api test:integration
 ```
 
 The browser checks in `apps/web/e2e/` (phone layout and usability) need Playwright installed
@@ -324,15 +333,18 @@ Report a security problem directly to a team member, not in a public issue.
 
 ## Project status and known gaps
 
-All nine SRS feature groups are implemented. Work in progress before any pilot:
+All nine SRS feature groups are implemented and tested; see the
+[test report](documentation/test-report.md) and [traceability matrix](documentation/traceability.md).
+Delivery documents (installation, runbook, downtime procedure, hazard log, handover and more) are in
+[`documentation/`](documentation/README.md); the REST API is listed in [API_REFERENCE.md](API_REFERENCE.md).
 
-- More automated tests: API integration tests against a test database, and browser flows.
-- Bed status stored as one value (SRS REQ-2.2) and remaining status columns as PostgreSQL enums.
+Before any pilot:
+
+- Hosting with HTTPS (also needed for alerts on locked phones), daily backups and a tested restore.
+- Load and soak testing of alerts; checks on the ward's own PCs and doctors' phones.
 - Remaining dependency security updates (SRS SEC-9). `pnpm audit` reports no high or critical
   issues; the remaining moderate ones are in the test runner and in file-matching libraries
   that run at start-up, not in request handling.
-- API collection for the REST endpoints.
-- Hosting with HTTPS, daily backups and a tested restore.
 - Hospital approval, clinical safety review and user acceptance testing with Ward 18 staff.
 
 ## Team
