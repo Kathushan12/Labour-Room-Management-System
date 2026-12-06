@@ -136,8 +136,9 @@ export const DoctorDashboard: React.FC = () => {
                       <CarePlanBadge carePlan={admission.currentCarePlan} />
                     </div>
                     <p className="text-xs text-slate-600">
-                      Admitted {formatColomboTime(admission.admittedAt)} &bull; Admitted as{' '}
-                      {humanizeEnum(admission.admissionCategory)}
+                      Admitted {formatColomboTime(admission.admittedAt)}
+                      {(admission.currentCarePlan as string) !== admission.admissionCategory &&
+                        ` • Admitted as ${humanizeEnum(admission.admissionCategory)}`}
                     </p>
                     <div className="flex flex-wrap gap-1 mt-1">
                       {admission.riskFlags

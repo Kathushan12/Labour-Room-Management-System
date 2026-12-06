@@ -666,12 +666,12 @@ export const BedBoardPage: React.FC = () => {
                     <div className="mt-3 space-y-2 text-xs">
                       {isOccupied && (
                         <div className="rounded bg-teal-50/80 border border-teal-100 p-2.5 text-teal-900 space-y-1.5">
-                          <div className="flex items-center justify-between">
-                            <span className="font-bold">{patientName}</span>
+                          <div className="flex flex-wrap items-center justify-between gap-1">
+                            <span className="font-bold whitespace-nowrap">{patientName}</span>
                             {bed.currentAllocation?.currentCarePlan && (
                               <CarePlanBadge
                                 carePlan={bed.currentAllocation.currentCarePlan}
-                                className="text-[10px] px-1.5 py-0"
+                                className="text-[10px] px-1.5 py-0 whitespace-nowrap"
                               />
                             )}
                           </div>
