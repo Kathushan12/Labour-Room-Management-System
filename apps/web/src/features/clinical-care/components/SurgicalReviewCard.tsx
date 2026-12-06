@@ -237,7 +237,7 @@ export const SurgicalReviewCard: React.FC<SurgicalReviewCardProps> = ({
                   </div>
 
                   <div className="flex gap-2">
-                    {isDecisionPending && userRole === UserRole.DOCTOR && (
+                    {canRequest && isDecisionPending && userRole === UserRole.DOCTOR && (
                       <Button
                         size="sm"
                         className="bg-primary text-primary-foreground h-8 text-xs"
@@ -249,7 +249,7 @@ export const SurgicalReviewCard: React.FC<SurgicalReviewCardProps> = ({
                       </Button>
                     )}
 
-                    {!isHandedOver && (
+                    {canRequest && !isHandedOver && (
                       <Button
                         size="sm"
                         variant="outline"

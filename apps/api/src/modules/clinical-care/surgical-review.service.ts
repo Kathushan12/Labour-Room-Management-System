@@ -1,4 +1,4 @@
-import { DataSource } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
 import {
   AdmissionStatus,
   SurgicalReviewDto,
@@ -64,6 +64,16 @@ export class SurgicalReviewService {
     const count = await this.dataSource.getRepository(SurgicalReview).count();
     const seq = String(count + 1).padStart(4, '0');
     return `SR-${yearMonth}-${seq}`;
+  }
+
+  private async assertAdmissionOpen(manager: EntityManager, admissionId: string): Promise<void> {
+    const admission = await manager.findOne(Admission, { where: { id: admissionId } });
+    if (admission?.status !== AdmissionStatus.ADMITTED) {
+      throw new ConflictError(
+        'The admission is closed. The surgical review can only be cancelled.',
+        'ADMISSION_NOT_ACTIVE',
+      );
+    }
   }
 
   async requestSurgicalReview(
@@ -207,6 +217,7 @@ export class SurgicalReviewService {
           `Cannot record decision on a surgical review in terminal state '${review.status}'`,
         );
       }
+      await this.assertAdmissionOpen(manager, review.admissionId);
 
       const now = new Date();
       review.caesareanDecision = payload.caesareanDecision;
@@ -290,6 +301,9 @@ export class SurgicalReviewService {
         throw new BadRequestError(
           `Cannot update coordination on a surgical review in terminal state '${review.status}'`,
         );
+      }
+      if (payload.targetStatus !== SurgicalReviewStatus.CANCELLED) {
+        await this.assertAdmissionOpen(manager, review.admissionId);
       }
 
       const now = new Date();
