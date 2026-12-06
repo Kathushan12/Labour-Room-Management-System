@@ -185,7 +185,7 @@ for (const user of ONLY) {
       injected.send('42' + JSON.stringify(['alert:new', FAKE_ALERT]));
       await page.waitForSelector('[role=alertdialog]', { timeout: 5000 }).catch(() => {});
       const overlay = await page.locator('[role=alertdialog]').count();
-      const ack = page.getByRole('button', { name: /acknowledge/i });
+      const ack = page.locator('[role=alertdialog]').getByRole('button', { name: 'Acknowledge', exact: true });
       const box = overlay ? await ack.boundingBox() : null;
       const fits = box && box.height >= 44 && box.x >= 0 && box.x + box.width <= w;
       results.push({ user, w, label: 'doctor alert overlay', ok: !!(overlay && fits), note: overlay ? (fits ? '' : 'acknowledge button not fully visible') : 'overlay did not appear' });

@@ -57,8 +57,12 @@ export const StatCard: React.FC<{
     <Card className={`shadow-sm border-slate-200 ${className || ''}`}>
       <CardContent className="p-3 sm:p-5">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-medium text-slate-600 uppercase tracking-wider">{title}</p>
-          {icon && <div className="text-slate-400 p-1.5 rounded-md bg-slate-50">{icon}</div>}
+          <p className="min-w-0 text-xs font-medium text-slate-600 uppercase tracking-normal sm:tracking-wider [overflow-wrap:anywhere]">
+            {title}
+          </p>
+          {icon && (
+            <div className="shrink-0 text-slate-400 p-1.5 rounded-md bg-slate-50">{icon}</div>
+          )}
         </div>
         <div className="mt-2 flex items-baseline space-x-2">
           <span className="text-2xl font-bold text-slate-900 tracking-tight">{value}</span>

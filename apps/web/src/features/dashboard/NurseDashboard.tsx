@@ -69,41 +69,43 @@ export const NurseDashboard: React.FC = () => {
       {/* Critical Alert Ribbon if unacknowledged */}
       {activeAlerts.length > 0 && (
         <div className="rounded-xl border border-red-300 bg-red-50/70 p-4 shadow-sm">
-          <div className="flex items-start space-x-3">
-            <div className="rounded-full bg-red-100 p-2 text-red-600 shrink-0">
-              <AlertTriangle className="h-5 w-5" />
-            </div>
-            <div className="flex-1">
-              <div className="flex items-center space-x-2">
-                <h3 className="text-sm font-bold text-red-900">
-                  Doctor Notification Dispatched ({activeAlerts.length} Active Alert)
-                </h3>
-                <span className="text-xs bg-red-200 text-red-900 font-semibold px-2 py-0.5 rounded-full">
-                  Doctor Delivery Tracked
-                </span>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+            <div className="flex min-w-0 flex-1 items-start gap-3">
+              <div className="rounded-full bg-red-100 p-2 text-red-600 shrink-0">
+                <AlertTriangle className="h-5 w-5" />
               </div>
-              <p className="text-xs text-red-800 mt-1">
-                {activeAlerts[0].clinicalReason} (Bed: {activeAlerts[0].bedNumber ?? 'Unassigned'},
-                Ref: {activeAlerts[0].admissionReferenceId})
-              </p>
-              {timedOutAlerts.map((alert) => (
-                <div key={alert.id} className="mt-2">
-                  <p className="text-[11px] font-semibold text-red-900">
-                    {alert.admissionReferenceId} · Bed {alert.bedNumber ?? '—'}
-                  </p>
-                  <CallDoctorWarning
-                    noDoctor={false}
-                    recipientName={alert.assignedRecipientUser?.fullName}
-                    contactNumber={alert.recipientContactNumber}
-                  />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-sm font-bold text-red-900">
+                    Doctor Notification Dispatched ({activeAlerts.length} Active Alert)
+                  </h3>
+                  <span className="text-xs bg-red-200 text-red-900 font-semibold px-2 py-0.5 rounded-full">
+                    Doctor Delivery Tracked
+                  </span>
                 </div>
-              ))}
+                <p className="text-xs text-red-800 mt-1">
+                  {activeAlerts[0].clinicalReason} (Bed: {activeAlerts[0].bedNumber ?? 'Unassigned'}
+                  , Ref: {activeAlerts[0].admissionReferenceId})
+                </p>
+                {timedOutAlerts.map((alert) => (
+                  <div key={alert.id} className="mt-2">
+                    <p className="text-[11px] font-semibold text-red-900">
+                      {alert.admissionReferenceId} · Bed {alert.bedNumber ?? '—'}
+                    </p>
+                    <CallDoctorWarning
+                      noDoctor={false}
+                      recipientName={alert.assignedRecipientUser?.fullName}
+                      contactNumber={alert.recipientContactNumber}
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
             <LinkButton
               to="/alerts"
               size="sm"
               variant="destructive"
-              className="text-xs shrink-0 font-semibold"
+              className="text-xs shrink-0 font-semibold max-sm:w-full"
             >
               View Proof-of-Receipt
             </LinkButton>
