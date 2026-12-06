@@ -13,10 +13,11 @@ function originOf(value: string): string | null {
   }
 }
 
-// Outside production the app is opened as localhost, as the PC's LAN address and from phones on
-// the same Wi-Fi, over http or https (WEB_HTTPS_CERT), so any of those on the web port is
-// accepted. Production only accepts WEB_ORIGIN.
-export function isAllowedWebOrigin(origin: string | undefined): boolean {
+// Outside production the app is opened as localhost, as the PC's LAN address (which changes with
+// the network) and from phones on the same Wi-Fi, over http or https (WEB_HTTPS_CERT), so any of
+// those on the web port is accepted, as is the address the request itself was sent to (the web
+// server's proxy keeps the Host header). Production only accepts WEB_ORIGIN.
+export function isAllowedWebOrigin(origin: string | undefined, host?: string): boolean {
   if (!origin) return true;
   const configured = originOf(env.WEB_ORIGIN);
   if (origin === env.WEB_ORIGIN || (configured !== null && origin === configured)) return true;
@@ -25,6 +26,7 @@ export function isAllowedWebOrigin(origin: string | undefined): boolean {
     const url = new URL(origin);
     const web = new URL(configured);
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+    if (host && url.host === host.toLowerCase()) return true;
     if (url.port !== web.port) return false;
     return (
       url.hostname === web.hostname ||

@@ -18,7 +18,7 @@ export function csrfProtection(req: Request, res: Response, next: NextFunction):
 
   // Origin / Referer validation if present
   const origin = req.headers.origin || req.headers.referer;
-  if (origin && !isAllowedWebOrigin(originOf(origin) ?? 'null')) {
+  if (origin && !isAllowedWebOrigin(originOf(origin) ?? 'null', req.headers.host)) {
     res.status(403).json({
       success: false,
       error: {
