@@ -300,6 +300,7 @@ export const ClinicalCarePanel: React.FC<ClinicalCarePanelProps> = ({
             admissionId={admissionId}
             plan={activePlan}
             userRole={userRole}
+            admissionActive={isActive}
             onRefresh={loadData}
           />
         ) : (

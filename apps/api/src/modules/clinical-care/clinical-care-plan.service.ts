@@ -1,4 +1,4 @@
-import { DataSource } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
 import {
   AdmissionStatus,
   CarePlanLifecycleState,
@@ -35,6 +35,16 @@ export class ClinicalCarePlanService {
     const count = await this.dataSource.getRepository(ClinicalCarePlan).count();
     const seq = String(count + 1).padStart(4, '0');
     return `CP-${yearMonth}-${seq}`;
+  }
+
+  private async assertAdmissionOpen(manager: EntityManager, admissionId: string): Promise<void> {
+    const admission = await manager.findOne(Admission, { where: { id: admissionId } });
+    if (admission?.status !== AdmissionStatus.ADMITTED) {
+      throw new ConflictError(
+        'The admission is closed. The care plan can only be completed or cancelled.',
+        'ADMISSION_NOT_ACTIVE',
+      );
+    }
   }
 
   async createCarePlan(
@@ -230,6 +240,13 @@ export class ClinicalCarePlanService {
       const current = plan.currentState;
       const target = payload.targetState;
 
+      if (
+        target !== CarePlanLifecycleState.COMPLETED &&
+        target !== CarePlanLifecycleState.CANCELLED
+      ) {
+        await this.assertAdmissionOpen(manager, admissionId);
+      }
+
       // Validate permitted state machine transitions
       const validTransitions: Record<CarePlanLifecycleState, CarePlanLifecycleState[]> = {
         [CarePlanLifecycleState.DRAFT]: [
@@ -384,6 +401,7 @@ export class ClinicalCarePlanService {
           'CARE_PLAN_STATE_CONFLICT',
         );
       }
+      await this.assertAdmissionOpen(manager, admissionId);
 
       const nextVersionNumber = plan.currentVersionNumber + 1;
 
@@ -462,6 +480,7 @@ export class ClinicalCarePlanService {
       if (!plan) {
         throw new NotFoundError('Clinical care plan not found');
       }
+      await this.assertAdmissionOpen(manager, admissionId);
 
       const review = manager.create(ClinicalCarePlanReview, {
         carePlanId: plan.id,

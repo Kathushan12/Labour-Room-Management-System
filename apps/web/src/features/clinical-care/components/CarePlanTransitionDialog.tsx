@@ -19,6 +19,8 @@ interface CarePlanTransitionDialogProps {
   carePlanId: string;
   currentState: CarePlanLifecycleState;
   userRole?: UserRole;
+  /** The admission is closed: the plan can only be completed or cancelled. */
+  closingOnly?: boolean;
   isOpen: boolean;
   onClose: () => void;
   onTransitioned: () => void;
@@ -29,15 +31,11 @@ export const CarePlanTransitionDialog: React.FC<CarePlanTransitionDialogProps> =
   carePlanId,
   currentState,
   userRole,
+  closingOnly = false,
   isOpen,
   onClose,
   onTransitioned,
 }) => {
-  const [targetState, setTargetState] = useState<CarePlanLifecycleState>(
-    currentState === CarePlanLifecycleState.DRAFT
-      ? CarePlanLifecycleState.PENDING_APPROVAL
-      : CarePlanLifecycleState.ACTIVE,
-  );
   const [reason, setReason] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -77,7 +75,19 @@ export const CarePlanTransitionDialog: React.FC<CarePlanTransitionDialogProps> =
     }
   };
 
-  const available = getAvailableTransitions();
+  const available = getAvailableTransitions().filter(
+    (state) =>
+      !closingOnly ||
+      state === CarePlanLifecycleState.COMPLETED ||
+      state === CarePlanLifecycleState.CANCELLED,
+  );
+  const [targetState, setTargetState] = useState<CarePlanLifecycleState>(
+    closingOnly
+      ? (available[0] ?? CarePlanLifecycleState.CANCELLED)
+      : currentState === CarePlanLifecycleState.DRAFT
+        ? CarePlanLifecycleState.PENDING_APPROVAL
+        : CarePlanLifecycleState.ACTIVE,
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
