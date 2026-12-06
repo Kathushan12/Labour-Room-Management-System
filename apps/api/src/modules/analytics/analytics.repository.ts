@@ -9,7 +9,7 @@ import {
   OperationalOverviewDto,
   StaffingAnalyticsDto,
 } from '@lrms/shared';
-import { ResolvedDateRange, calculateKpiComparison } from './analytics.date-range.js';
+import { ResolvedDateRange, calculateKpiComparison, elapsedHours } from './analytics.date-range.js';
 
 export class AnalyticsRepository {
   constructor(private readonly dataSource: DataSource) {}
@@ -125,7 +125,7 @@ export class AnalyticsRepository {
 
       // 6. Time-weighted Occupancy Rate in current period
       let timeWeightedOccupancyRate: number | null = null;
-      const windowHours = (current.endDate.getTime() - current.startDate.getTime()) / (3600 * 1000);
+      const windowHours = elapsedHours(current);
       if (functioningBeds > 0 && windowHours > 0) {
         const allocOverlapRes = await qRunner.query(
           `SELECT COALESCE(SUM(
@@ -781,7 +781,7 @@ export class AnalyticsRepository {
 
       // Time-weighted occupancy
       let timeWeightedOccupancyRate: number | null = null;
-      const windowHours = (current.endDate.getTime() - current.startDate.getTime()) / (3600 * 1000);
+      const windowHours = elapsedHours(current);
       if (functioningBeds > 0 && windowHours > 0) {
         const allocOverlapRes = await qRunner.query(
           `SELECT COALESCE(SUM(
@@ -887,12 +887,12 @@ export class AnalyticsRepository {
       // Daily occupancy trends
       const dailyTrendRes = await qRunner.query(
         `SELECT 
-           TO_CHAR(d::date, 'YYYY-MM-DD') as day,
+           TO_CHAR(d AT TIME ZONE 'Asia/Colombo', 'YYYY-MM-DD') as day,
            COALESCE(
              COUNT(DISTINCT bah.id) FILTER (WHERE bah.assigned_at <= d + interval '1 day' AND (bah.released_at IS NULL OR bah.released_at >= d)),
              0
            )::int as occupied_count
-         FROM generate_series($1::timestamptz, $2::timestamptz - interval '1 second', interval '1 day') d
+         FROM generate_series($1::timestamptz, LEAST($2::timestamptz, NOW()) - interval '1 second', interval '1 day') d
          LEFT JOIN bed_allocation_history bah ON bah.assigned_at <= d + interval '1 day' 
            AND (bah.released_at IS NULL OR bah.released_at >= d)
          GROUP BY day
