@@ -205,6 +205,12 @@ export interface AdmissionObservationsSummaryDto {
   latestObservationTimestamp: string | null;
   lastFetalHeartRateAt: string | null;
   fhrObservationDue: boolean;
+  // Interval in force for the current care plan; null when no FHR reminder applies.
+  fhrObservationDueAfterMinutes: number | null;
+  lastMaternalVitalsAt: string | null;
+  maternalVitalsDue: boolean;
+  // Only set when the ward has chosen an interval for the current care plan.
+  maternalVitalsDueAfterMinutes: number | null;
   maternalObservations: MaternalObservationDto[];
   fetalObservations: FetalObservationDto[];
   labourAssessments: LabourAssessmentDto[];

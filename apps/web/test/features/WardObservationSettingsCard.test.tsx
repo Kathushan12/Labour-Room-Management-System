@@ -17,6 +17,7 @@ const ward: WardDto = {
   alertTimeoutSeconds: 180,
   glucoseHighlightLowMmolL: null,
   glucoseHighlightHighMmolL: null,
+  observationIntervals: {},
   registeredBedsCount: 7,
   createdAt: '2026-12-01T00:00:00.000Z',
   updatedAt: '2026-12-01T00:00:00.000Z',
@@ -30,12 +31,15 @@ beforeEach(() => {
   }));
 });
 
-describe('WardObservationSettingsCard (SRS Appendix C item 2)', () => {
+describe('WardObservationSettingsCard (SRS Appendix C items 2 and 3)', () => {
   it('starts empty, asks the ward to confirm the numbers and has nothing to save', () => {
     render(<WardObservationSettingsCard ward={ward} />);
     expect(screen.getByText(/Confirm with ward staff/)).toBeVisible();
     expect(screen.getByLabelText('Lower limit')).toHaveValue(null);
     expect(screen.getByLabelText('Upper limit')).toHaveValue(null);
+    for (const input of screen.getAllByLabelText(/Fetal heart rate|Maternal vitals/)) {
+      expect(input).toHaveValue(null);
+    }
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
 
@@ -49,8 +53,9 @@ describe('WardObservationSettingsCard (SRS Appendix C item 2)', () => {
     expect(updateWard).toHaveBeenCalledWith('ward-18', {
       glucoseHighlightLowMmolL: 4,
       glucoseHighlightHighMmolL: 9.5,
+      observationIntervals: {},
     });
-    expect(await screen.findByRole('status')).toHaveTextContent('highlighted on observations');
+    expect(await screen.findByRole('status')).toHaveTextContent('Saved.');
   });
 
   it('switches the highlight off when both limits are cleared', async () => {
@@ -67,8 +72,8 @@ describe('WardObservationSettingsCard (SRS Appendix C item 2)', () => {
     expect(updateWard).toHaveBeenCalledWith('ward-18', {
       glucoseHighlightLowMmolL: null,
       glucoseHighlightHighMmolL: null,
+      observationIntervals: {},
     });
-    expect(await screen.findByRole('status')).toHaveTextContent('not highlighted');
   });
 
   it('will not save a lower limit that is not below the upper one', async () => {
@@ -80,5 +85,30 @@ describe('WardObservationSettingsCard (SRS Appendix C item 2)', () => {
     expect(screen.getByText('The lower limit must be below the upper limit.')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
     expect(updateWard).not.toHaveBeenCalled();
+  });
+
+  it('saves intervals only for the care plans the ward filled in', async () => {
+    const user = userEvent.setup();
+    render(<WardObservationSettingsCard ward={ward} />);
+    await user.type(document.getElementById('interval-NORMAL_DELIVERY-vitals')!, '60');
+    await user.type(document.getElementById('interval-EMERGENCY_CESAREAN-fhr')!, '15');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(updateWard).toHaveBeenCalledWith('ward-18', {
+      glucoseHighlightLowMmolL: null,
+      glucoseHighlightHighMmolL: null,
+      observationIntervals: {
+        NORMAL_DELIVERY: { fetalHeartRateMinutes: null, maternalVitalsMinutes: 60 },
+        EMERGENCY_CESAREAN: { fetalHeartRateMinutes: 15, maternalVitalsMinutes: null },
+      },
+    });
+  });
+
+  it('will not save part minutes or an interval out of bounds', async () => {
+    const user = userEvent.setup();
+    render(<WardObservationSettingsCard ward={ward} />);
+    await user.type(document.getElementById('interval-NORMAL_DELIVERY-fhr')!, '2');
+    expect(screen.getByText(/Enter whole minutes from 5 to 1440/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
 });

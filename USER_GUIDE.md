@@ -180,6 +180,10 @@ The administrator manages the ward but **cannot see patient names or clinical de
 - The **Observation Settings** card holds numbers the ward decides. **Confirm them with ward staff
   first.** Blood glucose highlight range: enter a lower and upper limit in mmol/L; readings outside
   it are marked on the observation list. Leave both blank to switch the highlight off (the default).
+  Observation intervals: minutes per care plan for fetal heart rate and maternal vital signs. When
+  nothing was recorded for that long, the patient's observations show "Observation due". Maternal
+  vitals left blank: no reminder. Fetal heart rate left blank: the standard 30 minutes in normal
+  delivery and emergency cesarean.
 - **Reports & Analytics**: admissions, bed use, length of stay, cleaning times and alert response
   times, without patient identities. **Export CSV** or print.
 - **Security Audit Logs**: sign-ins, account changes, emergency access, care-plan changes, alerts

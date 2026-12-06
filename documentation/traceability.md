@@ -69,16 +69,16 @@ Result: **Pass**, **Partial** (works, with a stated limit) or **Open** (not done
 
 ## UR-5 Observations
 
-| Req | Requirement                                                                   | Built in                                   | Tested by                                                                   | Result |
-| --- | ----------------------------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------- | ------ |
-| 5.1 | BP, pulse, glucose, FHR, amniotic fluid                                       | `clinical-observation.service.ts`          | U `clinical-observation.service`; M                                         | Pass   |
-| 5.2 | At least one value per entry                                                  | schema                                     | U `request-schemas`                                                         | Pass   |
-| 5.3 | Reject impossible values                                                      | `shared/constants` limits                  | U `request-schemas`, `postpartum-maternal-schema`                           | Pass   |
-| 5.4 | Highlight abnormal values; glucose by the ward's range (App. C item 2, CR-04) | `observation-highlights.ts`, ward settings | U `observation-highlights`, `ward.service`, W `WardObservationSettingsCard` | Pass   |
-| 5.5 | Never auto-escalate from observations                                         | `clinical-observation.service.ts`          | U `observation-highlights`, `clinical-observation.service`                  | Pass   |
-| 5.6 | Observations immutable; corrections are linked entries                        | amendments, database rule                  | U `clinical-observation.service`                                            | Pass   |
-| 5.7 | Latest first                                                                  | `clinical-observation.service.ts`          | U; M                                                                        | Pass   |
-| 5.8 | "Observation due" after 30 min without FHR                                    | `clinical-observation.service.ts`          | U `clinical-observation.service`                                            | Pass   |
+| Req | Requirement                                                                                                           | Built in                                                | Tested by                                                                            | Result |
+| --- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------ |
+| 5.1 | BP, pulse, glucose, FHR, amniotic fluid                                                                               | `clinical-observation.service.ts`                       | U `clinical-observation.service`; M                                                  | Pass   |
+| 5.2 | At least one value per entry                                                                                          | schema                                                  | U `request-schemas`                                                                  | Pass   |
+| 5.3 | Reject impossible values                                                                                              | `shared/constants` limits                               | U `request-schemas`, `postpartum-maternal-schema`                                    | Pass   |
+| 5.4 | Highlight abnormal values; glucose by the ward's range (App. C item 2, CR-04)                                         | `observation-highlights.ts`, ward settings              | U `observation-highlights`, `ward.service`, W `WardObservationSettingsCard`          | Pass   |
+| 5.5 | Never auto-escalate from observations                                                                                 | `clinical-observation.service.ts`                       | U `observation-highlights`, `clinical-observation.service`                           | Pass   |
+| 5.6 | Observations immutable; corrections are linked entries                                                                | amendments, database rule                               | U `clinical-observation.service`                                                     | Pass   |
+| 5.7 | Latest first                                                                                                          | `clinical-observation.service.ts`                       | U; M                                                                                 | Pass   |
+| 5.8 | "Observation due" after 30 min without FHR; ward intervals per care plan incl. maternal vitals (App. C item 3, CR-05) | `observation-due.ts`, `clinical-observation.service.ts` | U `observation-due`, `clinical-observation.service`, W `WardObservationSettingsCard` | Pass   |
 
 ## UR-6 Escalation
 

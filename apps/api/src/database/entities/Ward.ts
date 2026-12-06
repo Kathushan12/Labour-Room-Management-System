@@ -7,6 +7,7 @@ import {
   OneToMany,
   Index,
 } from 'typeorm';
+import type { ObservationIntervals } from '@lrms/shared';
 import type { Bed } from './Bed.js';
 import type { Admission } from './Admission.js';
 
@@ -49,6 +50,9 @@ export class Ward {
     nullable: true,
   })
   glucoseHighlightHighMmolL!: string | number | null;
+
+  @Column({ name: 'observation_intervals', type: 'jsonb', default: () => "'{}'::jsonb" })
+  observationIntervals!: ObservationIntervals;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;

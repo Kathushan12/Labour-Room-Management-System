@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BedStatus, UserRole } from '@lrms/shared';
+import { BedStatus, CarePlanState, UserRole } from '@lrms/shared';
 import { Ward } from '../../src/database/entities/Ward.js';
 import { Bed } from '../../src/database/entities/Bed.js';
 import { BedAllocationHistory } from '../../src/database/entities/BedAllocationHistory.js';
@@ -155,6 +155,31 @@ describe('ward settings', () => {
       updateWard(WARD_ID, { glucoseHighlightLowMmolL: 7.5 }, admin, null, null),
     ).rejects.toMatchObject({ code: 'GLUCOSE_RANGE_INVALID' });
     expect(tm.save).not.toHaveBeenCalled();
+  });
+
+  it('stores the observation intervals the ward sets and drops care plans left empty', async () => {
+    await updateWard(
+      WARD_ID,
+      {
+        observationIntervals: {
+          [CarePlanState.NORMAL_DELIVERY]: { fetalHeartRateMinutes: 15, maternalVitalsMinutes: 60 },
+          [CarePlanState.PLANNED_CESAREAN]: {
+            fetalHeartRateMinutes: null,
+            maternalVitalsMinutes: null,
+          },
+        },
+      },
+      admin,
+      null,
+      null,
+    );
+    expect(ward.observationIntervals).toEqual({
+      [CarePlanState.NORMAL_DELIVERY]: { fetalHeartRateMinutes: 15, maternalVitalsMinutes: 60 },
+    });
+    expect(tm.savedOf(AuditLog)[0].details).toMatchObject({
+      observationIntervals: ward.observationIntervals,
+      previousObservationIntervals: {},
+    });
   });
 
   it('will not shrink capacity below the beds already registered', async () => {

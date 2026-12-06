@@ -1,3 +1,17 @@
+import type { OBSERVATION_INTERVAL_PLANS } from '../constants/index.js';
+
+export type ObservationIntervalPlan = (typeof OBSERVATION_INTERVAL_PLANS)[number];
+
+// Minutes after which a reminder shows; null = no ward interval for that observation.
+export interface ObservationIntervalSetting {
+  fetalHeartRateMinutes: number | null;
+  maternalVitalsMinutes: number | null;
+}
+
+export type ObservationIntervals = Partial<
+  Record<ObservationIntervalPlan, ObservationIntervalSetting>
+>;
+
 export interface WardDto {
   id: string;
   name: string;
@@ -8,6 +22,7 @@ export interface WardDto {
   // Ward-set blood glucose range in mmol/L; values outside it are highlighted. Null = no highlight.
   glucoseHighlightLowMmolL: number | null;
   glucoseHighlightHighMmolL: number | null;
+  observationIntervals: ObservationIntervals;
   registeredBedsCount: number;
   createdAt: string;
   updatedAt: string;
@@ -26,6 +41,8 @@ export interface UpdateWardRequest {
   alertTimeoutSeconds?: number;
   glucoseHighlightLowMmolL?: number | null;
   glucoseHighlightHighMmolL?: number | null;
+  // Replaces the whole set; a plan left out has no ward interval.
+  observationIntervals?: ObservationIntervals;
 }
 
 export interface WardSummaryDto {

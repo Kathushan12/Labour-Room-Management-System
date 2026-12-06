@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { OBSERVATION_LIMITS } from '@lrms/shared';
+import {
+  OBSERVATION_INTERVAL_MINUTES,
+  OBSERVATION_INTERVAL_PLANS,
+  OBSERVATION_LIMITS,
+} from '@lrms/shared';
 
 const { min: GLUCOSE_MIN, max: GLUCOSE_MAX } = OBSERVATION_LIMITS.bloodGlucoseMmolL;
 
@@ -11,6 +15,29 @@ const glucoseLimitSchema = z
   .refine((v) => Math.abs(v * 10 - Math.round(v * 10)) < 1e-9, 'Use at most one decimal place')
   .nullable()
   .optional();
+
+const intervalMinutesSchema = z
+  .number()
+  .int('Interval must be a whole number of minutes')
+  .min(
+    OBSERVATION_INTERVAL_MINUTES.min,
+    `Interval must be at least ${OBSERVATION_INTERVAL_MINUTES.min} minutes`,
+  )
+  .max(
+    OBSERVATION_INTERVAL_MINUTES.max,
+    `Interval cannot exceed ${OBSERVATION_INTERVAL_MINUTES.max} minutes`,
+  )
+  .nullable();
+
+const observationIntervalsSchema = z.partialRecord(
+  z.enum(OBSERVATION_INTERVAL_PLANS, { error: 'Unknown care plan for an observation interval' }),
+  z
+    .object({
+      fetalHeartRateMinutes: intervalMinutesSchema,
+      maternalVitalsMinutes: intervalMinutesSchema,
+    })
+    .strict(),
+);
 
 export const wardIdParamSchema = z
   .object({
@@ -56,5 +83,6 @@ export const updateWardSchema = z
       .optional(),
     glucoseHighlightLowMmolL: glucoseLimitSchema,
     glucoseHighlightHighMmolL: glucoseLimitSchema,
+    observationIntervals: observationIntervalsSchema.optional(),
   })
   .strict();

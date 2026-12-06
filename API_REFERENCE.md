@@ -145,6 +145,12 @@ All routes here need a signed-in user.
 one decimal place, `null` to switch a limit off; the lower limit must be below the upper one).
 Maternal observations then carry `GLUCOSE_LOW` or `GLUCOSE_HIGH` in `highlights`.
 
+It also takes `observationIntervals`, which replaces the whole set: an object keyed by
+`OBSERVATION_20PLUS`, `NORMAL_DELIVERY`, `PLANNED_CESAREAN` or `EMERGENCY_CESAREAN`, each
+`{ "fetalHeartRateMinutes": n | null, "maternalVitalsMinutes": n | null }` (whole minutes, 5–1440).
+The observation summary returns `fhrObservationDue`, `fhrObservationDueAfterMinutes`,
+`maternalVitalsDue`, `maternalVitalsDueAfterMinutes` and `lastMaternalVitalsAt`.
+
 ## Ward staff
 
 All routes here need a signed-in user.

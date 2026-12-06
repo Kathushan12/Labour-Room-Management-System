@@ -45,6 +45,22 @@ const HIGHLIGHT_LABELS: Record<ObservationHighlight, string> = {
   GLUCOSE_HIGH: 'Glucose above ward range',
 };
 
+// REQ-5.8 and the ward's own intervals: a reminder only, never an alert (REQ-5.5).
+const ObservationDueNotice: React.FC<{ what: string; minutes: number | null }> = ({
+  what,
+  minutes,
+}) => (
+  <div
+    role="status"
+    className="mb-3 p-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-xs flex items-center gap-2"
+  >
+    <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
+    <span>
+      <strong>Observation due:</strong> no {what} recorded in the last {minutes} minutes.
+    </span>
+  </div>
+);
+
 // REQ-5.4 / SAF-6: out-of-range values are marked with a symbol and text, never colour alone.
 const HighlightBadges: React.FC<{ highlights: ObservationHighlight[] }> = ({ highlights }) => (
   <>
@@ -323,16 +339,16 @@ export const ClinicalObservationPanel: React.FC<ClinicalObservationPanelProps> =
       ) : (
         <div>
           {summary?.fhrObservationDue && (
-            <div
-              role="status"
-              className="mb-3 p-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-xs flex items-center gap-2"
-            >
-              <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>
-                <strong>Observation due:</strong> no fetal heart rate recorded in the last 30
-                minutes.
-              </span>
-            </div>
+            <ObservationDueNotice
+              what="fetal heart rate"
+              minutes={summary.fhrObservationDueAfterMinutes}
+            />
+          )}
+          {summary?.maternalVitalsDue && (
+            <ObservationDueNotice
+              what="maternal vital signs"
+              minutes={summary.maternalVitalsDueAfterMinutes}
+            />
           )}
           {/* TAB 1: PARTOGRAPH */}
           {activeTab === 'partograph' && partograph && (

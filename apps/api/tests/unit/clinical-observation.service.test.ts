@@ -17,6 +17,7 @@ import {
   FetalObservation,
   LabourAssessment,
   MaternalObservation,
+  Ward,
 } from '../../src/database/entities/index.js';
 import type { RequestUser } from '../../src/common/middleware/auth.middleware.js';
 import { ClinicalObservationService } from '../../src/modules/clinical-observations/clinical-observation.service.js';
@@ -494,6 +495,48 @@ describe('observation summary', () => {
     expect(
       (await service.getAdmissionObservationsSummary(ADMISSION_ID, nurse)).fhrObservationDue,
     ).toBe(false);
+  });
+
+  it('uses the ward intervals for fetal heart rate and maternal vitals', async () => {
+    admission.wardId = 'ward-18';
+    rowsOf(Ward).push({
+      id: 'ward-18',
+      observationIntervals: {
+        [CarePlanState.NORMAL_DELIVERY]: { fetalHeartRateMinutes: 15, maternalVitalsMinutes: 60 },
+      },
+    });
+
+    let summary = await service.getAdmissionObservationsSummary(ADMISSION_ID, nurse);
+    expect(summary).toMatchObject({
+      fhrObservationDueAfterMinutes: 15,
+      maternalVitalsDueAfterMinutes: 60,
+      maternalVitalsDue: true,
+      lastMaternalVitalsAt: null,
+    });
+
+    await service.recordMaternalObservation(ADMISSION_ID, nurse, {
+      bloodGlucoseValue: 5.2,
+      bloodGlucoseUnit: GlucoseUnit.MMOL_L,
+    });
+    summary = await service.getAdmissionObservationsSummary(ADMISSION_ID, nurse);
+    expect(summary.maternalVitalsDue).toBe(true);
+
+    await service.recordMaternalObservation(ADMISSION_ID, nurse, {
+      systolicBp: 118,
+      diastolicBp: 76,
+    });
+    summary = await service.getAdmissionObservationsSummary(ADMISSION_ID, nurse);
+    expect(summary.maternalVitalsDue).toBe(false);
+    expect(summary.lastMaternalVitalsAt).not.toBeNull();
+  });
+
+  it('shows no maternal vitals reminder while the ward has set no interval', async () => {
+    const summary = await service.getAdmissionObservationsSummary(ADMISSION_ID, nurse);
+    expect(summary).toMatchObject({
+      maternalVitalsDue: false,
+      maternalVitalsDueAfterMinutes: null,
+      fhrObservationDueAfterMinutes: 30,
+    });
   });
 
   it('lets staff read the observations of a closed admission', async () => {

@@ -1,4 +1,4 @@
-import { Permission, UserRole } from '../enums/index.js';
+import { CarePlanState, Permission, UserRole } from '../enums/index.js';
 
 export const SYSTEM_CONSTANTS = {
   PROJECT_NAME: 'Labour Room Management System',
@@ -222,3 +222,13 @@ export const GLUCOSE_MG_DL_PER_MMOL_L = 18;
 
 // REQ-5.8: an active-labour patient is due an FHR check when none was recorded for this long.
 export const FHR_OBSERVATION_DUE_MINUTES = 30;
+
+// SRS Appendix C item 3: care plans the ward can set observation intervals for. Input bounds only;
+// the intervals themselves come from the ward.
+export const OBSERVATION_INTERVAL_PLANS = [
+  CarePlanState.OBSERVATION_20PLUS,
+  CarePlanState.NORMAL_DELIVERY,
+  CarePlanState.PLANNED_CESAREAN,
+  CarePlanState.EMERGENCY_CESAREAN,
+] as const;
+export const OBSERVATION_INTERVAL_MINUTES = { min: 5, max: 1440 } as const;

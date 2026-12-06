@@ -100,3 +100,37 @@ describe('ward glucose range checks', () => {
     ]);
   });
 });
+
+describe('ward observation interval checks', () => {
+  it('accepts whole minutes per care plan, with null for no interval', () => {
+    expect(
+      updateWardSchema.safeParse({
+        observationIntervals: {
+          NORMAL_DELIVERY: { fetalHeartRateMinutes: 15, maternalVitalsMinutes: null },
+        },
+      }).success,
+    ).toBe(true);
+  });
+
+  it('refuses a care plan without observations and intervals out of bounds', () => {
+    expect(
+      updateWardSchema.safeParse({
+        observationIntervals: {
+          DISCHARGED: { fetalHeartRateMinutes: 15, maternalVitalsMinutes: null },
+        },
+      }).success,
+    ).toBe(false);
+    expect(
+      messages(
+        updateWardSchema.safeParse({
+          observationIntervals: {
+            NORMAL_DELIVERY: { fetalHeartRateMinutes: 2, maternalVitalsMinutes: 7.5 },
+          },
+        }),
+      ),
+    ).toEqual([
+      'Interval must be at least 5 minutes',
+      'Interval must be a whole number of minutes',
+    ]);
+  });
+});
