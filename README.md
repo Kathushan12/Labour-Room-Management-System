@@ -71,6 +71,8 @@ for highlighting come from SRS REQ-5.4 and must be confirmed with ward staff bef
 | Doctor             | Phone (often off-site) or PC   | Assigned patients, observations, escalation, acknowledging alerts                                                    |
 | Ward administrator | Desktop                        | Beds, staff accounts, shifts, alert settings, reports, audit log. No access to patient personal or clinical details. |
 
+Step-by-step instructions for each role are in the [user guide](USER_GUIDE.md).
+
 ## Architecture
 
 LRMS uses a three-tier layered (MVC) architecture. Real-time alerts use the Observer
