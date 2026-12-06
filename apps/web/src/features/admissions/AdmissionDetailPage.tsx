@@ -34,7 +34,7 @@ import { PermissionGuard } from '../../components/auth/PermissionGuard.js';
 import { PageHeader, SectionCard, StatCard } from '../../components/shared/HeadersAndCards.js';
 import { PatientHeader } from '../../components/shared/PatientHeader.js';
 import { EmptyState } from '../../components/shared/FeedbackStates.js';
-import { AdmissionCategoryBadge, BedStatusBadge } from '../../components/status/Badges.js';
+import { BedStatusBadge, CarePlanBadge } from '../../components/status/Badges.js';
 import { Button, LinkButton } from '../../components/ui/button.js';
 import { Badge } from '../../components/ui/badge.js';
 import { Input } from '../../components/ui/input.js';
@@ -381,7 +381,12 @@ export const AdmissionDetailPage: React.FC = () => {
         refId={admission.admissionReferenceId}
         bedNumber={activeBedAllocation?.bedNumber}
       >
-        <AdmissionCategoryBadge category={admission.admissionCategory} />
+        <CarePlanBadge carePlan={admission.currentCarePlan} />
+        {(admission.currentCarePlan as string) !== admission.admissionCategory && (
+          <span className="text-xs text-muted-foreground">
+            Admitted as {humanizeEnum(admission.admissionCategory)}
+          </span>
+        )}
       </PatientHeader>
       <PageHeader
         title={`Admission Record: ${admission.admissionReferenceId}`}
@@ -391,7 +396,7 @@ export const AdmissionDetailPage: React.FC = () => {
           { label: 'Admissions', href: '/admissions' },
           { label: admission.admissionReferenceId, active: true },
         ]}
-        badge={<AdmissionCategoryBadge category={admission.admissionCategory} />}
+        badge={<CarePlanBadge carePlan={admission.currentCarePlan} />}
         action={
           <div className="flex flex-wrap items-center gap-2">
             <LinkButton to="/admissions" size="sm" variant="outline" className="text-xs">

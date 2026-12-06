@@ -3,6 +3,7 @@ import { Badge } from '../ui/badge.js';
 import {
   UserRole,
   AdmissionCategory,
+  CarePlanState,
   BedFunctioningStatus,
   BedOccupancyStatus,
   BedDisplayStatus,
@@ -25,6 +26,9 @@ import {
   Baby,
   CalendarClock,
   Eye,
+  Siren,
+  CheckCircle2,
+  LogOut,
 } from 'lucide-react';
 import { humanizeEnum } from '../../lib/labels.js';
 
@@ -106,6 +110,37 @@ export const AdmissionCategoryBadge: React.FC<{
           {humanizeEnum(category)}
         </Badge>
       );
+  }
+};
+
+export const CarePlanBadge: React.FC<{
+  carePlan: CarePlanState | string;
+  className?: string;
+}> = ({ carePlan, className }) => {
+  switch (carePlan) {
+    case CarePlanState.EMERGENCY_CESAREAN:
+      return (
+        <Badge variant="destructive" className={className}>
+          <Siren className="w-3 h-3 mr-1" aria-hidden="true" />
+          Emergency Cesarean
+        </Badge>
+      );
+    case CarePlanState.DELIVERED:
+      return (
+        <Badge variant="muted" className={className}>
+          <CheckCircle2 className="w-3 h-3 mr-1" aria-hidden="true" />
+          Delivered
+        </Badge>
+      );
+    case CarePlanState.DISCHARGED:
+      return (
+        <Badge variant="muted" className={className}>
+          <LogOut className="w-3 h-3 mr-1" aria-hidden="true" />
+          Discharged
+        </Badge>
+      );
+    default:
+      return <AdmissionCategoryBadge category={carePlan} className={className} />;
   }
 };
 

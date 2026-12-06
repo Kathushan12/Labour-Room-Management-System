@@ -1,11 +1,7 @@
 import React from 'react';
 import { PageHeader, StatCard, SectionCard } from '../../components/shared/HeadersAndCards.js';
 import { Stethoscope, BellRing, HeartPulse, Baby, AlertTriangle } from 'lucide-react';
-import {
-  AdmissionCategoryBadge,
-  AlertReceiptBadge,
-  RiskFlagChip,
-} from '../../components/status/Badges.js';
+import { CarePlanBadge, AlertReceiptBadge, RiskFlagChip } from '../../components/status/Badges.js';
 import { WardDutyStatusBanner } from './components/WardDutyStatusBanner.js';
 import { LockScreenAlertsBanner } from './components/LockScreenAlertsBanner.js';
 import { Button, LinkButton } from '../../components/ui/button.js';
@@ -137,11 +133,11 @@ export const DoctorDashboard: React.FC = () => {
                       <span className="text-xs bg-slate-100 text-slate-700 font-medium px-2 py-0.5 rounded">
                         {admission.bedNumber || 'No Bed Assigned'}
                       </span>
-                      <AdmissionCategoryBadge category={admission.admissionCategory} />
+                      <CarePlanBadge carePlan={admission.currentCarePlan} />
                     </div>
                     <p className="text-xs text-slate-600">
-                      Admitted {formatColomboTime(admission.admittedAt)} &bull;{' '}
-                      {humanizeEnum(admission.currentCarePlan)}
+                      Admitted {formatColomboTime(admission.admittedAt)} &bull; Admitted as{' '}
+                      {humanizeEnum(admission.admissionCategory)}
                     </p>
                     <div className="flex flex-wrap gap-1 mt-1">
                       {admission.riskFlags

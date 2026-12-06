@@ -10,7 +10,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import {
-  AdmissionCategoryBadge,
+  CarePlanBadge,
   BedStatusBadge,
   AlertReceiptBadge,
   RiskFlagChip,
@@ -218,8 +218,8 @@ export const NurseDashboard: React.FC = () => {
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
                     <th className="pb-2.5">Bed / Ref</th>
-                    <th className="pb-2.5">Category</th>
                     <th className="pb-2.5">Care Plan</th>
+                    <th className="pb-2.5">Admitted As</th>
                     <th className="pb-2.5">Admitted</th>
                     <th className="pb-2.5">Risk Flags</th>
                     <th className="pb-2.5 text-right">Actions</th>
@@ -241,12 +241,12 @@ export const NurseDashboard: React.FC = () => {
                           {adm.admissionReferenceId}
                         </div>
                       </td>
-                      <td data-label="Category" className="py-3">
-                        <AdmissionCategoryBadge category={adm.admissionCategory} />
-                      </td>
                       <td data-label="Care Plan" className="py-3">
-                        <span className="font-medium text-slate-700">
-                          {humanizeEnum(adm.currentCarePlan)}
+                        <CarePlanBadge carePlan={adm.currentCarePlan} />
+                      </td>
+                      <td data-label="Admitted As" className="py-3">
+                        <span className="text-slate-700">
+                          {humanizeEnum(adm.admissionCategory)}
                         </span>
                       </td>
                       <td data-label="Admitted" className="py-3 text-slate-600">

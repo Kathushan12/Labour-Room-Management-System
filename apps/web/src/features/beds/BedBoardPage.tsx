@@ -13,7 +13,7 @@ import {
   UserRole,
   WardDto,
 } from '@lrms/shared';
-import { BedStatusBadge, AdmissionCategoryBadge } from '../../components/status/Badges.js';
+import { BedStatusBadge, CarePlanBadge } from '../../components/status/Badges.js';
 import { useAlertStateRefresh } from '../../hooks/useRealtimeNotifications.js';
 import { BedAlertStatus } from '../alerts/components/BedAlertStatus.js';
 import { Button } from '../../components/ui/button.js';
@@ -668,9 +668,9 @@ export const BedBoardPage: React.FC = () => {
                         <div className="rounded bg-teal-50/80 border border-teal-100 p-2.5 text-teal-900 space-y-1.5">
                           <div className="flex items-center justify-between">
                             <span className="font-bold">{patientName}</span>
-                            {bed.currentAllocation?.admissionCategory && (
-                              <AdmissionCategoryBadge
-                                category={bed.currentAllocation.admissionCategory}
+                            {bed.currentAllocation?.currentCarePlan && (
+                              <CarePlanBadge
+                                carePlan={bed.currentAllocation.currentCarePlan}
                                 className="text-[10px] px-1.5 py-0"
                               />
                             )}
