@@ -7,6 +7,7 @@ import {
   ShiftDto,
   ShiftHandoverDto,
   ShiftStaffAssignmentDto,
+  ShiftStaffAssignmentStatus,
   ShiftStatus,
   ShiftType,
   StaffWardAssignmentDto,
@@ -53,6 +54,8 @@ import {
 import { formatColomboDateTime, formatColomboTime, colomboInputToIso } from '../../lib/datetime.js';
 import { humanizeEnum, roleLabel } from '../../lib/labels.js';
 
+type ShiftWithStaff = ShiftDto & { staffAssignments?: ShiftStaffAssignmentDto[] };
+
 export const ShiftManagementPage: React.FC = () => {
   const { user, permissions } = useAuth();
   const canManageShifts =
@@ -67,9 +70,7 @@ export const ShiftManagementPage: React.FC = () => {
   const [wardId, setWardId] = useState<string>('');
   const [wardName, setWardName] = useState<string>('Ward 18 — Labour Room');
   const [onDutyRoster, setOnDutyRoster] = useState<OnDutyStaffSummaryDto[]>([]);
-  const [shifts, setShifts] = useState<
-    (ShiftDto & { staffAssignments?: ShiftStaffAssignmentDto[] })[]
-  >([]);
+  const [shifts, setShifts] = useState<ShiftWithStaff[]>([]);
   const [wardStaff, setWardStaff] = useState<StaffWardAssignmentDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
@@ -80,7 +81,7 @@ export const ShiftManagementPage: React.FC = () => {
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
   const [handoverOpen, setHandoverOpen] = useState(false);
-  const [selectedShift, setSelectedShift] = useState<ShiftDto | null>(null);
+  const [selectedShift, setSelectedShift] = useState<ShiftWithStaff | null>(null);
   const [shiftHandovers, setShiftHandovers] = useState<ShiftHandoverDto[]>([]);
   const [dialogLoading, setDialogLoading] = useState(false);
 
@@ -217,10 +218,9 @@ export const ShiftManagementPage: React.FC = () => {
   };
 
   // Open Assign Staff Dialog
-  const handleOpenAssign = (shift: ShiftDto) => {
+  const handleOpenAssign = (shift: ShiftWithStaff) => {
     setSelectedShift(shift);
     setAssignStaffId('');
-    setError(null);
     setError(null);
     setAssignOpen(true);
   };
@@ -849,11 +849,20 @@ export const ShiftManagementPage: React.FC = () => {
                 className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 shadow-sm focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
               >
                 <option value="">-- Choose active Ward 18 staff --</option>
-                {wardStaff.map((ws) => (
-                  <option key={ws.userId} value={ws.userId}>
-                    {ws.user?.fullName} ({roleLabel(ws.user?.role)})
-                  </option>
-                ))}
+                {wardStaff
+                  .filter(
+                    (ws) =>
+                      !selectedShift?.staffAssignments?.some(
+                        (sa) =>
+                          sa.userId === ws.userId &&
+                          sa.status !== ShiftStaffAssignmentStatus.CANCELLED,
+                      ),
+                  )
+                  .map((ws) => (
+                    <option key={ws.userId} value={ws.userId}>
+                      {ws.user?.fullName} ({roleLabel(ws.user?.role)})
+                    </option>
+                  ))}
               </select>
             </div>
 
