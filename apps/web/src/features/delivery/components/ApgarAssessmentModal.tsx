@@ -15,6 +15,7 @@ import { Badge } from '../../../components/ui/badge.js';
 import { AlertCircle, Award, CheckCircle2, Loader2 } from 'lucide-react';
 import { formatColomboTime } from '../../../lib/datetime.js';
 import { humanizeEnum } from '../../../lib/labels.js';
+import { FieldError } from '../../../components/ui/field-error.js';
 
 interface ApgarAssessmentModalProps {
   open: boolean;
@@ -48,6 +49,7 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [showMissing, setShowMissing] = useState(false);
 
   const calculatedTotal = useMemo(() => {
     const scores = [appearance, pulse, grimace, activity, respiration];
@@ -87,6 +89,7 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
         activity === null ||
         respiration === null
       ) {
+        setShowMissing(true);
         setErrorMsg('Score all five Apgar components before saving.');
         return;
       }
@@ -224,6 +227,12 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
                   </button>
                 ))}
               </div>
+              <FieldError
+                id="apgar-appearance-error"
+                message={
+                  showMissing && appearance === null ? 'Choose a score for appearance.' : null
+                }
+              />
             </div>
 
             {/* 2. Pulse */}
@@ -255,6 +264,10 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
                   </button>
                 ))}
               </div>
+              <FieldError
+                id="apgar-pulse-error"
+                message={showMissing && pulse === null ? 'Choose a score for pulse.' : null}
+              />
             </div>
 
             {/* 3. Grimace */}
@@ -286,6 +299,10 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
                   </button>
                 ))}
               </div>
+              <FieldError
+                id="apgar-grimace-error"
+                message={showMissing && grimace === null ? 'Choose a score for grimace.' : null}
+              />
             </div>
 
             {/* 4. Activity */}
@@ -317,6 +334,10 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
                   </button>
                 ))}
               </div>
+              <FieldError
+                id="apgar-activity-error"
+                message={showMissing && activity === null ? 'Choose a score for activity.' : null}
+              />
             </div>
 
             {/* 5. Respiration */}
@@ -348,6 +369,12 @@ export const ApgarAssessmentModal: React.FC<ApgarAssessmentModalProps> = ({
                   </button>
                 ))}
               </div>
+              <FieldError
+                id="apgar-respiration-error"
+                message={
+                  showMissing && respiration === null ? 'Choose a score for respiration.' : null
+                }
+              />
             </div>
           </div>
 
