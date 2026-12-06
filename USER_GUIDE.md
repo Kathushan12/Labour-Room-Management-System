@@ -101,7 +101,8 @@ On the **Delivery, Newborn & Postpartum** tab:
    **Available**.
 
 Once a patient is discharged, her record stays readable but no new care plan, escalation,
-emergency or surgical review can be started on it.
+emergency or surgical review can be started on it. An open care plan can then only be closed
+(**Close Plan**: completed or cancelled).
 
 ## 4. Doctor
 
@@ -169,7 +170,8 @@ The administrator manages the ward but **cannot see patient names or clinical de
 1. **Schedule Shift**: type, start and end time.
 2. **Assign Clinician** to add ward staff to a shift. Staff already on that shift are not offered
    again, and overlapping shifts are refused.
-3. Staff record and acknowledge handovers on the shift.
+3. Staff record handovers on the shift. Only the doctor or nurse named as incoming can
+   acknowledge a handover.
 
 ### Alert timeout, reports and audit
 

@@ -282,9 +282,12 @@ pnpm run test
 pnpm run build
 ```
 
-API unit tests use Vitest and live in `apps/api/tests/unit/` (280 tests in 21 files). They cover
-admission and triage, risk flags, bed allocation, escalation and doctor alerts, emergency access,
-patient access rules, role permissions, account lockout, request validation and web push. For a
+API unit tests use Vitest and live in `apps/api/tests/unit/` (488 tests in 38 files). They cover the
+services for admission and triage, risk flags, beds and bed allocation, observations and the
+partograph, escalation and doctor alerts, emergency access and emergency response, care plans,
+surgical review, delivery, newborns and discharge, care teams, ward rosters, shifts and handover,
+staff accounts, patient identity, notifications, reports and the audit log, plus patient access
+rules, role permissions, account lockout, request validation and web push. For a
 coverage report of the service layer (text summary, plus HTML and lcov in `apps/api/coverage/`):
 
 ```powershell
@@ -294,8 +297,7 @@ pnpm --filter @lrms/api test:coverage
 The browser checks in `apps/web/e2e/` (phone layout and usability) need Playwright installed
 separately; see the comment at the top of each script.
 
-Service-layer line coverage is about 29% (6 December 2026). The SRS target is at least 70%; the
-bed, ward, shift, user, observation and delivery services have no unit tests yet.
+Service-layer line coverage is about 82% (6 December 2026), above the SRS target of 70%.
 
 ## Security and privacy
 
@@ -324,8 +326,7 @@ Report a security problem directly to a team member, not in a public issue.
 
 All nine SRS feature groups are implemented. Work in progress before any pilot:
 
-- More automated tests (other services, API integration, browser flows) toward the SRS coverage
-  target.
+- More automated tests: API integration tests against a test database, and browser flows.
 - Bed status stored as one value (SRS REQ-2.2) and remaining status columns as PostgreSQL enums.
 - Remaining dependency security updates (SRS SEC-9). `pnpm audit` reports no high or critical
   issues; the remaining moderate ones are in the test runner and in file-matching libraries
