@@ -11,6 +11,7 @@ import { Button } from '../../../components/ui/button.js';
 import { Badge } from '../../../components/ui/badge.js';
 import { Input } from '../../../components/ui/input.js';
 import { Label } from '../../../components/ui/label.js';
+import { FieldError, errorProps } from '../../../components/ui/field-error.js';
 import {
   AlertCircle,
   AlertTriangle,
@@ -53,6 +54,7 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [reverseReason, setReverseReason] = useState('');
+  const [reverseError, setReverseError] = useState<string | null>(null);
   const [confirmReverse, setConfirmReverse] = useState(false);
 
   // REQ-6.6: only a doctor reverses an emergency escalation, with a reason.
@@ -62,7 +64,7 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
   const handleReverse = async (e: React.FormEvent) => {
     e.preventDefault();
     if (reverseReason.trim().length < 5) {
-      setErrorMsg('Give a reason of at least 5 characters for the reversal.');
+      setReverseError('Give a reason of at least 5 characters for the reversal.');
       return;
     }
     if (!confirmReverse) {
@@ -255,14 +257,17 @@ export const EscalationDetailModal: React.FC<EscalationDetailModalProps> = ({
               <Label htmlFor="esc-reverse-reason">Reverse escalation (doctor)</Label>
               <Input
                 id="esc-reverse-reason"
+                {...errorProps('esc-reverse-reason', reverseError)}
                 value={reverseReason}
                 onChange={(e) => {
                   setReverseReason(e.target.value);
                   setConfirmReverse(false);
+                  setReverseError(null);
                 }}
                 placeholder="Reason, e.g. CTG recovered after repositioning"
                 className="text-xs"
               />
+              <FieldError id="esc-reverse-reason-error" message={reverseError} />
               {confirmReverse && (
                 <p role="alert" className="text-[11px] text-red-800">
                   Confirm: return this patient to the previous care plan?
