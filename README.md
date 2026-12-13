@@ -366,18 +366,18 @@ Report a security problem directly to a team member, not in a public issue.
 ## Project status and known gaps
 
 All nine SRS feature groups are implemented and tested; see the
-[test report](documentation/test-report.md) and [traceability matrix](documentation/traceability.md).
-Delivery documents (installation, runbook, downtime procedure, hazard log, handover and more) are in
-[`documentation/`](documentation/README.md); the REST API is listed in [API_REFERENCE.md](API_REFERENCE.md).
+[test report](https://github.com/Kathushan12/Labour-Room-Management-System/wiki/Test-Report) and [traceability matrix](https://github.com/Kathushan12/Labour-Room-Management-System/wiki/Traceability-Matrix).
+Delivery documents (installation, runbook, downtime procedure, hazard log, handover and more) are on the
+[project wiki](https://github.com/Kathushan12/Labour-Room-Management-System/wiki); the REST API is listed in [API_REFERENCE.md](API_REFERENCE.md).
 
-Status of the remaining items: [open items](documentation/open-items.md). Before any pilot:
+Status of the remaining items: [open items](https://github.com/Kathushan12/Labour-Room-Management-System/wiki/Open-Items). Before any pilot:
 
 - Hosting with HTTPS (also needed for alerts on locked phones), with the daily backup scheduled and
   copied off site. Backup and restore scripts exist and a restore was tested.
 - Ward confirmation of the provisional settings, hazard ratings and change requests
-  ([sign-off sheet](documentation/ward-signoff.md)).
+  ([sign-off sheet](https://github.com/Kathushan12/Labour-Room-Management-System/wiki/Ward-Sign-off-Sheet)).
 - Hospital approval, clinical safety review and user acceptance testing with Ward 18 staff
-  ([UAT plan](documentation/uat-plan.md)); checks on the ward's own PCs and doctors' phones.
+  ([UAT plan](https://github.com/Kathushan12/Labour-Room-Management-System/wiki/UAT-Plan)); checks on the ward's own PCs and doctors' phones.
 
 ## Team
 
