@@ -338,7 +338,8 @@ pnpm --filter @lrms/api test:integration
 The browser checks in `apps/web/e2e/` (phone layout and usability) need Playwright installed
 separately; see the comment at the top of each script.
 
-Service-layer line coverage is about 82% (6 December 2026), above the SRS target of 70%.
+Service-layer line coverage is 91% (13 December 2026: 640 unit and 16 integration tests), above
+the SRS target of 70%.
 
 ## Security and privacy
 
