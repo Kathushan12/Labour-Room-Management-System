@@ -314,7 +314,7 @@ pnpm run test
 pnpm run build
 ```
 
-API unit tests use Vitest and live in `apps/api/tests/unit/` (529 tests in 44 files). They cover the
+API unit tests use Vitest and live in `apps/api/tests/unit/` (640 tests in 51 files). They cover the
 services for admission and triage, risk flags, beds and bed allocation, observations and the
 partograph, escalation and doctor alerts, emergency access and emergency response, care plans,
 surgical review, delivery, newborns and discharge, care teams, ward rosters, shifts and handover,
